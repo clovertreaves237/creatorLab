@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { VideoData } from "@/lib/constants/creators";
-import { VideoAnalysisResult } from "@/lib/types/analysis";
-import { MobiusLoader } from "@/components/ui/MobiusLoader";
-import { X, PenLine, Info, CheckCircle2, Lightbulb, Award, ArrowRight, TrendingUp, AlertCircle } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { VideoData } from "@/lib/constants/creators";
+import type { VideoInsight } from "@/lib/analysis/insight-core";
+import { MobiusLoader } from "@/components/ui/MobiusLoader";
+import { X, PenLine, Lightbulb, Award, ArrowRight, AlertCircle, FileText, Info, RotateCcw, Quote } from "lucide-react";
 
 interface VideoAnalysisModalProps {
   video: VideoData | null;
@@ -15,201 +15,197 @@ interface VideoAnalysisModalProps {
   onClose: () => void;
 }
 
-export function VideoAnalysisModal({
-  video,
-  creatorName,
-  nicheId,
-  platform = "youtube",
-  onClose,
-}: VideoAnalysisModalProps) {
-  const [analysis, setAnalysis] = useState<VideoAnalysisResult | null>(null);
+const EVIDENCE_LABEL: Record<string, string> = { transcript: "From the video", metadata: "From metadata", inference: "Inference" };
+const CONFIDENCE_STYLE: Record<string, string> = {
+  high: "bg-ink text-white",
+  medium: "border border-ink text-ink",
+  low: "border border-line text-pencil",
+};
+
+/** "Why this worked": built from the video's real content, cached per video. Runs only when opened (FR-39). */
+export function VideoAnalysisModal({ video, creatorName, nicheId, onClose }: VideoAnalysisModalProps) {
+  const [insight, setInsight] = useState<VideoInsight | null>(null);
+  const [canRegenerate, setCanRegenerate] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!video) {
-      setAnalysis(null);
-      return;
-    }
-
-    // FR-39: Analysis runs ONLY when the user clicks the button. Not automatically.
-    async function runAnalysis() {
+  const run = useCallback(
+    async (regenerate = false) => {
       if (!video) return;
       setLoading(true);
       setError(null);
-
       try {
         const res = await fetch("/api/video-analysis", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            videoId: video.id,
-            platform: platform,
-            title: video.title,
-            description: video.short_description || "",
-            duration_seconds: video.duration_seconds,
-            chapters: (video as any).chapters || null,
-            stats: video.stats,
-          }),
+          body: JSON.stringify({ videoId: video.id, regenerate }), // every other fact is loaded on the server
         });
-
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || "Analysis failed.");
-        }
-
-        setAnalysis(data.analysis);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.insight) throw new Error(data.error || "The analysis could not be generated right now.");
+        setInsight(data.insight);
+        setCanRegenerate(Boolean(data.canRegenerate));
       } catch (err: any) {
-        console.error("Analysis modal error:", err);
-        setError(err?.message || "Failed to analyze video. Please try again.");
+        setInsight(null);
+        setError(err?.message || "The analysis could not be generated right now.");
       } finally {
         setLoading(false);
       }
-    }
+    },
+    [video]
+  );
 
-    runAnalysis();
-  }, [video]);
+  useEffect(() => {
+    setInsight(null);
+    if (video) run();
+  }, [video, run]);
 
   if (!video) return null;
+  const fromVideo = insight?.evidence === "video";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white border-2 border-ink p-6 space-y-6 text-left">
-        {/* Modal Header */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-0 sm:p-4">
+      <div className="relative h-[100dvh] w-full max-w-2xl space-y-6 overflow-y-auto bg-white p-5 text-left sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl sm:border-2 sm:border-ink sm:p-6">
+        {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-ink pb-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent/20 text-accent border border-accent/30 uppercase tracking-wider">
-                Video Analysis{/* (FR-38..43) */}
+          <div className="min-w-0">
+            <div className="mb-1 flex items-center gap-2">
+              <span className="rounded-full border border-accent/30 bg-accent/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">
+                Why this worked
               </span>
-              <span className="text-xs text-pencil">&bull; {creatorName}</span>
+              <span className="truncate text-xs text-pencil">&bull; {creatorName}</span>
             </div>
-            <h2 className="text-base sm:text-lg font-bold text-ink leading-tight">
-              {video.title}
-            </h2>
+            <h2 className="text-base font-bold leading-tight text-ink sm:text-lg">{video.title}</h2>
           </div>
-
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-pencil hover:text-ink hover:bg-white transition-colors"
-            title="Close modal"
-          >
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-pencil transition-colors hover:bg-paper-deep hover:text-ink" aria-label="Close">
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Loading State with Mobius AI Loader */}
         {loading && (
-          <div className="py-12 flex flex-col items-center justify-center">
-            <MobiusLoader
-              variant="ai"
-              size="lg"
-              label="Analyzing Video Performance"
-              sublabel="Evaluating public stats, duration pacing, and retention drivers with Gemini..."
-            />
+          <div className="flex min-h-[18rem] flex-col items-center justify-center py-12">
+            <MobiusLoader variant="ai" size="lg" label="Watching and analysing the video" sublabel="This takes up to a minute the first time, then it's instant." />
           </div>
         )}
 
-        {/* Error State */}
         {error && !loading && (
-          <div className="p-4 rounded-2xl bg-red-50 border border-red-300 text-red-700 text-xs flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 text-red-700 shrink-0" />
-            <span>{error}</span>
+          <div className="space-y-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+            <p className="flex items-center gap-2.5">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              {error}
+            </p>
+            <button type="button" onClick={() => run()} className="sk-btn-ink min-h-[44px] px-5 text-sm">
+              <RotateCcw className="h-4 w-4" /> Try again
+            </button>
           </div>
         )}
 
-        {/* Analysis Content (FR-41 & FR-42) */}
-        {analysis && !loading && (
-          <div className="space-y-6 animate-in fade-in duration-150">
-            {/* FR-42 Mandatory Legal Note */}
-            <div className="p-3.5 rounded-xl bg-white border-2 border-ink text-[11px] text-pencil flex items-center gap-2.5">
-              <Info className="w-4 h-4 text-score shrink-0" />
-              <span className="font-medium text-pencil-light">{analysis.disclaimer}</span>
+        {insight && !loading && (
+          <div className="space-y-6">
+            {/* Honest evidence indicator (replaces the old disclaimer) */}
+            <div className={`flex items-start gap-2.5 rounded-xl border-2 p-3.5 text-xs ${fromVideo ? "border-ink bg-white text-ink" : "border-dashed border-ink bg-paper-deep text-ink"}`}>
+              {fromVideo ? <FileText className="mt-0.5 h-4 w-4 shrink-0 text-score" /> : <Info className="mt-0.5 h-4 w-4 shrink-0" />}
+              <span>
+                {fromVideo ? (
+                  <>
+                    <strong>Based on the video</strong> (what is said and shown){insight.coverage ? `, covering ${insight.coverage}` : ""}, plus its public stats.
+                  </>
+                ) : (
+                  <>
+                    <strong>Limited analysis: based on metadata only.</strong> No transcript is available for this video, so this uses its caption,
+                    public stats and thumbnail. It does not claim what is said in the video.
+                  </>
+                )}
+              </span>
             </div>
 
-            {/* 1. Summary (FR-41) */}
-            <div className="space-y-2">
-              <h3 className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-ink" />
-                <span>Executive Summary</span>
+            {/* 1. Summary (+ what happens in the video, when we have it) */}
+            <section className="space-y-3">
+              <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink">
+                <span className="h-2 w-2 rounded-full bg-ink" /> Summary
               </h3>
-              <p className="text-xs text-pencil leading-relaxed bg-white p-4 rounded-2xl border-2 border-ink">
-                {analysis.summary}
-              </p>
-            </div>
+              <p className="rounded-2xl border-2 border-ink bg-white p-4 text-sm leading-relaxed text-ink">{insight.summary}</p>
+              {insight.hook && (
+                <div className="flex gap-3 rounded-2xl bg-hl-yellow/50 p-4 text-sm text-ink">
+                  <Quote className="mt-0.5 h-4 w-4 shrink-0" />
+                  <p>
+                    <span className="font-bold">Hook at {insight.hook.at}:</span> &ldquo;{insight.hook.quote}&rdquo;
+                  </p>
+                </div>
+              )}
+              {insight.structure.length > 0 && (
+                <ol className="space-y-1.5 rounded-2xl border border-line p-4 text-sm text-ink">
+                  {insight.structure.map((s, i) => (
+                    <li key={i} className="flex gap-3">
+                      <span className="w-12 shrink-0 font-bold tabular-nums">{s.at || "–"}</span>
+                      <span>{s.label}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {insight.callToAction && (
+                <p className="text-sm text-ink">
+                  <span className="font-bold">Call to action at {insight.callToAction.at || "–"}:</span> &ldquo;{insight.callToAction.quote}&rdquo;
+                </p>
+              )}
+            </section>
 
-            {/* 2. Likely Reasons (FR-41: each labeled 'likely') */}
-            <div className="space-y-2.5">
-              <h3 className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-score" />
-                <span>Why This Video Worked</span>{/* (FR-41) */}
+            {/* 2. Why it worked, each reason with its evidence */}
+            <section className="space-y-2.5">
+              <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink">
+                <span className="h-2 w-2 rounded-full bg-score" /> Why this video worked
               </h3>
-              <div className="space-y-2">
-                {analysis.likelyReasons.map((reason, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-xl bg-white border-2 border-ink flex items-start gap-2.5 text-xs text-pencil"
-                  >
-                    <span className="px-2 py-0.5 rounded-md bg-score/10 text-score border border-score/30 text-[10px] tabular-nums font-bold uppercase shrink-0">
-                      likely
-                    </span>
-                    <span className="leading-relaxed">
-                      {reason.replace(/^likely:\s*/i, "")}
-                    </span>
+              {insight.reasons.map((r, i) => (
+                <div key={i} className="space-y-2 rounded-xl border-2 border-ink bg-white p-3.5 text-sm">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-md border border-score/30 bg-score/10 px-2 py-0.5 text-[10px] font-bold uppercase text-score">likely</span>
+                    <span className="rounded-md bg-paper-deep px-2 py-0.5 text-[10px] font-bold uppercase text-ink">{EVIDENCE_LABEL[r.evidenceType]}</span>
+                    <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${CONFIDENCE_STYLE[r.confidence]}`}>{r.confidence} confidence</span>
                   </div>
-                ))}
-              </div>
-            </div>
+                  <p className="font-semibold leading-relaxed text-ink">{r.reason}</p>
+                  {r.evidence && <p className="text-xs leading-relaxed text-pencil">Evidence: {r.evidence}</p>}
+                </div>
+              ))}
+            </section>
 
-            {/* 3. Three Suggestions (FR-41) */}
-            <div className="space-y-2.5">
-              <h3 className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-2">
-                <Lightbulb className="w-3.5 h-3.5 text-amber-700" />
-                <span>3 Tactical Suggestions for Creators</span>
+            {/* 3. Three tactical suggestions */}
+            <section className="space-y-2.5">
+              <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink">
+                <Lightbulb className="h-3.5 w-3.5 text-amber-700" /> 3 tactical suggestions for your video
               </h3>
-              <div className="grid grid-cols-1 gap-2">
-                {analysis.suggestions.map((suggestion, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-xl bg-white border-2 border-ink flex items-start gap-3 text-xs text-pencil"
-                  >
-                    <span className="w-5 h-5 rounded-full bg-ink text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                      {idx + 1}
-                    </span>
-                    <span className="leading-relaxed">{suggestion}</span>
-                  </div>
-                ))}
+              {insight.suggestions.map((s, i) => (
+                <div key={i} className="flex items-start gap-3 rounded-xl border-2 border-ink bg-white p-3.5 text-sm text-ink">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-white">{i + 1}</span>
+                  <span className="leading-relaxed">{s}</span>
+                </div>
+              ))}
+            </section>
+
+            {insight.verdict && (
+              <div className="space-y-1 rounded-2xl border border-accent/50 bg-paper-deep p-4">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent">
+                  <Award className="h-4 w-4 text-score" /> Verdict
+                </div>
+                <p className="text-sm font-semibold text-ink">&ldquo;{insight.verdict}&rdquo;</p>
               </div>
-            </div>
+            )}
 
-            {/* 4. One-Line Verdict (FR-41) */}
-            <div className="p-4 rounded-2xl border border-accent/50 space-y-1 bg-paper-deep">
-              <div className="flex items-center gap-2 text-accent text-xs font-bold uppercase tracking-wider">
-                <Award className="w-4 h-4 text-score" />
-                <span>Performance Verdict</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink pt-3">
+              <div className="flex gap-2">
+                <button onClick={onClose} className="min-h-[44px] rounded-xl border-2 border-ink px-4 text-sm font-semibold text-pencil hover:text-ink">
+                  Close
+                </button>
+                {canRegenerate && (
+                  <button onClick={() => run(true)} className="sk-btn-ghost min-h-[44px] text-sm" title="Curators and admins: rebuild this analysis">
+                    <RotateCcw className="h-4 w-4" /> Regenerate
+                  </button>
+                )}
               </div>
-              <p className="text-xs sm:text-sm font-semibold text-ink">
-                &ldquo;{analysis.verdict}&rdquo;
-              </p>
-            </div>
-
-            {/* Modal Actions */}
-            <div className="pt-2 border-t border-ink flex items-center justify-between">
-              <button
-                onClick={onClose}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-pencil hover:text-ink border-2 border-ink hover:border-line transition-colors"
-              >
-                Close
-              </button>
-
               <Link
-                href={`/script-generator?topic=${encodeURIComponent(video.title)}&niche=${nicheId}`}
+                href={`/script-generator?fromVideo=${encodeURIComponent(video.id)}&niche=${nicheId}`}
                 onClick={onClose}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ink hover:bg-ink-soft text-white font-semibold text-xs transition-all"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-ink px-4 text-sm font-semibold text-white hover:bg-ink-soft"
               >
-                <PenLine className="w-3.5 h-3.5 text-score" />
-                <span>Turn into 120s Script</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <PenLine className="h-4 w-4 text-score" /> Draft a script from this <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>

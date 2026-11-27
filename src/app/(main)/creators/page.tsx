@@ -841,9 +841,9 @@ function CreatorsContent() {
                 </Link>
 
                 <Link
-                  href={`/script-generator?topic=${encodeURIComponent(mainVideo?.title || "")}&niche=${activeNiche.id}`}
+                  href={mainVideo ? `/script-generator?fromVideo=${encodeURIComponent(mainVideo.id)}&niche=${activeNiche.id}` : `/script-generator?niche=${activeNiche.id}`}
                   className="py-2 px-3 rounded-xl bg-ink text-white text-xs font-bold border-2 border-ink hover:bg-ink-soft flex items-center justify-center gap-1"
-                  title="Remix into Script"
+                  title="Draft a script idea from this video" aria-label="Draft a script idea from this video"
                 >
                   <PenLine className="w-3.5 h-3.5 text-hl-yellow" />
                 </Link>

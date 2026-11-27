@@ -13,6 +13,7 @@ import { SoundOffer } from "@/components/sound/SoundOffer";
 import { UpgradeModal, type UpgradeInfo } from "@/components/billing/UpgradeModal";
 import { formatUnlockTime } from "@/components/billing/useCheckout";
 import { LiveCountdown } from "@/components/billing/LiveCountdown";
+import { ThumbImage } from "@/components/creators/ThumbImage";
 
 const MAX_NOTES_CHARS = 5000;
 
@@ -47,13 +48,49 @@ function ScriptGeneratorContent() {
 
   // Personalisation: only the user's own (live) niches are offered
   const myNiches = useMyNiches();
+  const fromVideoId = searchParams.get("fromVideo");
   useEffect(() => {
     if (myNiches.loading || myNiches.niches.length === 0) return;
+    if (fromVideoId) return; // drafting from a card: keep that card's niche
     if (!myNiches.has(selectedNiche)) setSelectedNiche(myNiches.niches[0].id as NicheId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myNiches.loading, myNiches.ids.join(",")]);
   const [topic, setTopic] = useState(initialTopic);
   const [rawNotesInput, setRawNotesInput] = useState(initialContext);
+
+  // Pen icon on a card: /script-generator?fromVideo=<id>&niche=<niche> -> an original idea drafted from that video
+  const [sourceVideo, setSourceVideo] = useState<{ id: string; title: string; channel: string; platform: string; thumbnailUrl: string | null } | null>(null);
+  const [drafting, setDrafting] = useState(false);
+  const [draftNote, setDraftNote] = useState<{ tone: "info" | "error"; text: string } | null>(null);
+  const loadDraft = async (videoId: string) => {
+    setDrafting(true);
+    setDraftNote(null);
+    try {
+      const res = await fetch(`/api/video-draft?videoId=${encodeURIComponent(videoId)}&niche=${encodeURIComponent(initialNiche)}`, { cache: "no-store" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.text) throw new Error(data.error || "The idea could not be drafted right now.");
+      setRawNotesInput(data.text);
+      setSourceVideo(data.video);
+      if (data.evidence === "metadata") {
+        setDraftNote({ tone: "info", text: "No transcript is available for this video, so this idea is based on its title, caption and stats." });
+      }
+    } catch (err: any) {
+      setDraftNote({ tone: "error", text: err?.message || "The idea could not be drafted right now." });
+    } finally {
+      setDrafting(false);
+    }
+  };
+  useEffect(() => {
+    if (fromVideoId) loadDraft(fromVideoId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromVideoId]);
+  const removeSourceVideo = () => {
+    setSourceVideo(null);
+    setDraftNote(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("fromVideo");
+    window.history.replaceState(null, "", url.pathname + url.search);
+  };
   const [contextAttachments, setContextAttachments] = useState<ContextAttachment[]>([]);
   const [activeExpandedContextId, setActiveExpandedContextId] = useState<string | null>(null);
 
@@ -533,13 +570,16 @@ function ScriptGeneratorContent() {
           <span className="text-[10px] text-pencil font-bold uppercase tracking-wider shrink-0 mr-1">
             Niche:
           </span>
-          {myNiches.niches.map((niche) => {
+          {[
+            ...myNiches.niches,
+            ...(myNiches.niches.some((n) => n.id === selectedNiche) ? [] : ALLOWED_NICHES.filter((n) => n.id === selectedNiche)),
+          ].map((niche) => {
             const isSelected = selectedNiche === niche.id;
             return (
               <button
                 type="button"
                 key={niche.id}
-                onClick={() => setSelectedNiche(niche.id)}
+                onClick={() => setSelectedNiche(niche.id as NicheId)}
                 className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${
                   isSelected
                     ? "bg-ink text-white"
@@ -584,7 +624,10 @@ function ScriptGeneratorContent() {
               </div>
 
               <div className="grid grid-cols-1 gap-1.5">
-                {myNiches.niches.map((niche) => {
+                {[
+                  ...myNiches.niches,
+                  ...(myNiches.niches.some((n) => n.id === selectedNiche) ? [] : ALLOWED_NICHES.filter((n) => n.id === selectedNiche)),
+                ].map((niche) => {
                   const isSelected = selectedNiche === niche.id;
                   return (
                     <button
@@ -1173,6 +1216,41 @@ function ScriptGeneratorContent() {
 
             {/* Chatbot Capsule Container */}
             <div className="max-w-4xl mx-auto rounded-2xl bg-white border-2 border-ink focus-within:ring-2 focus-within:ring-accent/30 p-3 transition-shadow">
+              {/* Source video the draft was based on (removable) */}
+              {(sourceVideo || drafting) && (
+                <div className="mb-2 flex min-h-[44px] items-center gap-2.5 border-b border-line pb-2">
+                  {sourceVideo ? (
+                    <>
+                      <span className="relative h-9 w-14 shrink-0 overflow-hidden rounded border border-line bg-paper-deep">
+                        {sourceVideo.thumbnailUrl && <ThumbImage src={sourceVideo.thumbnailUrl} alt="" sizes="64px" />}
+                      </span>
+                      <span className="min-w-0 flex-1 text-xs text-ink">
+                        <span className="block font-bold">Inspired by</span>
+                        <span className="block truncate text-pencil">
+                          {sourceVideo.title} · {sourceVideo.channel}
+                        </span>
+                      </span>
+                      <button type="button" onClick={removeSourceVideo} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-pencil hover:bg-paper-deep hover:text-ink" aria-label="Remove source video">
+                        <span aria-hidden className="text-lg leading-none">×</span>
+                      </button>
+                    </>
+                  ) : (
+                    <span className="flex items-center gap-2 text-xs font-semibold text-pencil">
+                      <Loader2 className="h-4 w-4 animate-spin" /> Drafting an original idea from this video…
+                    </span>
+                  )}
+                </div>
+              )}
+              {draftNote && (
+                <p className={`mb-2 rounded-lg px-3 py-2 text-xs ${draftNote.tone === "error" ? "border border-red-300 bg-red-50 text-red-700" : "bg-paper-deep text-ink"}`}>
+                  {draftNote.text}
+                  {draftNote.tone === "error" && fromVideoId && (
+                    <button type="button" onClick={() => loadDraft(fromVideoId)} className="ml-2 font-bold underline">
+                      Try again
+                    </button>
+                  )}
+                </p>
+              )}
               {/* Context Attachments preview inside capsule */}
               {contextAttachments.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mb-2 pb-2 border-b border-line max-h-20 overflow-y-auto">
@@ -1209,8 +1287,9 @@ function ScriptGeneratorContent() {
                   }
                 }}
                 onPaste={handleNotesPaste}
-                rows={2}
-                placeholder="Describe your business, idea or topic. Enter to send, Shift+Enter for a new line."
+                rows={sourceVideo ? 6 : 2}
+                disabled={drafting}
+                placeholder={drafting ? "Drafting…" : "Describe your business, idea or topic. Enter to send, Shift+Enter for a new line."}
                 className="w-full bg-transparent border-0 text-ink text-[15px] placeholder:text-pencil-light focus:outline-none resize-none leading-relaxed max-h-40"
               />
 
@@ -1279,13 +1358,17 @@ function ScriptGeneratorContent() {
                         type="number"
                         min={15}
                         max={180}
-                        value={targetDuration}
+                        value={[30, 60, 90, 120].includes(targetDuration) ? "" : targetDuration}
+                        placeholder="other"
                         onChange={(e) => {
                           const val = parseInt(e.target.value, 10);
                           if (!isNaN(val)) setTargetDuration(Math.max(15, Math.min(180, val)));
                         }}
-                        className="w-7 px-0.5 py-0.5 rounded bg-transparent text-[11px] tabular-nums text-center text-ink focus:outline-none"
-                        title="Custom duration (seconds)"
+                        className={`w-11 px-0.5 py-0.5 rounded text-[11px] tabular-nums text-center focus:outline-none placeholder:text-pencil-light ${
+                          [30, 60, 90, 120].includes(targetDuration) ? "bg-transparent text-ink" : "bg-ink text-white font-bold"
+                        }`}
+                        title="Custom duration in seconds (15 to 180)"
+                        aria-label="Custom duration in seconds"
                       />
                       <span className="text-[10px] text-pencil tabular-nums">s</span>
                     </div>
