@@ -1,7 +1,7 @@
 # System overview
 
 Who this is for: system analysts and developers who need to understand how CreatorLab fits together, what each part
-does, and what state it is in. State as of 2026-12-02 (branch `open-platform-updates`, Phases 1-5 built).
+does, and what state it is in. State as of 2026-12-02 (branch `open-platform-updates`, Phases 1-6 built).
 
 ## 1. What the system does
 
