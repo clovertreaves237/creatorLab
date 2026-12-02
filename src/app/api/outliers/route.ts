@@ -4,6 +4,7 @@ import { requireRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getPlan } from "@/lib/payments/server";
+import { OPEN_PLAN, paymentsEnabled } from "@/lib/payments/flag";
 import { rankCreators } from "@/lib/constants/creators";
 import { getNicheById } from "@/lib/constants/niches";
 import { lockOutliers, mapCreatorRows } from "@/lib/outliers/shape";
@@ -20,7 +21,9 @@ function readNiche(db: SupabaseClient, nicheId: string) {
 
 /**
  * GET /api/outliers?niche=<id>
- * Ranked curated creators for one niche, filtered on the SERVER by plan:
+ * Ranked curated creators for one niche.
+ * Payments paused (PAYMENTS_ENABLED off, the default): every user gets every card in full. No plan is read.
+ * Payments on: filtered on the SERVER by plan:
  *   paid plans, curators, admins -> every card in full
  *   free plan                    -> the #1 card per platform in full, the rest as placeholders (rank only)
  * Locked creators and videos are never sent to the browser.
@@ -38,7 +41,9 @@ export async function GET(request: NextRequest) {
   const nicheId = request.nextUrl.searchParams.get("niche") || "";
   if (!getNicheById(nicheId)) return NextResponse.json({ error: "Unknown niche." }, { status: 400 });
 
-  const planPromise = getPlan(gate.account.userId, gate.account.role).catch(() => ({ plan: "free" as const }));
+  const planPromise: Promise<{ plan: string }> = paymentsEnabled()
+    ? getPlan(gate.account.userId, gate.account.role).catch(() => ({ plan: "free" as const }))
+    : Promise.resolve({ plan: OPEN_PLAN });
 
   let source = "service";
   let result: { data: any[] | null; error: { message: string } | null } = { data: null, error: { message: "not run" } };
@@ -58,7 +63,7 @@ export async function GET(request: NextRequest) {
   }
 
   const { plan } = await planPromise;
-  const unlocked = plan !== "free";
+  const unlocked = !paymentsEnabled() || plan !== "free";
   const all = mapCreatorRows(result.data || []);
   const youtube = lockOutliers(rankCreators(all.filter((c) => c.platform === "youtube")), unlocked, "youtube");
   const tiktok = lockOutliers(rankCreators(all.filter((c) => c.platform === "tiktok")), unlocked, "tiktok");

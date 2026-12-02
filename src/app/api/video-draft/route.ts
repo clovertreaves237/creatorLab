@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth/roles";
 import { takeToken } from "@/lib/http/rate-limit";
 import { getPlan } from "@/lib/payments/server";
+import { paymentsEnabled } from "@/lib/payments/flag";
 import { getNicheById } from "@/lib/constants/niches";
 import { canUseVideo, getOrCreateInsight, loadVideoFacts } from "@/lib/analysis/insight-server";
 import { generateDraft } from "@/lib/analysis/insight-core";
@@ -23,8 +24,11 @@ export async function GET(request: NextRequest) {
 
   const facts = await loadVideoFacts(videoId);
   if (!facts) return NextResponse.json({ error: "This video is not in CreatorLab." }, { status: 404 });
-  const { plan } = await getPlan(gate.account.userId, gate.account.role);
-  if (!(await canUseVideo(plan, facts))) return NextResponse.json({ error: "Subscribe to draft from this video." }, { status: 403 });
+  // Payments paused: every video is open to every user (no plan lookup at all).
+  if (paymentsEnabled()) {
+    const { plan } = await getPlan(gate.account.userId, gate.account.role);
+    if (!(await canUseVideo(plan, facts))) return NextResponse.json({ error: "Subscribe to draft from this video." }, { status: 403 });
+  }
 
   if (!takeToken(`draft:${gate.account.userId}`, 30, 60 * 60 * 1000)) {
     return NextResponse.json({ error: "You have drafted a lot this hour. Please try again a little later." }, { status: 429 });

@@ -8,6 +8,7 @@ import { Logo } from "@/components/brand/Logo";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { ThemeSettings } from "@/components/layout/ThemeSettings";
 import { createClient } from "@/lib/supabase/client";
+import { paymentsEnabled } from "@/lib/payments/flag";
 
 export function Header() {
   const router = useRouter();
@@ -128,7 +129,9 @@ export function Header() {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [user?.id, pathname]);
-  const planLabel = staff.plan === "agency" ? "Agency & Academy" : staff.plan === "creator" ? "Creator" : null;
+  // Payments paused (PAYMENTS_README.md): no Subscribe button, plan badge or Plan & Billing link anywhere.
+  const showBilling = paymentsEnabled();
+  const planLabel = !showBilling ? null : staff.plan === "agency" ? "Agency & Academy" : staff.plan === "creator" ? "Creator" : null;
 
   const navLinks = [
     { href: "/niches", en: "Niches", fr: "Thématiques" },
@@ -164,7 +167,7 @@ export function Header() {
 
           {user && <NotificationBell />}
 
-          {user && staff.plan === "free" && (
+          {user && showBilling && staff.plan === "free" && (
             <Link href="/billing" className="hidden md:inline-flex min-h-[44px] items-center rounded-xl bg-ink px-5 text-sm font-extrabold text-white hover:bg-ink-soft">
               Subscribe
             </Link>
@@ -203,7 +206,7 @@ export function Header() {
                   {[
                     { href: "/niches", icon: Bookmark, label: "Saved Niches" },
                     { href: "/profile", icon: User, label: "Profile & Dashboard" },
-                    { href: "/billing", icon: CreditCard, label: "Plan & Billing" },
+                    ...(showBilling ? [{ href: "/billing", icon: CreditCard, label: "Plan & Billing" }] : []),
                     { href: "/account", icon: Settings, label: "Account Settings" },
                     ...(staff.isCurator ? [{ href: "/profile?tab=curator", icon: ClipboardList, label: "Curator Workspace" }] : []),
                     ...(staff.adminPath ? [{ href: staff.adminPath, icon: ShieldCheck, label: "Admin Portal" }] : []),
@@ -284,7 +287,7 @@ export function Header() {
               <Link href="/profile" onClick={() => setMobileMenuOpen(false)} className="py-3 text-base text-ink border-b border-line">
                 Profile & Dashboard
               </Link>
-              {staff.plan === "free" ? (
+              {!showBilling ? null : staff.plan === "free" ? (
                 <Link href="/billing" onClick={() => setMobileMenuOpen(false)} className="my-2 flex min-h-[48px] items-center justify-center rounded-xl bg-ink text-base font-extrabold text-white">
                   Subscribe
                 </Link>

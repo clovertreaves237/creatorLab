@@ -74,7 +74,8 @@ test("Free vs paid experience", async (t) => {
     assert.match(route, /requireRole\("user"\)/);
     assert.match(route, /lockOutliers\(/);
     assert.match(route, /createServiceClient\(\)/);
-    assert.match(route, /const unlocked = plan !== "free";/);
+    // Payments paused (PAYMENTS_ENABLED off) unlocks everyone; with payments on, only paid plans unlock.
+    assert.match(route, /const unlocked = !paymentsEnabled\(\) \|\| plan !== "free";/);
     const page = read("src/app/(main)/creators/page.tsx");
     assert.match(page, /fetch\(`\/api\/outliers\?\$\{q\}`/);
     assert.doesNotMatch(page, /\.from\("creators"\)/, "creators page must not query the database directly");

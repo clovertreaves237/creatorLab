@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { paymentsPausedResponse } from "@/lib/payments/guard";
 import { randomUUID } from "crypto";
 import { requireRole } from "@/lib/auth/roles";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -19,6 +20,8 @@ function appBaseUrl(request: NextRequest): string {
  * Creates a pending payment (server-side price), asks Fapshi for a hosted payment link and returns it.
  */
 export async function POST(request: NextRequest) {
+  const paused = paymentsPausedResponse(); // PAYMENTS_ENABLED off: this route does not exist
+  if (paused) return paused;
   const gate = await requireRole("user");
   if ("response" in gate) return gate.response;
   const { account } = gate;

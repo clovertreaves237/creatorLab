@@ -3,6 +3,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { DEFAULT_AFTER_LOGIN, safeRedirectPath } from "@/lib/auth/redirect";
 import { adminPortalDecision, matchAdminPath, normalizeAdminPath } from "@/lib/auth/admin-path";
 import { isCrossSiteWrite } from "@/lib/http/origin";
+import { paymentsEnabled } from "@/lib/payments/flag";
 
 // TEMPORARY diagnostic: logs once per server instance whether the admin path is configured (length only, never the value).
 let adminConfigLogged = false;
@@ -121,6 +122,14 @@ export async function middleware(request: NextRequest) {
       const target = path === "/" ? DEFAULT_AFTER_LOGIN : safeRedirectPath(params.get("next") || params.get("redirect"));
       return NextResponse.redirect(new URL(target, request.url));
     }
+  }
+
+  // Payments paused (PAYMENTS_README.md): the plan, checkout and return pages are not reachable.
+  if (!paymentsEnabled() && (path === "/billing" || path.startsWith("/billing/"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/niches";
+    url.search = "";
+    return NextResponse.redirect(url);
   }
 
   // Protected application routes

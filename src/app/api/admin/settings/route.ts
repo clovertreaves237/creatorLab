@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
+import { OPEN_LIMIT_KEY, isValidOpenLimit } from "@/lib/scripts/limits";
 
 /**
  * GET   /api/admin/settings                      all settings + pending invitations
@@ -10,6 +11,8 @@ import { createClient } from "@/lib/supabase/server";
  */
 const ALLOWED: Record<string, (v: unknown) => boolean> = {
   daily_script_limit: (v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 1000,
+  // Fair-use limit for everyone while payments are paused (src/lib/scripts/limits.ts)
+  [OPEN_LIMIT_KEY]: isValidOpenLimit,
   // Plans and Fapshi payments (the checkout reads these on the server)
   free_scripts_per_day: (v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 100,
   plan_creator_price_xaf: (v) => Number.isInteger(v) && (v as number) >= 100 && (v as number) <= 5_000_000,

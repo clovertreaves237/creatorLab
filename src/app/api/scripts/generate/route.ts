@@ -9,7 +9,9 @@ import {
 } from "@/lib/scripts/gemini";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole, hasRole } from "@/lib/auth/roles";
-import { getAllowance, releaseScriptSlot, reserveScriptSlot, settlePendingPayments } from "@/lib/payments/server";
+import { getAllowance, reserveScriptSlot, settlePendingPayments } from "@/lib/payments/server";
+import { paymentsEnabled } from "@/lib/payments/flag";
+import { getOpenAllowance, releaseScriptSlot, reserveOpenSlot } from "@/lib/scripts/limits";
 import {
   saveGeneratedScript,
   getRecentScriptsForNiche,
@@ -90,50 +92,75 @@ export async function POST(request: NextRequest) {
     ).length;
     const targetDuration = typeof body.duration_seconds === "number" ? body.duration_seconds : 120;
 
-    // Plans: free = free_scripts_per_day per rolling 24h; Pro (paid via Fapshi) and staff = daily_script_limit (NFR-20).
-    // Admins are not limited. Enforced here on the server, whatever the browser shows.
-    const isAdmin = hasRole(gate.account.role, "admin");
-    let allowance: Awaited<ReturnType<typeof getAllowance>> | null = null;
-    const blockedResponse = (a: typeof allowance) =>
-      NextResponse.json(
-        {
-          error: a?.blocked?.message || "You have reached your script limit for now.",
-          code: a?.blocked?.code || "FREE_LIMIT_REACHED",
-          nextAt: a?.blocked?.nextAt ?? null,
-          nextAvailableAt: a?.blocked?.nextAt ?? null,
-          plan: a?.plan ?? "free",
-          limit: a ? (a.plan === "free" ? a.free.limit : a.dailyLimit) : null,
-        },
-        { status: 429 }
-      );
-    if (!isAdmin) {
-      allowance = await getAllowance(gate.account.userId, gate.account.role).catch(() => null);
-      if (!allowance) {
-        // Fail closed (OWASP A10.3): never generate when the plan cannot be checked
-        return NextResponse.json({ error: "We couldn't check your plan right now. Please try again in a moment." }, { status: 503 });
-      }
-      // Just paid? Confirm any pending payment with Fapshi before refusing.
-      if (allowance?.blocked && allowance.plan === "free" && (await settlePendingPayments(gate.account.userId)) > 0) {
-        allowance = await getAllowance(gate.account.userId, gate.account.role).catch(() => null);
-      }
-      if (allowance?.blocked) return blockedResponse(allowance);
-    }
-
     // Load Niche Training Pack (FR-29, FR-30, lessons + rules)
     const trainingPack = await getNicheTrainingPack(niche_id);
 
     // Database client + user captured now, while the request is active (used to save the script later)
     const db = await createClient();
 
-    // Atomic limit: count + record this request in one locked step (two tabs cannot both pass). Gemini is not
-    // called when the slot is refused.
-    const slot = await reserveScriptSlot(db, allowance, isAdmin, niche_id, effectiveTopic);
-    if (!slot.ok && "unavailable" in slot && slot.unavailable) {
-      return NextResponse.json({ error: "We couldn't check your plan right now. Please try again in a moment." }, { status: 503 });
-    }
-    if (!slot.ok) {
-      const fresh = await getAllowance(gate.account.userId, gate.account.role).catch(() => null);
-      return blockedResponse(fresh?.blocked ? fresh : allowance);
+    let slot: { ok: true; requestId: string | null } | { ok: false; unavailable?: boolean };
+    const unavailableResponse = () =>
+      NextResponse.json({ error: "We couldn't check your script limit right now. Please try again in a moment." }, { status: 503 });
+
+    if (!paymentsEnabled()) {
+      // Payments paused (PAYMENTS_README.md): one fair-use daily limit for everyone, set in the admin portal.
+      // No plan, subscription or payment code runs on this path.
+      const open = await getOpenAllowance(db, gate.account.userId, gate.account.role).catch(() => null);
+      if (!open) return unavailableResponse(); // fail closed (OWASP A10.3)
+      const openBlocked = (b: NonNullable<typeof open.blocked>) =>
+        NextResponse.json(
+          { error: b.message, code: b.code, nextAt: b.nextAt, nextAvailableAt: b.nextAt, plan: "open", limit: open.limit },
+          { status: 429 }
+        );
+      if (open.blocked) return openBlocked(open.blocked);
+      slot = await reserveOpenSlot(db, open, niche_id, effectiveTopic);
+      if (!slot.ok && slot.unavailable) return unavailableResponse();
+      if (!slot.ok) {
+        const fresh = await getOpenAllowance(db, gate.account.userId, gate.account.role).catch(() => null);
+        return openBlocked(
+          fresh?.blocked ?? { code: "DAILY_LIMIT_REACHED", message: "You have reached today's script limit.", nextAt: new Date(Date.now() + 86_400_000).toISOString() }
+        );
+      }
+    } else {
+      // Plans: free = free_scripts_per_day per rolling 24h; Pro (paid via Fapshi) and staff = daily_script_limit (NFR-20).
+      // Admins are not limited. Enforced here on the server, whatever the browser shows.
+      const isAdmin = hasRole(gate.account.role, "admin");
+      let allowance: Awaited<ReturnType<typeof getAllowance>> | null = null;
+      const blockedResponse = (a: typeof allowance) =>
+        NextResponse.json(
+          {
+            error: a?.blocked?.message || "You have reached your script limit for now.",
+            code: a?.blocked?.code || "FREE_LIMIT_REACHED",
+            nextAt: a?.blocked?.nextAt ?? null,
+            nextAvailableAt: a?.blocked?.nextAt ?? null,
+            plan: a?.plan ?? "free",
+            limit: a ? (a.plan === "free" ? a.free.limit : a.dailyLimit) : null,
+          },
+          { status: 429 }
+        );
+      if (!isAdmin) {
+        allowance = await getAllowance(gate.account.userId, gate.account.role).catch(() => null);
+        if (!allowance) {
+          // Fail closed (OWASP A10.3): never generate when the plan cannot be checked
+          return NextResponse.json({ error: "We couldn't check your plan right now. Please try again in a moment." }, { status: 503 });
+        }
+        // Just paid? Confirm any pending payment with Fapshi before refusing.
+        if (allowance?.blocked && allowance.plan === "free" && (await settlePendingPayments(gate.account.userId)) > 0) {
+          allowance = await getAllowance(gate.account.userId, gate.account.role).catch(() => null);
+        }
+        if (allowance?.blocked) return blockedResponse(allowance);
+      }
+
+      // Atomic limit: count + record this request in one locked step (two tabs cannot both pass). Gemini is not
+      // called when the slot is refused.
+      slot = await reserveScriptSlot(db, allowance, isAdmin, niche_id, effectiveTopic);
+      if (!slot.ok && "unavailable" in slot && slot.unavailable) {
+        return NextResponse.json({ error: "We couldn't check your plan right now. Please try again in a moment." }, { status: 503 });
+      }
+      if (!slot.ok) {
+        const fresh = await getAllowance(gate.account.userId, gate.account.role).catch(() => null);
+        return blockedResponse(fresh?.blocked ? fresh : allowance);
+      }
     }
     const saveCtx = { supabase: db, userId: gate.account.userId, requestId: slot.requestId };
 

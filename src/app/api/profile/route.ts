@@ -3,6 +3,7 @@ import { publicMessage } from "@/lib/http/errors";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getPlan } from "@/lib/payments/server";
+import { OPEN_PLAN, paymentsEnabled } from "@/lib/payments/flag";
 import { getUserGeneratedScripts, getOperationsAnalytics } from "@/lib/scripts/storage";
 import { ALLOWED_NICHES } from "@/lib/constants/niches";
 
@@ -64,15 +65,18 @@ export async function GET(request: NextRequest) {
       .eq("active", true)
       .order("followers", { ascending: false, nullsFirst: false })
       .limit(6);
-    // Videos are outlier data: read on the server and limited by plan (free plan: 1).
+    // Videos are outlier data: read on the server. Payments paused: all of them; payments on: limited by plan (free plan: 1).
     let videoDb: any = supabase;
     try {
       videoDb = createServiceClient();
     } catch {
       /* service key missing: falls back to the user's own access */
     }
-    const role = (await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle()).data?.role;
-    const { plan } = await getPlan(user.id, user.email_confirmed_at ? role : "user");
+    let plan: string = OPEN_PLAN;
+    if (paymentsEnabled()) {
+      const role = (await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle()).data?.role;
+      plan = (await getPlan(user.id, user.email_confirmed_at ? role : "user")).plan;
+    }
     const { data: recentVideosAll } = await videoDb
       .from("videos")
       .select("video_id, title, video_url, thumbnail_url, published_at, platform, creators!inner(display_name, niche_id, active)")

@@ -17,6 +17,7 @@ import { AuthGateModal } from "@/components/landing/AuthGateModal";
 import { ALLOWED_NICHES } from "@/lib/constants/niches";
 import { PlanCards } from "@/components/billing/PlanCards";
 import { parseBillingSettings, planCatalog, type PlanInfo } from "@/lib/payments/logic";
+import { paymentsEnabled } from "@/lib/payments/flag";
 import { Check } from "lucide-react";
 
 const CheckMark = () => <Check className="mt-0.5 h-4 w-4 shrink-0 text-score" strokeWidth={3} />;
@@ -61,13 +62,16 @@ export default function HomePage() {
   const [faqOpenIndex, setFaqOpenIndex] = useState<number | null>(null);
 
   // Pricing: defaults render immediately; live prices (admin settings) replace them when loaded.
+  // Payments paused (PAYMENTS_README.md): no pricing section and no /api/plans request.
+  const showPricing = paymentsEnabled();
   const [pricing, setPricing] = useState(DEFAULT_PRICING);
   useEffect(() => {
+    if (!showPricing) return;
     fetch("/api/plans")
       .then((r) => (r.ok ? r.json() : null))
       .then((p) => p?.plans?.length && setPricing(p))
       .catch(() => {});
-  }, []);
+  }, [showPricing]);
 
   // Verified users skip the landing page.
   useEffect(() => {
@@ -210,7 +214,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── 6. Access tiers ─────────────────────────────────── */}
+      {/* ── 6. Access tiers (only while payments are on) ───────── */}
+      {showPricing && (
       <section id="pricing" className="bg-paper px-4 sm:px-8 py-24 sm:py-28 scroll-mt-20">
         <div className="mx-auto max-w-6xl">
           <h2 className="text-center text-4xl sm:text-6xl">
@@ -245,6 +250,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ── 7. FAQ ──────────────────────────────────────────── */}
       <section id="faq" className="px-4 sm:px-8 py-24 sm:py-28">

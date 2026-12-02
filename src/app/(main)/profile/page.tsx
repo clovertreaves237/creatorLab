@@ -13,6 +13,7 @@ import { NotificationList, type AppNotification } from "@/components/notificatio
 import CuratorWorkspace from "@/app/(hidden)/curator/page";
 import { ProfileCover, ProfileAvatar } from "@/components/profile/ProfileMedia";
 import { ScriptHistory } from "@/components/profile/ScriptHistory";
+import { paymentsEnabled } from "@/lib/payments/flag";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -824,7 +825,7 @@ export default function ProfilePage() {
               ))}
             </div>
           )}
-          {recommendations?.lockedTopics > 0 && (
+          {paymentsEnabled() && recommendations?.lockedTopics > 0 && (
             <Link
               href="/billing"
               className="flex min-h-[48px] items-center justify-between gap-3 rounded-xl border-2 border-dashed border-ink bg-paper-deep px-4 py-3 text-sm font-semibold text-ink hover:bg-white"

@@ -5,6 +5,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { rankCreators } from "@/lib/constants/creators";
 import { getNicheById } from "@/lib/constants/niches";
 import { mapCreatorRows, FREE_OUTLIERS_PER_VIEW } from "@/lib/outliers/shape";
+import { paymentsEnabled } from "@/lib/payments/flag";
 import { summarizeDescription } from "@/lib/analysis/engine";
 import { PROMPT_VERSION, generateInsight, insightSimilarity, type InsightInput, type VideoInsight } from "./insight-core";
 
@@ -64,9 +65,12 @@ export async function loadVideoFacts(videoId: string): Promise<VideoFacts | null
   };
 }
 
-/** Same rule as the Creators page: free plan only reaches the #1 creator per niche + platform. */
+/**
+ * Same rule as the Creators page: free plan only reaches the #1 creator per niche + platform.
+ * Payments paused (PAYMENTS_ENABLED off): every video is open to everyone.
+ */
 export async function canUseVideo(plan: string, facts: VideoFacts): Promise<boolean> {
-  if (plan !== "free") return true;
+  if (!paymentsEnabled() || plan !== "free") return true;
   const client = await db();
   const { data } = await client
     .from("creators")

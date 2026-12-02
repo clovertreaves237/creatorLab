@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // Payments switch (PAYMENTS_README.md): copied at build time so server and browser read the same value.
+  // Off unless PAYMENTS_ENABLED is exactly "true".
+  env: {
+    NEXT_PUBLIC_PAYMENTS_ENABLED: process.env.PAYMENTS_ENABLED === "true" ? "true" : "false",
+  },
   // Script rules, sound rules and curator source lists are read from training-rules/ at runtime.
   // Ship that folder with every server function on Vercel.
   outputFileTracingIncludes: {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { paymentsPausedResponse } from "@/lib/payments/guard";
 import { createServiceClient } from "@/lib/supabase/service";
 import { loadBillingSettings } from "@/lib/payments/server";
 import { parseBillingSettings, planCatalog } from "@/lib/payments/logic";
@@ -7,6 +8,8 @@ export const dynamic = "force-dynamic";
 
 /** GET /api/plans (public): the free allowance and the two paid plans for the pricing section. Prices come from settings. */
 export async function GET() {
+  const paused = paymentsPausedResponse(); // PAYMENTS_ENABLED off: this route does not exist
+  if (paused) return paused;
   let settings = parseBillingSettings([]);
   try {
     settings = await loadBillingSettings(createServiceClient());

@@ -12,6 +12,7 @@ import { Video, Play, TrendingUp, Bookmark, ExternalLink, ChevronRight, PenLine,
 import Link from "next/link";
 import { track } from "@/lib/activity/track";
 import { useEntitlement } from "@/components/billing/useEntitlement";
+import { paymentsEnabled } from "@/lib/payments/flag";
 import type { OutlierCard, UnlockedOutlier } from "@/lib/outliers/shape";
 import { appendPage, clearFeeds, feedKey, readFeed, writeFeed, type FeedPage } from "@/lib/outliers/feed-cache";
 import { ThumbImage } from "@/components/creators/ThumbImage";
@@ -449,6 +450,8 @@ function CreatorsContent() {
         ) : (
         activeCreators.map((card, rankIndex) => {
           if (card.locked) {
+            // Payments paused: the server never sends locked cards; never draw a paywall even from an old cache.
+            if (!paymentsEnabled()) return null;
             return (
               <button
                 key={`locked-${card.platform}-${card.rank}`}

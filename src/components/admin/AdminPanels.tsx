@@ -5,6 +5,7 @@ import { ALLOWED_NICHES, getNicheById } from "@/lib/constants/niches";
 import { describeEvent } from "@/lib/activity/track";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { timeAgo } from "@/components/notifications/NotificationList";
+import { paymentsEnabled } from "@/lib/payments/flag";
 
 /* -------------------------------------------------------------------------- */
 /* Shared bits                                                                */
@@ -530,6 +531,10 @@ export function AnnouncePanel() {
 /* -------------------------------------------------------------------------- */
 
 export function SettingsPanel() {
+  // Payments paused (PAYMENTS_README.md): the limit field edits the fair-use limit for everyone and the
+  // plan/price editor is replaced by a short note. Saved prices stay in app_settings for when payments return.
+  const payOn = paymentsEnabled();
+  const limitKey = payOn ? "daily_script_limit" : "open_daily_script_limit";
   const [limit, setLimit] = useState<string>("");
   const [invites, setInvites] = useState<any[]>([]);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -540,7 +545,7 @@ export function SettingsPanel() {
     fetch("/api/admin/settings", { cache: "no-store" })
       .then((r) => r.json())
       .then((json) => {
-        setLimit(String(json.settings?.daily_script_limit ?? 20));
+        setLimit(String(json.settings?.[limitKey] ?? 20));
         setBilling({
           free_scripts_per_day: String(json.settings?.free_scripts_per_day ?? 1),
           plan_creator_price_xaf: String(json.settings?.plan_creator_price_xaf ?? 5000),
@@ -589,7 +594,7 @@ export function SettingsPanel() {
     const res = await fetch("/api/admin/settings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: "daily_script_limit", value }),
+      body: JSON.stringify({ key: limitKey, value }),
     });
     const json = await res.json().catch(() => ({}));
     setMessage(res.ok ? { ok: true, text: "Saved." } : { ok: false, text: json.error || "Could not save." });
@@ -599,7 +604,11 @@ export function SettingsPanel() {
     <div className="grid gap-6 lg:grid-cols-2">
       <section className="sk-card space-y-4 p-6">
         <h3 className="font-bold text-ink">Daily script limit per user</h3>
-        <p className="text-sm text-pencil">Protects the Gemini free-tier quota. Admins are not limited. 0 means no limit.</p>
+        <p className="text-sm text-pencil">
+          {payOn
+            ? "Protects the Gemini free-tier quota. Admins are not limited. 0 means no limit."
+            : "Fair use while payments are paused: the same limit for every user, reset at midnight UTC. Protects the Gemini quota. Admins are not limited. 0 means no limit."}
+        </p>
         <div className="flex items-center gap-3">
           <input type="number" min={0} max={1000} className="sk-input w-32" value={limit} onChange={(e) => setLimit(e.target.value)} />
           <button type="button" onClick={saveLimit} className="sk-btn-ink px-5 py-2.5">
@@ -609,6 +618,16 @@ export function SettingsPanel() {
         {message && <p className={`text-sm ${message.ok ? "text-score" : "text-red-700"}`}>{message.text}</p>}
       </section>
 
+      {!payOn ? (
+        <section className="sk-card space-y-3 p-6">
+          <h3 className="font-bold text-ink">Plans &amp; payments</h3>
+          <p className="text-sm text-pencil">
+            Payments are paused. Every user sees all content, and no checkout, pricing or upgrade screens are shown. Payment
+            records and saved prices are kept. To switch payments back on, set PAYMENTS_ENABLED=true and redeploy (see
+            PAYMENTS_README.md).
+          </p>
+        </section>
+      ) : (
       <section className="sk-card space-y-4 p-6">
         <h3 className="font-bold text-ink">Plans &amp; payments</h3>
         <p className="text-sm text-pencil">
@@ -642,6 +661,7 @@ export function SettingsPanel() {
         </button>
         {billingMessage && <p className={`text-sm ${billingMessage.ok ? "text-score" : "text-red-700"}`}>{billingMessage.text}</p>}
       </section>
+      )}
 
       <section className="sk-card p-6">
         <h3 className="mb-3 font-bold text-ink">Role invitations</h3>

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLink, LegalPage, type LegalSection } from "@/components/legal/LegalPage";
+import { paymentsEnabled } from "@/lib/payments/flag";
+
+// Payments paused (PAYMENTS_README.md): payment wording is hidden and comes back with PAYMENTS_ENABLED=true.
+const PAY_ON = paymentsEnabled();
 
 export const metadata: Metadata = {
   title: "Privacy Policy — CreatorLab",
@@ -33,15 +37,19 @@ const sections: LegalSection[] = [
             &ldquo;Why this worked&rdquo; analysis you open, with the time. We use them to show your activity and to understand how
             CreatorLab is used.
           </li>
-          <li>
-            <strong>Payment references:</strong> when you buy CreatorLab Pro, we keep the amount, the currency, the status,
-            the payment method type (MTN Mobile Money or Orange Money) and the transaction reference from our payment provider.
-          </li>
+          {PAY_ON && (
+            <li>
+              <strong>Payment references:</strong> when you buy CreatorLab Pro, we keep the amount, the currency, the status,
+              the payment method type (MTN Mobile Money or Orange Money) and the transaction reference from our payment provider.
+            </li>
+          )}
         </ul>
-        <p>
-          <strong>What we never collect:</strong> your mobile money PIN, card numbers or any payment password. You enter
-          those only on our payment provider&apos;s pages or on your phone, never on CreatorLab.
-        </p>
+        {PAY_ON && (
+          <p>
+            <strong>What we never collect:</strong> your mobile money PIN, card numbers or any payment password. You enter
+            those only on our payment provider&apos;s pages or on your phone, never on CreatorLab.
+          </p>
+        )}
       </>
     ),
   },
@@ -73,7 +81,11 @@ const sections: LegalSection[] = [
           <li>To create and secure your account and keep you signed in.</li>
           <li>To show you creators and topics for your niches and to generate scripts you ask for.</li>
           <li>To keep your script history, favourites and activity so you can come back to them.</li>
-          <li>To apply plan limits (free daily script, CreatorLab Pro) and to confirm your payments.</li>
+          <li>
+            {PAY_ON
+              ? "To apply plan limits (free daily script, CreatorLab Pro) and to confirm your payments."
+              : "To apply the daily script limit that keeps the service running for everyone."}
+          </li>
           <li>To send emails you need, such as account confirmation or a role invitation.</li>
           <li>To keep the service safe, fix problems and understand which features are used.</li>
         </ul>
@@ -89,8 +101,8 @@ const sections: LegalSection[] = [
         <p>CreatorLab runs on a few trusted services. Each one only receives what it needs to do its job:</p>
         <ul>
           <li>
-            <strong>Supabase:</strong> our database and sign-in provider. Stores your account, profile, scripts, activity and
-            payment records.
+            <strong>Supabase:</strong> our database and sign-in provider. Stores your account, profile, scripts and activity
+            {PAY_ON ? ", and payment records." : " (and payment records, if you paid for a plan in the past)."}
           </li>
           <li>
             <strong>Google:</strong> &ldquo;Sign in with Google&rdquo; (if you use it); the Gemini AI model, which receives your
@@ -99,11 +111,13 @@ const sections: LegalSection[] = [
           <li>
             <strong>Vercel:</strong> hosts the website and keeps short technical logs (for example, request times and errors).
           </li>
-          <li>
-            <strong>Fapshi:</strong> processes CreatorLab Pro payments with MTN Mobile Money and Orange Money. Fapshi and your
-            mobile operator handle the payment itself; we receive the result and a transaction reference. Your email address
-            is shared with Fapshi for the payment receipt.
-          </li>
+          {PAY_ON && (
+            <li>
+              <strong>Fapshi:</strong> processes CreatorLab Pro payments with MTN Mobile Money and Orange Money. Fapshi and your
+              mobile operator handle the payment itself; we receive the result and a transaction reference. Your email address
+              is shared with Fapshi for the payment receipt.
+            </li>
+          )}
           <li>
             <strong>Email delivery:</strong> invitation emails are sent through Google&apos;s Gmail service.
           </li>
@@ -139,7 +153,8 @@ const sections: LegalSection[] = [
           The log of changes made by curators and admins: kept for <strong>one year</strong>.
         </li>
         <li>
-          Payment records: kept as long as needed for accounting and to resolve payment questions, and as required by law.
+          {PAY_ON ? "Payment records" : "Payment records from past purchases"}: kept as long as needed for accounting and to
+          resolve payment questions, and as required by law.
         </li>
       </ul>
     ),
@@ -175,7 +190,7 @@ const sections: LegalSection[] = [
     title: "Security",
     body: (
       <p>
-        Data is sent over encrypted connections. Each person can only read their own account data, scripts and payments, and
+        Data is sent over encrypted connections. Each person can only read their own account data and scripts, and
         staff roles are checked on the server for every admin action. Secret keys are kept on the server and never sent to your
         browser. No system is perfectly secure, so please use a strong password and keep your email account safe.
       </p>

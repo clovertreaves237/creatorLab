@@ -13,6 +13,10 @@ export const dynamic = "force-dynamic";
  *   1. x-wh-secret must equal FAPSHI_WEBHOOK_SECRET (static shared secret per Fapshi docs; constant-time compare).
  *   2. The body is only a trigger: we read transId, find OUR payment, then ask Fapshi's
  *      GET /payment-status for the real status and check the amount before granting (idempotent).
+ *
+ * Payments paused (PAYMENTS_ENABLED off): this route deliberately STAYS ON so a payment someone had
+ * already started before the pause is still recorded and granted. It only acts on payments that already
+ * exist in our table; no new checkout can be created while paused (see PAYMENTS_README.md).
  */
 export async function POST(request: NextRequest) {
   const expected = (process.env.FAPSHI_WEBHOOK_SECRET || "").trim();

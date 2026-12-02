@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
+import { paymentsEnabled } from "@/lib/payments/flag";
 
 const columns = [
   {
@@ -10,7 +11,8 @@ const columns = [
     links: [
       { label: "Features", href: "/#features" },
       { label: "How it works", href: "/#how-it-works" },
-      { label: "Pricing", href: "/#pricing" },
+      // Payments paused (PAYMENTS_README.md): no pricing section to link to.
+      ...(paymentsEnabled() ? [{ label: "Pricing", href: "/#pricing" }] : []),
       { label: "FAQ", href: "/#faq" },
     ],
   },

@@ -1,10 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLink, LegalPage, type LegalSection } from "@/components/legal/LegalPage";
+import { paymentsEnabled } from "@/lib/payments/flag";
+
+// Payments paused (PAYMENTS_README.md): the plan and payment terms are hidden and come back with PAYMENTS_ENABLED=true.
+const PAY_ON = paymentsEnabled();
 
 export const metadata: Metadata = {
   title: "Terms of Service — CreatorLab",
-  description: "The rules for using CreatorLab, including accounts, AI-generated scripts and CreatorLab Pro payments.",
+  description: PAY_ON
+    ? "The rules for using CreatorLab, including accounts, AI-generated scripts and CreatorLab Pro payments."
+    : "The rules for using CreatorLab, including accounts and AI-generated scripts.",
+};
+
+/** Shown instead of the plans section while payments are paused. */
+const usageLimitsSection: LegalSection = {
+  id: "plans",
+  title: "Usage limits",
+  body: (
+    <p>
+      Every account can use all of CreatorLab. To keep the service running for everyone, there is a daily limit on how many
+      scripts each account can write, shown in the app. We may change this limit.
+    </p>
+  ),
 };
 
 const sections: LegalSection[] = [
@@ -88,7 +106,7 @@ const sections: LegalSection[] = [
       </>
     ),
   },
-  {
+  PAY_ON ? {
     id: "plans",
     title: "Free plan and CreatorLab Pro",
     body: (
@@ -120,15 +138,15 @@ const sections: LegalSection[] = [
         </li>
       </ul>
     ),
-  },
+  } : usageLimitsSection,
   {
     id: "availability",
     title: "Availability and changes",
     body: (
       <p>
         We work to keep CreatorLab available and accurate, but we cannot promise it will always be online, error-free or that
-        every feature will stay the same. We may add, change or remove features. If a change removes something you paid for
-        while your Pro period is active, contact us.
+        every feature will stay the same. We may add, change or remove features.
+        {PAY_ON && " If a change removes something you paid for while your Pro period is active, contact us."}
       </p>
     ),
   },
@@ -186,8 +204,10 @@ export default function TermsPage() {
       highlight="Service"
       intro={
         <p>
-          These terms explain how you can use CreatorLab, what we provide, and how CreatorLab Pro payments work. We have kept
-          them short and in plain language.
+          {PAY_ON
+            ? "These terms explain how you can use CreatorLab, what we provide, and how CreatorLab Pro payments work."
+            : "These terms explain how you can use CreatorLab and what we provide."}{" "}
+          We have kept them short and in plain language.
         </p>
       }
       sections={sections}

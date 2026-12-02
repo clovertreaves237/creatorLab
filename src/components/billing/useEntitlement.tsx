@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { UpgradeModal, type UpgradeInfo } from "./UpgradeModal";
+import { paymentsEnabled } from "@/lib/payments/flag";
 
 /**
  * The signed-in user's plan (from /api/billing, never cached) + the upgrade popup.
  * Re-checks whenever the page comes back into view: browser Back/Forward (bfcache "pageshow" with
  * persisted = true), or the tab becoming visible again, so a page never shows a stale paywall after paying.
+ *
+ * Payments paused (PAYMENTS_ENABLED off): dormant. No /api/billing request, no popup, openUpgrade does nothing.
  */
 export function useEntitlement(onChange?: () => void) {
   const router = useRouter();
@@ -16,7 +19,10 @@ export function useEntitlement(onChange?: () => void) {
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
+  const enabled = paymentsEnabled();
+
   const reload = useCallback(async () => {
+    if (!enabled) return null;
     try {
       const res = await fetch("/api/billing", { cache: "no-store" });
       const json = res.ok ? await res.json() : null;
@@ -25,9 +31,10 @@ export function useEntitlement(onChange?: () => void) {
     } catch {
       return null;
     }
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
+    if (!enabled) return;
     reload();
     let lastPlan: string | null = null;
     const refresh = async () => {
@@ -50,10 +57,11 @@ export function useEntitlement(onChange?: () => void) {
       window.removeEventListener("pageshow", onShow);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [reload, router]);
+  }, [enabled, reload, router]);
 
   const openUpgrade = useCallback(
     async (code: UpgradeInfo["code"], nextAt: string | null = null) => {
+      if (!enabled) return;
       const b = billing || (await reload());
       setUpgradeInfo({
         code,
@@ -64,9 +72,9 @@ export function useEntitlement(onChange?: () => void) {
         freePerDay: b?.free?.limit,
       });
     },
-    [billing, reload]
+    [billing, reload, enabled]
   );
 
-  const upgradeModal = <UpgradeModal info={upgradeInfo} onClose={() => setUpgradeInfo(null)} />;
+  const upgradeModal = enabled ? <UpgradeModal info={upgradeInfo} onClose={() => setUpgradeInfo(null)} /> : null;
   return { billing, reload, openUpgrade, upgradeModal };
 }

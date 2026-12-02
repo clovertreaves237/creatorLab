@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { paymentsPausedResponse } from "@/lib/payments/guard";
 import { requireRole } from "@/lib/auth/roles";
 import { createServiceClient } from "@/lib/supabase/service";
 import { PAYMENT_COLUMNS, readSubscription, reconcileWithFapshi } from "@/lib/payments/server";
@@ -15,6 +16,8 @@ const MIN_CHECK_INTERVAL_MS = 10_000;
  * so payments complete even when the webhook cannot reach the server (e.g. on localhost).
  */
 export async function GET(request: NextRequest) {
+  const paused = paymentsPausedResponse(); // PAYMENTS_ENABLED off: this route does not exist
+  if (paused) return paused;
   const gate = await requireRole("user");
   if ("response" in gate) return gate.response;
 

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { paymentsPausedResponse } from "@/lib/payments/guard";
 import { requireRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 import { getAllowance, settlePendingPayments } from "@/lib/payments/server";
@@ -9,6 +10,8 @@ export const dynamic = "force-dynamic";
 
 /** GET /api/billing: the signed-in user's plan, free allowance, the two paid plans (server prices) and their payment history. */
 export async function GET() {
+  const paused = paymentsPausedResponse(); // PAYMENTS_ENABLED off: this route does not exist
+  if (paused) return paused;
   const gate = await requireRole("user");
   if ("response" in gate) return gate.response;
 

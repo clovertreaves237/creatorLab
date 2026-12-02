@@ -13,6 +13,7 @@ import { SoundOffer } from "@/components/sound/SoundOffer";
 import { UpgradeModal, type UpgradeInfo } from "@/components/billing/UpgradeModal";
 import { formatUnlockTime } from "@/components/billing/useCheckout";
 import { LiveCountdown } from "@/components/billing/LiveCountdown";
+import { paymentsEnabled } from "@/lib/payments/flag";
 import { ThumbImage } from "@/components/creators/ThumbImage";
 
 const MAX_NOTES_CHARS = 5000;
@@ -131,9 +132,12 @@ function ScriptGeneratorContent() {
   const [historyList, setHistoryList] = useState<ScriptHistoryItem[]>([]);
 
   // Plan and free allowance. The server enforces the limits; this only drives the UI.
+  // Payments paused (PAYMENTS_README.md): billing stays null, so no plan line, banner, countdown or popup renders.
+  const payOn = paymentsEnabled();
   const [billing, setBilling] = useState<any>(null);
   const [upgradeInfo, setUpgradeInfo] = useState<UpgradeInfo | null>(null);
   const loadBilling = async () => {
+    if (!payOn) return null;
     try {
       const res = await fetch("/api/billing", { cache: "no-store" });
       const json = res.ok ? await res.json() : null;
@@ -144,6 +148,7 @@ function ScriptGeneratorContent() {
     }
   };
   useEffect(() => {
+    if (!payOn) return;
     loadBilling();
     // Back/Forward cache or returning to the tab: never show a stale paywall after paying
     const onShow = (e: PageTransitionEvent) => e.persisted && loadBilling();
@@ -168,6 +173,7 @@ function ScriptGeneratorContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const openUpgrade = async (code: UpgradeInfo["code"], nextAt: string | null) => {
+    if (!payOn) return;
     const b = billing || (await loadBilling());
     setUpgradeInfo({
       code,
@@ -403,11 +409,16 @@ function ScriptGeneratorContent() {
       if (res.status === 429) {
         const limit = await res.json().catch(() => ({}));
         if (limit.code === "FREE_LIMIT_REACHED" || limit.code === "DAILY_LIMIT_REACHED") {
-          // Give the typed text back and show the plan options
+          // Give the typed text back and show the plan options (payments on) or the daily limit message (paused)
           setRawNotesInput(inputPrompt);
           setContextAttachments(contextAttachments);
           setSentUserPrompt("");
           setSentAttachments([]);
+          if (!payOn) {
+            setSentUserPrompt(inputPrompt || effectiveTopic); // keeps the message in the thread so the reason shows under it
+            setError(limit.error || "You have reached today's script limit. It resets at midnight (UTC).");
+            return;
+          }
           loadBilling();
           openUpgrade(limit.code, limit.nextAt ?? null);
           return;
@@ -1204,7 +1215,7 @@ function ScriptGeneratorContent() {
                 )}
               </div>
             )}
-            <UpgradeModal info={upgradeInfo} onClose={() => setUpgradeInfo(null)} />
+            {payOn && <UpgradeModal info={upgradeInfo} onClose={() => setUpgradeInfo(null)} />}
 
             {/* Warning banner when limit reached */}
             {isOverLimit && (
