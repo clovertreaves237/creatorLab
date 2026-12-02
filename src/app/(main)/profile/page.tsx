@@ -15,6 +15,7 @@ import { ProfileCover, ProfileAvatar } from "@/components/profile/ProfileMedia";
 import { ScriptHistory } from "@/components/profile/ScriptHistory";
 import { paymentsEnabled } from "@/lib/payments/flag";
 import { PersonalizationCard } from "@/components/profile/PersonalizationCard";
+import { ConsentCard } from "@/components/profile/ConsentCard";
 import { announceProfileChange } from "@/components/profile/ProfileMedia";
 
 export default function ProfilePage() {
@@ -872,6 +873,8 @@ export default function ProfilePage() {
         <div className="space-y-6 max-w-2xl">
           {/* Phase 3: personalization used by the Creator Engine (view, edit, clear) */}
           <PersonalizationCard />
+          {/* Phase 4: opt-in for using good scripts as reviewed, anonymized examples */}
+          <ConsentCard />
           <div>
             <h3 className="text-sm font-bold text-ink">
               Account Settings & Data Protection

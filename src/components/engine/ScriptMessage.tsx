@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Clapperboard, Copy, Download, Edit3, PenLine } from "lucide-react";
+import { Check, Clapperboard, Copy, Download, Edit3, PenLine, ThumbsDown, ThumbsUp } from "lucide-react";
 import { ScriptText } from "./ScriptText";
 import { SoundOffer } from "@/components/sound/SoundOffer";
 import { track } from "@/lib/activity/track";
@@ -27,11 +27,23 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
   const [mode, setMode] = useState<"chat" | "editor" | "breakdown">("chat");
   const [copied, setCopied] = useState(false);
   const sections = meta.sections || [];
+  // Phase 4 signals: thumbs up / down and "copied" (only on the user's own saved script)
+  const [rating, setRating] = useState<0 | 1 | -1>(0);
+  const sendFeedback = (body: { rating?: 0 | 1 | -1; copied?: true }) => {
+    if (!meta.script_id) return;
+    fetch("/api/scripts/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ script_id: meta.script_id, ...body }) }).catch(() => {});
+  };
+  const rate = (r: 1 | -1) => {
+    const next = rating === r ? 0 : r;
+    setRating(next);
+    sendFeedback({ rating: next });
+  };
   const runtime = meta.runtime_seconds || 0;
 
   const handleCopyScript = () => {
     navigator.clipboard.writeText(generatedScript);
     track("script_copied", { nicheId, metadata: { script_id: meta.script_id ?? null } });
+    sendFeedback({ copied: true });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -130,6 +142,30 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
         <button type="button" onClick={handleDownloadScript} className="sk-btn flex min-h-[40px] items-center gap-1.5 px-3 text-xs" title="Download as .txt">
           <Download className="h-3.5 w-3.5" /> .txt
         </button>
+        {meta.script_id && (
+          <span className="ml-auto flex items-center gap-1" role="group" aria-label="Rate this script">
+            <button
+              type="button"
+              onClick={() => rate(1)}
+              aria-pressed={rating === 1}
+              title="Good script"
+              aria-label="Good script"
+              className={`flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink ${rating === 1 ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
+            >
+              <ThumbsUp className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => rate(-1)}
+              aria-pressed={rating === -1}
+              title="Not good"
+              aria-label="Not good"
+              className={`flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink ${rating === -1 ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
+            >
+              <ThumbsDown className="h-4 w-4" />
+            </button>
+          </span>
+        )}
       </div>
 
       {meta.hint && (

@@ -65,7 +65,8 @@ const sections: LegalSection[] = [
       <ul>
         <li>
           <strong>Your chats for training.</strong> Your chats and scripts are only used to answer you. They are not used to
-          train AI models or to improve CreatorLab unless you agree to that separately (you will be asked first).
+          train AI models. They are used to improve CreatorLab only if you turn that on (see &ldquo;Helping improve
+          CreatorLab&rdquo; below).
         </li>
         <li>
           <strong>Your searches.</strong> Topic search queries and their results are not stored.
@@ -75,6 +76,34 @@ const sections: LegalSection[] = [
           information about the creators our team curates.
         </li>
       </ul>
+    ),
+  },
+  {
+    id: "improvement",
+    title: "Helping improve CreatorLab (optional)",
+    body: (
+      <>
+        <p>
+          This is <strong>off unless you turn it on</strong> in your profile settings (&ldquo;Help improve CreatorLab&rdquo;). When it is on:
+        </p>
+        <ul>
+          <li>Only scripts you mark with a thumbs up, or copy, can be picked. Scripts you mark with a thumbs down never are.</li>
+          <li>
+            Before anything is picked, your first name, last name, display name and username, and any email addresses and phone
+            numbers in the script and your request, are replaced (for example with [NAME]). Your account is not attached.
+          </li>
+          <li>A CreatorLab admin reads each picked script and approves or rejects it. Only approved ones are used.</li>
+          <li>
+            Approved scripts are shown to the AI as style examples when it writes scripts for other people in the same niche. They
+            are never used to train an AI model.
+          </li>
+          <li>
+            Turning the setting off, deleting the script, or asking to delete your account removes your scripts from the example
+            library straight away, including approved ones.
+          </li>
+        </ul>
+        <p>Thumbs up, thumbs down and &ldquo;copied&rdquo; signals are stored with your script so you and we can see which scripts work.</p>
+      </>
     ),
   },
   {

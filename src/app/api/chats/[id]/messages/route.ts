@@ -12,6 +12,7 @@ import { complete, geminiKey, parseJson, stream as streamLlm, LlmError } from "@
 import { compactRules, writeLongScript, sectionsFromScript } from "@/lib/chat/longform";
 import { autoTitle, bringToLifeHint, chatSystemPrompt, conversationDigest, historyTurns, type StoredMessage } from "@/lib/chat/engine";
 import { loadCreatorProfile, profileForPrompt } from "@/lib/chat/profile";
+import { approvedExamples, examplesForPrompt, recentOwnTopics } from "@/lib/chat/examples";
 import { addMessage, bumpChat, getChat, getMessages, isMissingTable, storageMissingResponse, usageOf, type ChatRow } from "@/lib/chat/store";
 import { DURATION, MAX_MESSAGE_CHARS, chatLimitState, clampDuration, runtimeSeconds, spokenWordCount } from "@/lib/chat/config";
 
@@ -157,9 +158,18 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         }
 
         try {
+          // Phase 4 retrieval: the user's own recent topics + approved examples from the curated library
+          const [ownTopics, examples] = await Promise.all([
+            recentOwnTopics(db, account.userId, chat.niche_id).catch(() => []),
+            approvedExamples(db, chat.niche_id, duration).catch(() => []),
+          ]);
           const chatContext = [
             "ABOUT THE CREATOR (tailor the script to them):",
             profileText,
+            ownTopics.length ? `
+THEIR RECENT SCRIPT TOPICS IN THIS NICHE (build on them; do not repeat them): ${ownTopics.join("; ")}` : "",
+            examplesForPrompt(examples) ? `
+${examplesForPrompt(examples)}` : "",
             history.length || chat.seed_summary ? `\nTHE CONVERSATION SO FAR (build on it; keep agreed facts, tone and offers):\n${conversationDigest(history, chat.seed_summary)}` : "",
             previousScript ? `\nREVISION: rewrite the previous script below according to the user's latest message. Keep what they did not ask to change.\nPREVIOUS SCRIPT:\n${previousScript.content.slice(0, 8000)}` : "",
             `\nLATEST REQUEST: ${userText}`,
@@ -256,7 +266,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
           await finish(
             "script",
             script,
-            { topic, duration_seconds: duration, word_count: words, runtime_seconds: runtime, sections, hint, script_id: saved?.id ?? null, revision: intent.revision },
+            { topic, duration_seconds: duration, word_count: words, runtime_seconds: runtime, sections, hint, script_id: saved?.id ?? null, revision: intent.revision, examples_used: examples.length },
             autoTitle(userText, topic)
           );
         } catch (genErr) {
