@@ -102,7 +102,7 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
         <div
           role="dialog"
           aria-label="Site theme"
-          className="absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border-2 border-ink bg-white p-4 text-left shadow-note"
+          className="fixed inset-x-4 top-20 z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-none sm:w-[22rem] sm:overflow-visible border-2 border-ink bg-white p-4 text-left shadow-note"
         >
           <p className="text-sm font-bold text-ink">Site theme</p>
           <p className="mb-3 text-xs text-pencil">Changes the look of the whole site. Everything else stays where it is.</p>

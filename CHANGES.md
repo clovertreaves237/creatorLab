@@ -124,6 +124,10 @@ offer, stop button, the daily script limit (only script requests count; conversa
   third of the screen: on phones the length is one "Length 1 min" button that opens the choices, on the same row as
   search and send (desktop keeps the presets inline, also on one row).
 
+- Phone (third test): the Site theme panel ran off the left edge of the screen (it was pinned to the settings
+  button, which is not at the screen edge on phones). On phones it is now pinned to the screen under the header
+  (`src/components/layout/ThemeSettings.tsx`); desktop unchanged.
+
 ### Risks and notes
 - A 30-minute script makes about 32 AI calls; with per-minute waits it can take 3 to 5 minutes and may pass Vercel's
   time limit (`maxDuration = 300`). 15 minutes is comfortable.
