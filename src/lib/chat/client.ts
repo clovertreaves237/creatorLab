@@ -91,15 +91,18 @@ export const GENERIC_STARTERS = [
 /** Suggestions that match what the user is typing (word starts), most relevant first. */
 export function matchSuggestions(input: string, pool: string[], max = 3): string[] {
   const q = input.trim().toLowerCase();
-  if (q.length < 2) return [];
-  const words = q.split(/\s+/).filter(Boolean);
+  // Too little typed to guess (e.g. "hi"): no suggestions
+  if (q.length < 3) return [];
+  const typed = q.split(/\s+/).filter(Boolean);
   const scored = pool
     .map((s) => {
       const low = s.toLowerCase();
       if (low === q) return null;
-      let score = low.startsWith(q) ? 3 : 0;
-      for (const w of words) if (low.includes(w)) score += 1;
-      return score >= Math.min(2, words.length) ? { s, score } : null;
+      const words = low.split(/[^a-z0-9']+/).filter(Boolean);
+      // Every typed word must START a word in the suggestion ("hi" never matches "this")
+      if (!typed.every((t) => words.some((w) => w.startsWith(t)))) return null;
+      const score = (low.startsWith(q) ? 3 : 0) + typed.filter((t) => words.includes(t)).length;
+      return { s, score };
     })
     .filter((x): x is { s: string; score: number } => Boolean(x))
     .sort((a, b) => b.score - a.score);

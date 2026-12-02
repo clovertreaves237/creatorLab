@@ -32,7 +32,7 @@ export function isMissingTable(err: { code?: string; message?: string } | null |
 export function storageMissingResponse() {
   return NextResponse.json(
     {
-      error: "Chat history is not set up yet. An admin needs to apply the latest database update (Creator Engine chats).",
+      error: "The Creator Engine chat is being set up. Please check back a little later.",
       code: "CHAT_STORAGE_MISSING",
     },
     { status: 503 }

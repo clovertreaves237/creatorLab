@@ -59,11 +59,11 @@ function ScriptGeneratorContent() {
   const billingUi = useEngineBilling(searchParams);
 
   // ---------------- Who is writing (name + photo for message identity) ----------------
-  const [me, setMe] = useState<{ name: string | null; avatarUrl: string | null }>({ name: null, avatarUrl: null });
+  const [me, setMe] = useState<{ name: string | null; avatarUrl: string | null; isAdmin: boolean }>({ name: null, avatarUrl: null, isAdmin: false });
   useEffect(() => {
     fetch("/api/me", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j) => j && setMe({ name: j.displayName || null, avatarUrl: j.avatarUrl || null }))
+      .then((j) => j && setMe({ name: j.displayName || null, avatarUrl: j.avatarUrl || null, isAdmin: Boolean(j.isAdmin) }))
       .catch(() => {});
   }, []);
 
@@ -474,7 +474,9 @@ function ScriptGeneratorContent() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-5rem)] w-full flex-1 flex-col overflow-hidden bg-paper supports-[height:100dvh]:h-[calc(100dvh-5rem)]">
+    // Fixed to the screen below the header (height AND max-height: flex-1 alone lets the page grow past the screen
+    // and pushes the message box out of view)
+    <div className="flex h-[calc(100vh-5rem)] max-h-[calc(100vh-5rem)] w-full flex-1 flex-col overflow-hidden bg-paper supports-[height:100dvh]:h-[calc(100dvh-5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-5rem)]">
       <div className="flex min-h-0 flex-1 gap-3 overflow-hidden p-2 sm:p-3">
         <ChatSidebar
           nicheName={niche.name}
@@ -510,16 +512,37 @@ function ScriptGeneratorContent() {
           {/* Thread */}
           <div ref={threadRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5" aria-live="polite">
             {storageMissing && (
-              <div className="mx-auto mb-4 max-w-3xl rounded-xl border-2 border-ink bg-hl-yellow p-3 text-sm text-ink">
-                <p className="font-bold">Chat history is not switched on yet</p>
-                <p className="mt-1">{storageMissing}</p>
+              <div role="alert" className="mx-auto mb-4 max-w-3xl rounded-xl border-2 border-ink bg-hl-yellow p-4 text-sm text-ink">
+                {me.isAdmin ? (
+                  <>
+                    <p className="text-base font-extrabold">Admin: switch on Creator Engine chats (one-time, about 2 minutes)</p>
+                    <p className="mt-1">The chat tables are not in the database yet, so nobody can chat. To fix it:</p>
+                    <ol className="mt-2 list-decimal space-y-1 pl-5">
+                      <li>Open your Supabase project, then <strong>SQL Editor</strong>, then <strong>New query</strong>.</li>
+                      <li>
+                        Paste the whole file <code className="rounded bg-white px-1">supabase/migrations/20261203000001_creator_engine_chats.sql</code> from the
+                        CreatorLab code.
+                      </li>
+                      <li>
+                        Click <strong>Run</strong>. The last result row should show three <code className="rounded bg-white px-1">true</code> values.
+                      </li>
+                      <li>Reload this page.</li>
+                    </ol>
+                    <p className="mt-2 text-xs">It only adds new tables; nothing existing is changed. Users see a short &ldquo;being set up&rdquo; note until then.</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-base font-extrabold">The Creator Engine chat is being set up</p>
+                    <p className="mt-1">Please check back a little later. Your niches, saved creators and scripts are safe.</p>
+                  </>
+                )}
               </div>
             )}
             {loadingChat ? (
               <div className="flex h-full items-center justify-center">
                 <Loader2 className="h-6 w-6 animate-spin text-pencil" />
               </div>
-            ) : messages.length === 0 ? (
+            ) : storageMissing ? null : messages.length === 0 ? (
               <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center py-6 text-center">
                 <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">
                   {firstName ? `${firstName}, what` : "What"} are we making in <span className="hl-yellow">{niche.name}</span>?
@@ -656,7 +679,7 @@ function ScriptGeneratorContent() {
           <div className="shrink-0 border-t border-line bg-white p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-3">
             {billingUi.ui}
             {activeChat && !chatFull && activeChat.usage?.state === "warn" && <ChatLimitWarning messages={activeChat.usage.messages} onStartNew={() => prepareContinue(activeChat.id)} />}
-            {chatFull && activeChat ? (
+            {storageMissing ? null : chatFull && activeChat ? (
               <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink bg-paper-deep p-3 text-sm text-ink">
                 <span className="font-semibold">This chat is complete.</span>
                 <button type="button" onClick={() => prepareContinue(activeChat.id)} className="sk-btn-ink min-h-[44px] px-4 text-sm">

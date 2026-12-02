@@ -154,6 +154,9 @@ test("Creator Engine chat (Phase 2)", async (t) => {
     for (const attr of ["spellCheck", 'autoCorrect="on"', 'autoCapitalize="sentences"', 'autoComplete="on"', "enterKeyHint"]) assert.ok(ui.includes(attr), attr);
     assert.deepEqual(K.matchSuggestions("hook ideas", ["Give me 5 hook ideas for my small business", "Write a script"], 3), ["Give me 5 hook ideas for my small business"]);
     assert.deepEqual(K.matchSuggestions("x", ["anything"]), [], "no suggestions for one letter");
+    assert.deepEqual(K.matchSuggestions("hi", ["Give me 5 video ideas for my channel this week"]), [], "\"hi\" never matches the inside of \"this\"");
+    assert.deepEqual(K.matchSuggestions("vid", ["Give me 5 video ideas for my channel this week"]), ["Give me 5 video ideas for my channel this week"], "word starts match");
+    assert.match(readEngineSource(), /max-h-\[calc\(100vh-5rem\)\]/, "the engine is held to the screen height so the message box stays visible");
   });
 
   await t.test("10. Message identity: profile photo or initials for the user, logo for CreatorLab, sender labels", () => {
