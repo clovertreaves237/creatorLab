@@ -83,4 +83,18 @@ Before testing: apply `supabase/migrations/20261205000001_learning_loop.sql`.
 - [ ] Learning tab numbers (scripts, chats, thumbs, opted in) look right
 - [ ] Profile -> Script History: view and delete a script; Creator Engine sidebar: delete a chat
 
-Later phases add their own section here (help, notifications).
+## Phase 5: Help Center, tour, feedback
+Before testing: apply `supabase/migrations/20261206000001_help_feedback.sql`.
+- [ ] Main menu shows Help (desktop and phone); footer shows Help Center; /help opens signed out too
+- [ ] Signed in: "Where to start in <niche>" shows suggestions that match your goals
+- [ ] Search "length" shows the Script length topic; a word with no match offers "Ask us instead"
+- [ ] Was this helpful? yes / no on a topic; no offers "Ask us what was missing"
+- [ ] A NEW account sees the 5-card tour once after setup; Skip and Start creating both stop it coming back;
+      Help -> Take the tour replays it
+- [ ] Send feedback (menu and Help): kinds, 1-5 rating, message; "Thank you!" appears
+- [ ] Thumbs-down on a script shows "What went wrong?"; choose reasons, Send
+- [ ] Admin -> Feedback: the feedback is listed with page and device; reply + "Reply and resolve";
+      the user gets a bell notification and sees the reply under Help -> Your feedback
+- [ ] Nothing overlaps at 360 px: feedback window, tour, Help page
+
+Later phases add their own section here (notifications).

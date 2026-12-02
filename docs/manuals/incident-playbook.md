@@ -26,5 +26,13 @@ Look at Vercel → Project → Logs for the time of the report. Server logs neve
 | "I paid before the pause" | Check `payments` for their account; the plan end date is in `subscriptions`. Payments started before the pause are still recorded by the webhook. |
 | Abuse (harmful scripts, spam accounts) | Note the account, check the audit log and activity, remove roles or ask the user to stop; deletion if needed. |
 
+## Feedback inbox (Admin portal -> Feedback)
+- Check it a few times a week. Bugs first: they carry the page and phone/desktop, so try the same page on the same
+  kind of device (the test link is fine).
+- Reply in plain words and choose **Reply and resolve**: the user gets it under the bell and on the Help page.
+  Use **In progress** for things you are working on; **Closed** for duplicates or spam.
+- Help topics with many "no" votes need a rewrite in `src/lib/help/articles.ts`. Many "Too long" script reasons
+  mean the pacing should be checked.
+
 ## After an incident
 Write one line in `CHANGES.md` (date, what happened, fix). If code changed, follow the release checklist.

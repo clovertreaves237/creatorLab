@@ -37,6 +37,8 @@ Same names as `.env.example`. Server secrets never start with `NEXT_PUBLIC_`.
 | Check Gemini status | Admin portal → Gemini API & Quotas | when scripts fail |
 | Review audit log | Admin portal → Audit Log Viewer | after staff changes |
 | Daily script limit | Admin portal → Settings | as needed (default 20) |
+| Review examples | Admin portal → Learning | weekly, after the Monday collection |
+| Answer feedback | Admin portal → Feedback | a few times a week |
 
 ## Re-enabling payments
 Follow `PAYMENTS_README.md` → "Re-enabling payments".

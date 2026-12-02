@@ -21,6 +21,46 @@ Newest entries at the top of each section.
 
 ---
 
+## Phase 5: Help Center, first-time tour and feedback (awaiting approval)
+
+**One database step:** apply `supabase/migrations/20261206000001_help_feedback.sql` (CHECK row all `true`). Until
+then the Help Center works fully, but the tour is not shown and feedback says "being set up".
+
+### What users get
+- **Help Center** at `/help` (main menu "Help", footer "Help Center"; open to everyone, personalized when signed in):
+  what CreatorLab is, how to start in 5 steps (pick niche, watch videos, Why this worked, pen icon, write a script),
+  switching niches, outlier videos, the pen icon, the Creator Engine, script length, chats and the 40-message limit,
+  the daily script limit, profile and personalization, privacy, sending feedback, 8 FAQs, and a search box. No
+  payment, locked content or unlocking is mentioned (a test checks this). Content lives in `src/lib/help/articles.ts`.
+- **Where to start for you:** 2 to 3 suggestions from the user's goals and first niche.
+- **First-time tour:** 5 short cards (welcome, outliers, Why this worked + pen icon, Creator Engine, profile + help),
+  shown once per account after setup on the main pages, skippable, replayable from Help ("Take the tour").
+- **Feedback** (modern patterns):
+  - "Send feedback" in the desktop account menu, the phone menu and the Help Center: kind (something is broken /
+    idea / question / something I like), optional 1-5 rating, message; the page and phone/desktop are attached.
+  - "Was this helpful?" on every help topic and FAQ (a no offers "Ask us what was missing").
+  - "What went wrong?" quick choices after a thumbs-down on a script (too long, too short, wrong tone, ...).
+  - "Your feedback" on the Help page shows what you sent and the team's replies; replies also arrive under the bell.
+- **Admin portal -> Feedback tab:** counts by status, average rating, thumbs-down reasons, help-topic votes (least
+  helpful first), filter by status and kind, reply (goes to the user's bell) and set status; every action is audited.
+
+### Files
+- New: `supabase/migrations/20261206000001_help_feedback.sql` (`profiles.tour_completed_at`, `feedback`,
+  `respond_feedback`), `src/app/(main)/help/page.tsx`, `src/components/help/HelpCenter.tsx`,
+  `src/components/help/FirstRunTour.tsx`, `src/lib/help/articles.ts`, `src/components/feedback/FeedbackDialog.tsx`,
+  `src/app/api/feedback/route.ts`, `src/app/api/tour/route.ts`, `src/app/api/admin/feedback/route.ts`,
+  `src/components/admin/FeedbackPanel.tsx`, `tests/help-feedback.test.mjs` (8 tests).
+- Changed: `src/app/layout.tsx` (feedback window + tour on every page), `src/components/layout/Header.tsx` (Help link,
+  Send feedback, tighter desktop nav), `src/components/layout/Footer.tsx`, `src/components/engine/ScriptMessage.tsx`
+  (What went wrong?), `src/app/(hidden)/admin/page.tsx` (Feedback tab).
+
+### Tested
+- `npx tsc --noEmit`, `npm run build` pass; `npm test` 194 / 200 (the same 6 old failures). `/help` loads signed out;
+  feedback, tour and admin feedback routes return 401 signed out.
+- Not tested yet: the tour and feedback on a phone and the admin reply reaching the bell (after the migration).
+
+---
+
 ## Phase 4: saved scripts and learning from usage - APPROVED 2026-12-02 (owner ran test 2: anonymized, approved, withdrawn)
 
 **One database step:** apply `supabase/migrations/20261205000001_learning_loop.sql` (CHECK row: the first four

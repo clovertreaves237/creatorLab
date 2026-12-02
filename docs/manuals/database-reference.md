@@ -20,6 +20,7 @@ Supabase Postgres with row-level security (RLS) on every table. Roles come only 
 | `20261203000001_creator_engine_chats.sql` | chats, chat_messages; generated_scripts.chat_id / input / duration_seconds (Phase 2) |
 | `20261204000001_profile_personalization.sql` | profiles.audience, content_style, personalization_updated_at (Phase 3) |
 | `20261205000001_learning_loop.sql` | consent, script_feedback, curated_examples, anonymizer, collector, review, overview, weekly job (Phase 4) |
+| `20261206000001_help_feedback.sql` | profiles.tour_completed_at, feedback, respond_feedback (Phase 5) |
 
 Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (curated creators).
 
@@ -36,6 +37,7 @@ Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (cu
 | `chat_messages` | every message in a chat (user and CreatorLab), with meta (length, words, hint, sections) | owner only; only into their own chats; deleted with the chat |
 | `script_feedback` | thumbs up/down and copied per script (one row per user and script) | owner only, own scripts only |
 | `curated_examples` | review queue + approved library (anonymized; status pending / approved / rejected) | everyone signed in reads approved; admins read all and review through functions; author columns never readable |
+| `feedback` | bug reports, ideas, questions, praise, help-topic votes, script thumbs-down reasons; status and team reply | users send and read their own; admins read all and reply through `respond_feedback` |
 | `activity_events` | usage events for profile activity | owner; admins read |
 | `notifications` | in-app notifications | owner reads, marks read, deletes; inserts via server/SQL functions only |
 | `role_invitations` | curator/admin invitations | admins; invitee responds |
