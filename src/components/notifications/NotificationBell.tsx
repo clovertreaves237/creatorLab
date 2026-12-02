@@ -73,7 +73,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="sk-card absolute right-0 z-50 mt-3 w-[min(22rem,calc(100vw-2rem))]">
+        <div className="sk-card fixed inset-x-4 top-20 z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:max-h-none sm:w-[22rem] sm:overflow-visible">
           <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
             <span className="text-sm font-bold text-ink">Notifications</span>
             {unread > 0 && (

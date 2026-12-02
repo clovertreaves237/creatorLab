@@ -153,9 +153,9 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-paper/95">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-6">
-        <span className="flex items-center">
-          <Link href="/" aria-label="CreatorLab home">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-2 md:gap-6">
+        <span className="flex min-w-0 items-center">
+          <Link href="/" aria-label="CreatorLab home" className="shrink-0">
             <Logo size="sm" />
           </Link>
           <PreviewBadge />
@@ -258,11 +258,11 @@ export function Header() {
           )}
         </div>
 
-        <div className="md:hidden flex items-center gap-1">
+        <div className="md:hidden flex shrink-0 items-center">
           <ThemeSettings signedIn={Boolean(user)} />
           {user && <NotificationBell />}
           {user && (
-            <Link href="/profile" aria-label="Your profile" className="flex h-11 w-11 items-center justify-center">
+            <Link href="/profile" aria-label="Your profile" className="flex h-11 w-11 items-center justify-center max-[369px]:hidden">
               <UserAvatar name={shownName} avatarUrl={avatarUrl} size={32} />
             </Link>
           )}

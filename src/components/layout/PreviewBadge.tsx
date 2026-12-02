@@ -17,10 +17,10 @@ export function PreviewBadge() {
   const build = process.env.NEXT_PUBLIC_BUILD_ID || "";
   return (
     <span
-      className="ml-2 inline-flex items-center rounded-full border-2 border-ink bg-hl-yellow px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-ink"
+      className="ml-2 inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-2 border-ink bg-hl-yellow px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-ink"
       title={build ? `Test version, code ${build}. Not the live site.` : "Test version. Not the live site."}
     >
-      Test{build ? ` · ${build}` : ""}
+      Test{build && <span className="hidden sm:inline">{` · ${build}`}</span>}
     </span>
   );
 }
