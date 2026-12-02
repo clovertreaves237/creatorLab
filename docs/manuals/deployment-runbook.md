@@ -42,4 +42,7 @@ Same names as `.env.example`. Server secrets never start with `NEXT_PUBLIC_`.
 Follow `PAYMENTS_README.md` → "Re-enabling payments".
 
 ## Scheduled jobs
-None yet (`vercel.json` has no crons). Phase 4 adds a scheduled export; document it here when it lands.
+- **Example collector** (Phase 4): a Supabase pg_cron job `creatorlab-collect-examples`, Mondays 03:00 UTC, runs
+  `public.collect_improvement_candidates('8 days')`. Check it in Supabase -> Database -> Cron (or
+  `select * from cron.job`). If pg_cron is not available, admins press **Collect now** in the admin portal
+  (Learning tab). No Vercel cron is used.

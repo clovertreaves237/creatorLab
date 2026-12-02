@@ -20,6 +20,15 @@ users rename and delete chats in the sidebar). Still to do in Phase 4: an opt-in
 improvement, view and delete controls for saved scripts with their inputs, and stripping names, emails and phone
 numbers before any review export.
 
+## Improvement opt-in (Phase 4)
+- Off by default (`profiles.improvement_opt_in`); users switch it on or off on Profile > Settings.
+- Only opted-in users' scripts with a thumbs up or a copy (never a thumbs down) are collected, weekly or on "Collect now".
+- Anonymized in the database first (`anonymize_text`): own names -> [NAME], emails -> [EMAIL], phones -> [PHONE].
+  Other people's names are not detected: the admin review must catch them (edit or reject).
+- Authors are never readable through the API. Exports (JSONL) contain only anonymized content and signals.
+- Withdrawal, deleting the script or a deletion request removes the user's examples immediately (trigger + cascade).
+- Approved examples are only used as style references in prompts; nothing trains a model.
+
 ## Who processes data
 Supabase (database, auth, storage), Google (Gemini, YouTube Data API, Google sign-in, Gmail for invitations),
 Vercel (hosting, short logs), YouTube/TikTok embedded players. Fapshi only when payments are on.

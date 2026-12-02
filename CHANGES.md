@@ -21,6 +21,51 @@ Newest entries at the top of each section.
 
 ---
 
+## Phase 4: saved scripts and learning from usage (awaiting approval)
+
+**One database step:** apply `supabase/migrations/20261205000001_learning_loop.sql` (CHECK row: the first four
+`true`; `weekly_job` is `true` only if Supabase allows the pg_cron extension, otherwise use "Collect now").
+
+### How "learning" works (nothing retrains a model)
+- **a) Immediate (every script request):** the Creator Engine adds the user's profile (Phase 3), their own recent
+  script topics in that niche (build on them, do not repeat), and up to 2 **approved** examples from the curated
+  library for that niche, closest in length, as style references ("never copy their sentences").
+- **b) Ongoing (weekly, Mondays 03:00 UTC, or "Collect now"):** scripts from users who **opted in** and that they
+  marked **thumbs up or copied** (never thumbs down) are copied, **anonymized**, into a review queue. An admin reads
+  each one and approves, edits, rejects or deletes it. Only approved ones reach prompts. The queue and library
+  download as **JSONL** for offline review.
+
+### Privacy and consent
+- "Help improve CreatorLab" on Profile > Settings, **off by default**, explained in plain words; Privacy Policy has a
+  new section ("Helping improve CreatorLab").
+- Anonymizing happens in the database before anything enters the queue: the user's first/last/display/user name ->
+  `[NAME]`, emails -> `[EMAIL]`, phone numbers -> `[PHONE]` (script, title and request). Limits: other people's names
+  mentioned in a script are not detected; long digit runs (e.g. prices like 5 000 000) may be marked `[PHONE]`. The
+  admin review is the final check.
+- The author is never readable through the API (column-level grants); admins see content and signals only.
+- Turning the setting off, deleting the script, or requesting account deletion removes the user's examples at once,
+  including approved ones (database trigger + cascades).
+- Users already view and delete their own scripts (Profile > Script History) and chats (Creator Engine sidebar).
+
+### Files
+- New: `supabase/migrations/20261205000001_learning_loop.sql` (`profiles.improvement_opt_in`, `script_feedback`,
+  `curated_examples`, `anonymize_text`, `collect_improvement_candidates`, `review_curated_example`,
+  `learning_overview`, withdrawal trigger, weekly pg_cron job), `src/app/api/consent/route.ts`,
+  `src/app/api/scripts/feedback/route.ts`, `src/app/api/admin/learning/route.ts` (+ `export/route.ts`),
+  `src/lib/chat/examples.ts`, `src/components/profile/ConsentCard.tsx`, `src/components/admin/LearningPanel.tsx`,
+  `tests/learning-loop.test.mjs` (9 tests).
+- Changed: `src/components/engine/ScriptMessage.tsx` (thumbs up/down, copied signal),
+  `src/app/api/chats/[id]/messages/route.ts` (retrieval), `src/app/(main)/profile/page.tsx` (consent card),
+  `src/app/(hidden)/admin/page.tsx` ("Learning" tab), `src/app/privacy/page.tsx`.
+
+### Tested
+- `npx tsc --noEmit`, `npm run build` pass; `npm test` 184 / 190 (the same 6 old failures); new routes return 401
+  signed out. Not tested yet: the migration on the live database, the anonymizer on real text, the admin tab and
+  the thumbs on a phone (after the migration).
+- Known gap: a thumbs choice is not shown again when an old chat is reopened (it is saved; only the button state resets).
+
+---
+
 ## Phase 3: profile and personalization - APPROVED 2026-12-02
 
 **One database step:** apply `supabase/migrations/20261204000001_profile_personalization.sql` (adds `audience`,

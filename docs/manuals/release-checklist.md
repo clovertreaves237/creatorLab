@@ -71,4 +71,16 @@ Before testing: apply `supabase/migrations/20261204000001_profile_personalizatio
 - [ ] Clear my personalization (confirm): fields empty; you are NOT sent back to onboarding
 - [ ] Edit Profile -> change display name: navbar updates without reloading
 
+## Phase 4: saved scripts and learning
+Before testing: apply `supabase/migrations/20261205000001_learning_loop.sql`.
+- [ ] Every script shows thumbs up / thumbs down; tapping again removes the choice
+- [ ] Profile -> Settings -> "Help improve CreatorLab" is OFF for a new account; turning it on and off saves
+- [ ] With it ON: thumbs up a script that contains your name and a phone number; admin -> Learning -> Collect now:
+      the script appears under "Waiting for review" with [NAME] and [PHONE]
+- [ ] Approve it; in the same niche ask for a script: it still writes a new script (examples are style only)
+- [ ] Turn the setting OFF: the example disappears from Learning (also from Approved)
+- [ ] Download .jsonl opens a file with one example per line and no account details
+- [ ] Learning tab numbers (scripts, chats, thumbs, opted in) look right
+- [ ] Profile -> Script History: view and delete a script; Creator Engine sidebar: delete a chat
+
 Later phases add their own section here (help, notifications).
