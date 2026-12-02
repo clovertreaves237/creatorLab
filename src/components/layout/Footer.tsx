@@ -22,6 +22,7 @@ const columns = [
       { label: "Niches", href: "/niches" },
       { label: "Creator Engine", href: "/script-generator" },
       { label: "Help Center", href: "/help" },
+      { label: "What's new", href: "/whats-new" },
     ],
   },
   {

@@ -5,10 +5,11 @@ import { createClient } from "@/lib/supabase/client";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { ShieldCheck, RefreshCw, Users, FileText, AlertTriangle, CheckCircle2, GitBranch, Lock, Clock, ArrowRight, ChevronRight, Database, ExternalLink, Key, PenLine, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { OverviewPanel, CuratorsPanel, AnnouncePanel, SettingsPanel, UserDetail, RoleBadge } from "@/components/admin/AdminPanels";
+import { OverviewPanel, CuratorsPanel, SettingsPanel, UserDetail, RoleBadge } from "@/components/admin/AdminPanels";
 import { AuditLogTable } from "@/components/admin/AuditLogTable";
 import { LearningPanel } from "@/components/admin/LearningPanel";
 import { FeedbackPanel } from "@/components/admin/FeedbackPanel";
+import { AnnouncementsPanel } from "@/components/admin/AnnouncementsPanel";
 import { LogoMark } from "@/components/brand/Logo";
 
 export default function AdminDashboardPage() {
@@ -347,7 +348,7 @@ export default function AdminDashboardPage() {
 
       {activeTab === "overview" && <OverviewPanel />}
       {activeTab === "curators" && <CuratorsPanel />}
-      {activeTab === "announce" && <AnnouncePanel />}
+      {activeTab === "announce" && <AnnouncementsPanel />}
       {activeTab === "learning" && <LearningPanel />}
       {activeTab === "feedback" && <FeedbackPanel />}
       {activeTab === "settings" && <SettingsPanel />}

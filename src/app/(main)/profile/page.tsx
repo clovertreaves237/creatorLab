@@ -16,6 +16,7 @@ import { ScriptHistory } from "@/components/profile/ScriptHistory";
 import { paymentsEnabled } from "@/lib/payments/flag";
 import { PersonalizationCard } from "@/components/profile/PersonalizationCard";
 import { ConsentCard } from "@/components/profile/ConsentCard";
+import { PushToggle } from "@/components/notifications/PushToggle";
 import { announceProfileChange } from "@/components/profile/ProfileMedia";
 
 export default function ProfilePage() {
@@ -875,6 +876,8 @@ export default function ProfilePage() {
           <PersonalizationCard />
           {/* Phase 4: opt-in for using good scripts as reviewed, anonymized examples */}
           <ConsentCard />
+          {/* Phase 6: optional phone notifications for what's new */}
+          <PushToggle />
           <div>
             <h3 className="text-sm font-bold text-ink">
               Account Settings & Data Protection

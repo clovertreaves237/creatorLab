@@ -23,7 +23,9 @@ export const DEFAULT_THEME: ThemeId = "sketchbook";
 export const THEME_STORAGE_KEY = "creatorlab-theme";
 export const isThemeId = (v: unknown): v is ThemeId => typeof v === "string" && THEME_IDS.includes(v);
 
-/** Runs in <head> before the page paints, so the saved theme shows without a flash. */
+import { ACCENT_BOOT_SNIPPET } from "./accent";
+
+/** Runs in <head> before the page paints, so the saved theme (and personal accent colour) shows without a flash. */
 export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(${JSON.stringify(
   ["clay", "signal"]
-)}.indexOf(t)>-1){document.documentElement.setAttribute("data-theme",t);}else{document.documentElement.setAttribute("data-theme","sketchbook");}}catch(e){document.documentElement.setAttribute("data-theme","sketchbook");}})();`;
+)}.indexOf(t)>-1){document.documentElement.setAttribute("data-theme",t);}else{document.documentElement.setAttribute("data-theme","sketchbook");}}catch(e){document.documentElement.setAttribute("data-theme","sketchbook");}${ACCENT_BOOT_SNIPPET}})();`;

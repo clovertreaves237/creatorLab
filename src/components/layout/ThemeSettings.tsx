@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Settings2, Check } from "lucide-react";
 import { THEMES, THEME_STORAGE_KEY, DEFAULT_THEME, isThemeId, type ThemeId } from "@/lib/theme/themes";
+import { ACCENTS, ACCENT_STORAGE_KEY, applyAccent, isHexColor, readableAccent } from "@/lib/theme/accent";
 
 /** Applies a theme to the whole site. The new theme spreads out in a circle from (x, y) when the browser supports it. */
 function applyTheme(id: ThemeId, origin?: { x: number; y: number }) {
@@ -19,9 +20,16 @@ function applyTheme(id: ThemeId, origin?: { x: number; y: number }) {
   else set();
 }
 
-/** Navbar settings: choose one of the three site themes. Saved on this device and, when signed in, on the account. */
+/**
+ * Navbar settings: choose one of the three site themes, and a personal accent colour (palette or custom).
+ * Saved on this device and, when signed in, on the account.
+ */
 export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
+  // Personal accent colour: null = the theme's own colour
+  const [accent, setAccentState] = useState<string | null>(null);
+  const [accentNote, setAccentNote] = useState<string | null>(null);
+  const accentTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [current, setCurrent] = useState<ThemeId>(DEFAULT_THEME);
   const [saved, setSaved] = useState<string | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -31,15 +39,27 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
   useEffect(() => {
     const attr = document.documentElement.getAttribute("data-theme");
     if (isThemeId(attr)) setCurrent(attr);
+    let localAccent: string | null = null;
+    try {
+      localAccent = localStorage.getItem(ACCENT_STORAGE_KEY);
+    } catch {}
+    if (isHexColor(localAccent)) setAccentState(localAccent);
     let local: string | null = null;
     try {
       local = localStorage.getItem(THEME_STORAGE_KEY);
     } catch {}
-    if (!local && signedIn) {
+    if ((!local || !localAccent) && signedIn) {
       fetch("/api/preferences", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((json) => {
-          if (json && isThemeId(json.theme)) {
+          if (json && !localAccent && isHexColor(json.accent)) {
+            applyAccent(json.accent);
+            setAccentState(json.accent);
+            try {
+              localStorage.setItem(ACCENT_STORAGE_KEY, json.accent);
+            } catch {}
+          }
+          if (json && !local && isThemeId(json.theme)) {
             applyTheme(json.theme);
             setCurrent(json.theme);
             try {
@@ -83,6 +103,30 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
     }
   };
 
+  const chooseAccent = (hex: string | null, custom = false) => {
+    let value = hex;
+    setAccentNote(null);
+    if (value && custom) {
+      const r = readableAccent(value);
+      value = r.hex;
+      if (r.adjusted) setAccentNote("Made a little darker so text stays easy to read.");
+    }
+    applyAccent(value);
+    setAccentState(value);
+    try {
+      if (value) localStorage.setItem(ACCENT_STORAGE_KEY, value);
+      else localStorage.removeItem(ACCENT_STORAGE_KEY);
+    } catch {}
+    setSaved(signedIn ? "Saved on this device and your account." : "Saved on this device.");
+    if (signedIn) {
+      // The colour picker fires while dragging: save to the account once the user stops
+      if (accentTimer.current) clearTimeout(accentTimer.current);
+      accentTimer.current = setTimeout(() => {
+        fetch("/api/preferences", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accent: value }) }).catch(() => {});
+      }, 600);
+    }
+  };
+
   return (
     <div className="relative" ref={wrap}>
       <button
@@ -101,7 +145,7 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
       {open && (
         <div
           role="dialog"
-          aria-label="Site theme"
+          aria-label="Site theme and colours"
           className="fixed inset-x-4 top-20 z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-none sm:w-[22rem] sm:overflow-visible border-2 border-ink bg-white p-4 text-left shadow-note"
         >
           <p className="text-sm font-bold text-ink">Site theme</p>
@@ -139,6 +183,64 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
               );
             })}
           </div>
+
+          {/* Personal accent colour: links, buttons in focus, active tabs, "Lab" in the logo */}
+          <p className="mt-4 text-sm font-bold text-ink">Accent colour</p>
+          <p className="mb-2 text-xs text-pencil">Pick the colour you like. Every choice stays easy to read.</p>
+          <div className="grid grid-cols-6 gap-2" role="radiogroup" aria-label="Choose an accent colour">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={accent === null}
+              onClick={() => chooseAccent(null)}
+              title="The theme's own colour"
+              aria-label="The theme's own colour"
+              className={`flex h-11 w-full items-center justify-center rounded-lg border-2 text-[10px] font-bold leading-tight text-ink ${accent === null ? "border-ink" : "border-line hover:border-pencil-light"}`}
+            >
+              Theme
+            </button>
+            {ACCENTS.map((a) => {
+              const active = accent === a.id;
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => chooseAccent(a.id)}
+                  title={a.name}
+                  aria-label={a.name}
+                  className={`flex h-11 w-full items-center justify-center rounded-lg border-2 ${active ? "border-ink" : "border-transparent hover:border-pencil-light"}`}
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full text-white" style={{ backgroundColor: a.id }} aria-hidden="true">
+                    {active && <Check className="h-4 w-4" />}
+                  </span>
+                </button>
+              );
+            })}
+            <label
+              title="Choose any colour"
+              className={`relative flex h-11 w-full cursor-pointer items-center justify-center rounded-lg border-2 ${
+                accent && !ACCENTS.some((a) => a.id === accent) ? "border-ink" : "border-dashed border-line hover:border-pencil-light"
+              }`}
+            >
+              <span className="sr-only">Choose any colour</span>
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-[10px] font-bold text-ink"
+                style={accent && !ACCENTS.some((a) => a.id === accent) ? { backgroundColor: accent, color: "#fff" } : undefined}
+                aria-hidden="true"
+              >
+                {accent && !ACCENTS.some((a) => a.id === accent) ? <Check className="h-4 w-4" /> : "+"}
+              </span>
+              <input
+                type="color"
+                value={accent || "#2563eb"}
+                onChange={(e) => chooseAccent(e.target.value, true)}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              />
+            </label>
+          </div>
+          {accentNote && <p className="mt-2 text-[11px] text-ink">{accentNote}</p>}
           {saved && <p className="mt-3 text-[11px] text-pencil">{saved}</p>}
         </div>
       )}

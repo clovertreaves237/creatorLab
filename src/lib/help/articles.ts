@@ -152,6 +152,29 @@ export const HELP_ARTICLES: HelpArticle[] = [
     link: { label: "Open my profile", href: "/profile?tab=settings" },
   },
   {
+    id: "whats-new",
+    category: "account",
+    title: "What's new and notifications",
+    summary: "The team announces new features under the bell and on the What's new page.",
+    points: [
+      "When something new arrives, you get a notification under the bell with a link to try it.",
+      "All announcements are on the What's new page (menu, or the footer).",
+      "Optional: phone notifications for announcements only. Switch them on in What's new or Profile > Settings. On iPhone, first add CreatorLab to your Home Screen (Share, Add to Home Screen).",
+    ],
+    link: { label: "Open What's new", href: "/whats-new" },
+  },
+  {
+    id: "themes",
+    category: "account",
+    title: "Themes and colours",
+    summary: "Change how CreatorLab looks: a theme and your own accent colour.",
+    points: [
+      "Tap the settings icon (sliders) at the top: choose Sketchbook, Studio Clay or Signal Grid.",
+      "Under Accent colour, pick a colour you like, or tap + to choose any colour. Colours that would be hard to read are darkened a little.",
+      "Choose Theme to go back to the theme's own colour. Signed in, your choice follows you to other devices.",
+    ],
+  },
+  {
     id: "privacy",
     category: "account",
     title: "Privacy in short",
