@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BellRing, Loader2 } from "lucide-react";
+import { BellRing, Loader2, Share, SquarePlus } from "lucide-react";
 
 function urlBase64ToUint8Array(base64: string): Uint8Array {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
@@ -94,10 +94,32 @@ export function PushToggle() {
         {state === "loading" ? (
           <Loader2 className="h-5 w-5 animate-spin text-pencil" />
         ) : state === "ios-install" ? (
-          <p className="rounded-lg bg-paper-deep p-3 text-sm text-ink">
-            On iPhone and iPad, first add CreatorLab to your Home Screen: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Open CreatorLab from
-            there and switch notifications on here (iOS 16.4 or newer).
-          </p>
+          <div className="rounded-lg bg-paper-deep p-3 text-sm text-ink">
+            <p className="font-bold">On iPhone and iPad, add CreatorLab to your Home Screen first:</p>
+            <ol className="mt-2 space-y-2">
+              <li className="flex items-start gap-2">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">1</span>
+                <span>
+                  In <strong>Safari</strong>, tap the Share button <Share className="mx-0.5 inline h-4 w-4 align-[-2px]" aria-label="Share" /> in the bar at the bottom
+                  (on newer iPhones tap <strong>⋯</strong> first, then <strong>Share</strong>).
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">2</span>
+                <span>
+                  Scroll down the list and tap <SquarePlus className="mx-0.5 inline h-4 w-4 align-[-2px]" aria-hidden="true" /> <strong>Add to Home Screen</strong>, then{" "}
+                  <strong>Add</strong>.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">3</span>
+                <span>
+                  Close Safari, open <strong>CreatorLab from its new icon</strong>, sign in, and come back here: the switch appears.
+                </span>
+              </li>
+            </ol>
+            <p className="mt-2 text-xs text-pencil">Needs iOS 16.4 or newer (Settings, General, About).</p>
+          </div>
         ) : state === "unsupported" ? (
           <p className="text-sm text-ink">This browser does not support notifications. You will still see everything under the bell.</p>
         ) : state === "unavailable" ? (

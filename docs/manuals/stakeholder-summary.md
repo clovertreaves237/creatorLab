@@ -14,7 +14,7 @@ worked**, and helps creators **write their own scripts** with an AI assistant.
 |---|---|
 | **Live site** (creator-lab-beta.vercel.app) | The November version: free plan with 1 script a day, paid plans by mobile money, locked creator cards. |
 | **New version** | Built and tested privately (phones and a few friends), **not yet released**. Released when the owner approves all phases. |
-| **Progress** | All 6 planned phases built; 5 approved, the last (announcements + colour choice) being tested. |
+| **Progress** | All 6 planned phases built and approved (2026-12-03); release next. |
 
 ## What the new version changes, and why
 
@@ -54,7 +54,7 @@ why scripts disappoint, which help topics confuse people, and feedback handled. 
 
 ## What is needed from stakeholders
 
-1. Approval of Phase 6 (announcements and colour choice).
+1. All six phases are approved (2026-12-03); next is the release decision.
 2. A release date once all phases are approved (push, deploy, then check the live site with the release checklist).
 3. A decision on the AI plan (free vs paid) before release.
 4. A decision on when to bring payments back, and at what prices.

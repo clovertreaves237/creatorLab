@@ -21,7 +21,10 @@ Newest entries at the top of each section.
 
 ---
 
-## Phase 6: update notifications + accent colour palette (awaiting approval)
+## Phase 6: update notifications + accent colour palette - APPROVED
+
+**Approved by the owner 2026-12-03** after testing on desktop (announcements, phone-notification switch, accent colours).
+Follow-up: the iPhone "Add to Home Screen" hint now shows numbered steps with the Share and Add icons.
 
 **Database:** `supabase/migrations/20261207000001_announcements_push.sql` applied on live 2026-12-03 (CHECK row all `true`).
 **Environment:** `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` are set in `.env.local`

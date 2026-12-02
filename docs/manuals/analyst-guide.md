@@ -147,7 +147,7 @@ the code and the automated tests (`tests/`, 200 tests; 194 pass, 6 old video-ana
 | FR-53 to FR-55 privacy notices | Met, **updated** | Chats, opt-in and paused payments reflected |
 | FR-100 to FR-104 background sound | Met | Unchanged |
 | Plans and payments (addendum) | **Paused** | `PAYMENTS_README.md` |
-| Owner's update brief, Phases 1-6 | 1-5 approved; 6 built, awaiting approval | see `CHANGES.md` |
+| Owner's update brief, Phases 1-6 | All 6 approved (2026-12-03); not yet released | see `CHANGES.md` |
 
 ## 6. Report template (for stakeholders)
 
