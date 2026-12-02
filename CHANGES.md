@@ -21,7 +21,7 @@ Newest entries at the top of each section.
 
 ---
 
-## Phase 3: profile and personalization (awaiting approval)
+## Phase 3: profile and personalization - APPROVED 2026-12-02
 
 **One database step:** apply `supabase/migrations/20261204000001_profile_personalization.sql` (adds `audience`,
 `content_style`, `personalization_updated_at` to profiles; CHECK row all `true`). Supabase shows its "destructive
