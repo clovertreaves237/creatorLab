@@ -9,6 +9,7 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { ThemeSettings } from "@/components/layout/ThemeSettings";
 import { createClient } from "@/lib/supabase/client";
 import { paymentsEnabled } from "@/lib/payments/flag";
+import { UserAvatar } from "@/components/engine/MessageAvatar";
 
 export function Header() {
   const router = useRouter();
@@ -108,6 +109,9 @@ export function Header() {
 
   // Staff links come from the server (database role); the admin path is only sent to admins (FR-6).
   const [staff, setStaff] = useState<{ isCurator: boolean; adminPath: string | null; plan: string | null }>({ isCurator: false, adminPath: null, plan: null });
+  // Profile photo and display name from the database (Phase 3); refreshed when the profile changes
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [dbName, setDbName] = useState<string | null>(null);
   useEffect(() => {
     if (!user?.id) {
       setStaff({ isCurator: false, adminPath: null, plan: null });
@@ -116,7 +120,12 @@ export function Header() {
     const load = () =>
       fetch("/api/me", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
-        .then((me) => me && setStaff({ isCurator: Boolean(me.isCurator), adminPath: me.adminPath || null, plan: me.plan || "free" }))
+        .then((me) => {
+          if (!me) return;
+          setStaff({ isCurator: Boolean(me.isCurator), adminPath: me.adminPath || null, plan: me.plan || "free" });
+          setAvatarUrl(me.avatarUrl || null);
+          setDbName(me.displayName || null);
+        })
         .catch(() => {});
     load();
     // Re-check after Back/Forward or returning to the tab (e.g. after paying), so the badge is never stale
@@ -124,11 +133,14 @@ export function Header() {
     const onVisible = () => document.visibilityState === "visible" && load();
     window.addEventListener("pageshow", onShow);
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("creatorlab:profile-updated", load);
     return () => {
       window.removeEventListener("pageshow", onShow);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("creatorlab:profile-updated", load);
     };
   }, [user?.id, pathname]);
+  const shownName = dbName || user?.displayName || "";
   // Payments paused (PAYMENTS_README.md): no Subscribe button, plan badge or Plan & Billing link anywhere.
   const showBilling = paymentsEnabled();
   const planLabel = !showBilling ? null : staff.plan === "agency" ? "Agency & Academy" : staff.plan === "creator" ? "Creator" : null;
@@ -184,17 +196,15 @@ export function Header() {
                 className="flex items-center gap-2 text-left"
                 aria-expanded={userDropdownOpen}
               >
-                <span className="w-9 h-9 rounded-full border-2 border-ink bg-paper-deep text-ink font-bold text-xs flex items-center justify-center">
-                  {user.initials}
-                </span>
-                <span className="text-sm font-semibold text-ink max-w-[120px] truncate">{user.displayName}</span>
+                <UserAvatar name={shownName} avatarUrl={avatarUrl} size={36} />
+                <span className="text-sm font-semibold text-ink max-w-[120px] truncate">{shownName}</span>
                 <ChevronDown className="w-4 h-4 text-pencil" />
               </button>
 
               {userDropdownOpen && (
                 <div className="sk-card absolute right-0 mt-3 w-60 p-2 z-50 text-sm">
                   <div className="px-3 py-2.5 border-b border-line mb-1">
-                    <p className="font-bold text-ink truncate">{user.displayName}</p>
+                    <p className="font-bold text-ink truncate">{shownName}</p>
                     <p className="text-xs text-pencil truncate mt-0.5">{user.email}</p>
                     {user.isVerified && (
                       <p className="flex items-center gap-1 text-xs text-score mt-1.5 font-medium">
@@ -247,6 +257,11 @@ export function Header() {
         <div className="md:hidden flex items-center gap-1">
           <ThemeSettings signedIn={Boolean(user)} />
           {user && <NotificationBell />}
+          {user && (
+            <Link href="/profile" aria-label="Your profile" className="flex h-11 w-11 items-center justify-center">
+              <UserAvatar name={shownName} avatarUrl={avatarUrl} size={32} />
+            </Link>
+          )}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 text-ink"

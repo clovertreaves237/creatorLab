@@ -14,6 +14,8 @@ import CuratorWorkspace from "@/app/(hidden)/curator/page";
 import { ProfileCover, ProfileAvatar } from "@/components/profile/ProfileMedia";
 import { ScriptHistory } from "@/components/profile/ScriptHistory";
 import { paymentsEnabled } from "@/lib/payments/flag";
+import { PersonalizationCard } from "@/components/profile/PersonalizationCard";
+import { announceProfileChange } from "@/components/profile/ProfileMedia";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -161,6 +163,7 @@ export default function ProfilePage() {
           bio: bio.trim() || null,
         }));
         setProfileSaveMessage("Profile updated successfully!");
+        announceProfileChange(); // navbar and Creator Engine show the new name
         track("profile_updated");
         setTimeout(() => {
           setIsEditing(false);
@@ -373,7 +376,11 @@ export default function ProfilePage() {
             </div>
             <div className="sm:col-span-3 flex items-center justify-between pt-2">
               <span className="text-xs text-score font-medium">
-                {profileSaveMessage}
+                {profileSaveMessage || (
+                  <button type="button" onClick={() => { setIsEditing(false); setActiveTab("settings"); }} className="font-semibold text-accent underline underline-offset-2">
+                    Edit goals, platforms, audience and style
+                  </button>
+                )}
               </span>
               <button
                 type="submit"
@@ -863,6 +870,8 @@ export default function ProfilePage() {
       {/* ============================================================== */}
       {activeTab === "settings" && (
         <div className="space-y-6 max-w-2xl">
+          {/* Phase 3: personalization used by the Creator Engine (view, edit, clear) */}
+          <PersonalizationCard />
           <div>
             <h3 className="text-sm font-bold text-ink">
               Account Settings & Data Protection

@@ -61,10 +61,14 @@ function ScriptGeneratorContent() {
   // ---------------- Who is writing (name + photo for message identity) ----------------
   const [me, setMe] = useState<{ name: string | null; avatarUrl: string | null; isAdmin: boolean }>({ name: null, avatarUrl: null, isAdmin: false });
   useEffect(() => {
-    fetch("/api/me", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => j && setMe({ name: j.displayName || null, avatarUrl: j.avatarUrl || null, isAdmin: Boolean(j.isAdmin) }))
-      .catch(() => {});
+    const load = () =>
+      fetch("/api/me", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => j && setMe({ name: j.displayName || null, avatarUrl: j.avatarUrl || null, isAdmin: Boolean(j.isAdmin) }))
+        .catch(() => {});
+    load();
+    window.addEventListener("creatorlab:profile-updated", load);
+    return () => window.removeEventListener("creatorlab:profile-updated", load);
   }, []);
 
   // ---------------- Niche: URL (pen icon / links) > remembered choice > first saved niche. No default niche. ----------------

@@ -55,4 +55,15 @@ Before testing: apply `supabase/migrations/20261203000001_creator_engine_chats.s
 - [ ] Your photo (or initials) next to your messages, the logo next to replies, labels "You" / "CreatorLab"
 - [ ] Pen icon on a card still drafts into the box; web sources add to the message; Stop keeps the partial text
 
-Later phases add their own section here (profile photo, help, notifications).
+## Phase 3: profile and personalization
+Before testing: apply `supabase/migrations/20261204000001_profile_personalization.sql` (CHECK row all `true`).
+- [ ] Profile -> camera on the photo -> pick a photo: the crop window opens; drag, zoom, Save photo
+- [ ] A file over 5 MB or a GIF/HEIC is refused with a clear message
+- [ ] The new photo shows at once in the navbar (desktop and phone) and next to your Creator Engine messages
+- [ ] Remove photo: initials come back everywhere
+- [ ] Profile -> Settings -> Your personalization: change goals, audience and style, Save
+- [ ] In the Creator Engine, ask "what should I post this week?": the answer reflects the new audience/style
+- [ ] Clear my personalization (confirm): fields empty; you are NOT sent back to onboarding
+- [ ] Edit Profile -> change display name: navbar updates without reloading
+
+Later phases add their own section here (help, notifications).

@@ -21,6 +21,42 @@ Newest entries at the top of each section.
 
 ---
 
+## Phase 3: profile and personalization (awaiting approval)
+
+**One database step:** apply `supabase/migrations/20261204000001_profile_personalization.sql` (adds `audience`,
+`content_style`, `personalization_updated_at` to profiles; CHECK row all `true`). Supabase shows its "destructive
+operations" warning because of `drop constraint if exists` (only the length checks on the two new columns): click
+"Run query". Until then everything works except the audience and content style boxes (shown disabled with a note).
+
+### What users get
+- **Profile photo with crop:** pick a JPG, PNG or WebP up to 5 MB, then drag to position and zoom (slider, buttons
+  or arrow keys) inside a circle guide. The browser makes a 512 x 512 WebP (JPEG where WebP cannot be written) and
+  only that is uploaded. The replaced photo file is deleted from storage. Storage was already secure (the bucket
+  enforces 5 MB and image types; each user can only write and delete in their own folder).
+- **Photo in the navbar** (desktop button and menu, and a small photo next to the bell on phones) and next to chat
+  messages; both refresh as soon as the photo or name changes.
+- **Your personalization** (Profile, Settings tab, also linked from Edit Profile): who you are, experience, where you
+  post, goals, **audience** and **content style** (new), language, city and country. Save, or **Clear my
+  personalization** (asks first). Clearing keeps the account, name, photo, niches and onboarding.
+- The Creator Engine already reads all of it on every message (Phase 2 `src/lib/chat/profile.ts`), so edits apply
+  to the next message.
+
+### Files
+- New: `src/components/profile/AvatarCropper.tsx`, `src/components/profile/PersonalizationCard.tsx`,
+  `src/app/api/personalization/route.ts` (GET / POST / DELETE, known options only, free text capped at 300),
+  `supabase/migrations/20261204000001_profile_personalization.sql`, `tests/profile-personalization.test.mjs` (6 tests).
+- Changed: `src/components/profile/ProfileMedia.tsx` (checks, cropper, old file removal, profile-updated event),
+  `src/app/(main)/profile/page.tsx` (card in Settings, link from Edit Profile, name change refreshes the navbar),
+  `src/components/layout/Header.tsx` (photo + database name), `src/app/(main)/script-generator/page.tsx`
+  (reloads the photo when it changes).
+
+### Tested
+- `npx tsc --noEmit`, `npm run build` pass; `npm test` 171 / 177 (the same 6 old failures).
+- Live database: `avatar_url` and `bio` exist (photos work now); `audience` needs the new migration.
+- Not tested: the crop dialog and pages on a phone (no browser here). See the release checklist (Phase 3).
+
+---
+
 ## Phase 2: Creator Engine chat system - APPROVED 2026-12-02
 
 **Needs one database step before it works:** apply `supabase/migrations/20261203000001_creator_engine_chats.sql`

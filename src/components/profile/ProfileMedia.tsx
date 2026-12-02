@@ -4,12 +4,18 @@ import { useRef, useState } from "react";
 import { Camera, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { recordUpload } from "@/lib/uploads/record";
+import { AvatarCropper } from "./AvatarCropper";
+
+/** Tells the navbar and the Creator Engine to reload the picture and name. */
+export function announceProfileChange() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("creatorlab:profile-updated"));
+}
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 /** Uploads to profile-media/<user id>/<kind>-<time>.<ext> and saves the public URL on the profile. */
-async function uploadAndSave(kind: "avatar" | "cover", file: File): Promise<string> {
+async function uploadAndSave(kind: "avatar" | "cover", file: File, previousUrl: string | null = null): Promise<string> {
   if (!TYPES.includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");
   if (file.size > MAX_BYTES) throw new Error("The image must be 5 MB or smaller.");
   const supabase = createClient();
@@ -35,31 +41,54 @@ async function uploadAndSave(kind: "avatar" | "cover", file: File): Promise<stri
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json.error || "Could not save the picture.");
+  await removeOldFile(previousUrl, user.id);
   return url;
 }
 
-async function clearMedia(kind: "avatar" | "cover") {
+/** Deletes the replaced picture from storage (only inside this person's own folder; best effort). */
+async function removeOldFile(url: string | null, userId?: string) {
+  if (!url) return;
+  try {
+    const supabase = createClient();
+    const uid = userId || (await supabase.auth.getUser()).data.user?.id;
+    const marker = `/storage/v1/object/public/profile-media/${uid}/`;
+    const at = uid ? url.indexOf(marker) : -1;
+    if (at < 0) return;
+    const path = `${uid}/${decodeURIComponent(url.slice(at + marker.length).split("?")[0])}`;
+    await supabase.storage.from("profile-media").remove([path]);
+  } catch {
+    /* the old file stays; nothing else depends on it */
+  }
+}
+
+async function clearMedia(kind: "avatar" | "cover", previousUrl: string | null = null) {
   const res = await fetch("/api/profile", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ mediaOnly: true, [kind === "avatar" ? "avatarUrl" : "coverUrl"]: null }),
   });
   if (!res.ok) throw new Error("Could not remove the picture.");
+  await removeOldFile(previousUrl);
 }
 
-function useUpload(kind: "avatar" | "cover", onChange: (url: string | null) => void) {
+function useUpload(kind: "avatar" | "cover", onChange: (url: string | null) => void, currentUrl: string | null = null) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Profile pictures are cropped and resized first (AvatarCropper); covers upload as they are
+  const [toCrop, setToCrop] = useState<File | null>(null);
   const pick = () => input.current?.click();
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    setBusy(true);
     setError(null);
+    if (!TYPES.includes(file.type)) return setError("Use a JPG, PNG or WebP image.");
+    if (file.size > MAX_BYTES) return setError("The image must be 5 MB or smaller.");
+    if (kind === "avatar") return setToCrop(file);
+    setBusy(true);
     try {
-      onChange(await uploadAndSave(kind, file));
+      onChange(await uploadAndSave(kind, file, currentUrl));
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -70,21 +99,38 @@ function useUpload(kind: "avatar" | "cover", onChange: (url: string | null) => v
     setBusy(true);
     setError(null);
     try {
-      await clearMedia(kind);
+      await clearMedia(kind, currentUrl);
       onChange(null);
+      if (kind === "avatar") announceProfileChange();
     } catch (err: any) {
       setError(err.message);
     } finally {
       setBusy(false);
     }
   };
-  const fileInput = <input ref={input} type="file" accept={TYPES.join(",")} className="hidden" onChange={onFile} />;
+  const fileInput = (
+    <>
+      <input ref={input} type="file" accept={TYPES.join(",")} className="hidden" onChange={onFile} />
+      {toCrop && (
+        <AvatarCropper
+          file={toCrop}
+          onCancel={() => setToCrop(null)}
+          onDone={async (cropped) => {
+            const url = await uploadAndSave(kind, cropped, currentUrl);
+            setToCrop(null);
+            onChange(url);
+            announceProfileChange();
+          }}
+        />
+      )}
+    </>
+  );
   return { pick, remove, busy, error, fileInput };
 }
 
 /** Cover picture across the top of the profile card. */
 export function ProfileCover({ url, onChange }: { url: string | null; onChange: (url: string | null) => void }) {
-  const up = useUpload("cover", onChange);
+  const up = useUpload("cover", onChange, url);
   return (
     <div className="relative -mx-6 -mt-6 mb-6 h-32 overflow-hidden border-b-2 border-ink sm:-mx-8 sm:-mt-8 sm:h-44">
       {url ? (
@@ -111,7 +157,7 @@ export function ProfileCover({ url, onChange }: { url: string | null; onChange: 
 
 /** Profile picture (falls back to initials) with a change button. */
 export function ProfileAvatar({ url, initials, onChange }: { url: string | null; initials: string; onChange: (url: string | null) => void }) {
-  const up = useUpload("avatar", onChange);
+  const up = useUpload("avatar", onChange, url);
   return (
     <div className="relative shrink-0">
       <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border-2 border-ink bg-ink text-xl font-black text-white sm:h-20 sm:w-20 sm:text-2xl">

@@ -18,13 +18,14 @@ Supabase Postgres with row-level security (RLS) on every table. Roles come only 
 | `20261201000001_outlier_feed_index.sql` | index for the outlier feed |
 | `20261202000001_video_analyses_cache.sql` | video_analyses cache for "Why this worked" |
 | `20261203000001_creator_engine_chats.sql` | chats, chat_messages; generated_scripts.chat_id / input / duration_seconds (Phase 2) |
+| `20261204000001_profile_personalization.sql` | profiles.audience, content_style, personalization_updated_at (Phase 3) |
 
 Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (curated creators).
 
 ## Tables
 | Table | Holds | Who can read / write |
 |---|---|---|
-| `profiles` | account, role, onboarding answers, avatar/cover/bio, deletion request date | owner reads/updates own; role changes only via SQL functions |
+| `profiles` | account, role, onboarding answers, personalization (audience, content style), avatar/cover/bio, deletion request date | owner reads/updates own; role changes only via SQL functions |
 | `niches`, `user_niches` | the niches; each user's saved niches | everyone reads niches; owner manages own saved niches |
 | `creators`, `videos`, `video_snapshots` | curated creators, their videos, numbers over time (snapshots never overwritten) | signed-in users read active creators; videos/snapshots via the server; curators write |
 | `video_analyses` | cached "Why this worked" per video | server |
