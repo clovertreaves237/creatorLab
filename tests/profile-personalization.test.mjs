@@ -69,3 +69,16 @@ test("Profile and personalization (Phase 3)", async (t) => {
     assert.doesNotMatch(sql, /drop table|drop column|delete from|truncate/i);
   });
 });
+
+test("Test-version label (preview builds only)", async (t) => {
+  const P = await import("../src/lib/preview.ts");
+  await t.test("tunnel and local hosts are previews; the live site never is", () => {
+    assert.equal(P.isPreviewHost("ambassador-labs-landscape-beautifully.trycloudflare.com"), true);
+    assert.equal(P.isPreviewHost("localhost:3100"), true);
+    assert.equal(P.isPreviewHost("192.168.0.108:3000"), true);
+    assert.equal(P.isPreviewHost("creator-lab-beta.vercel.app"), false);
+    assert.equal(P.isPreviewHost(""), false);
+    assert.match(fs.readFileSync("src/components/layout/Header.tsx", "utf8"), /<PreviewBadge \/>/);
+    assert.match(fs.readFileSync("src/app/(auth)/signin/page.tsx", "utf8"), /<PreviewSignInNote \/>/);
+  });
+});

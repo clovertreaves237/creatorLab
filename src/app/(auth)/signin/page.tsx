@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { PreviewSignInNote } from "@/components/layout/PreviewBadge";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 import { Logo } from "@/components/brand/Logo";
 import { Eye, EyeOff, Loader2, ShieldCheck, PenLine, ArrowRight, ShieldAlert } from "lucide-react";
@@ -215,6 +216,7 @@ function SignInContent() {
             </>
           )}
         </button>
+        <PreviewSignInNote />
 
         <button
           type="button"

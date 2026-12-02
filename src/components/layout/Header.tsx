@@ -10,6 +10,7 @@ import { ThemeSettings } from "@/components/layout/ThemeSettings";
 import { createClient } from "@/lib/supabase/client";
 import { paymentsEnabled } from "@/lib/payments/flag";
 import { UserAvatar } from "@/components/engine/MessageAvatar";
+import { PreviewBadge } from "@/components/layout/PreviewBadge";
 
 export function Header() {
   const router = useRouter();
@@ -153,9 +154,12 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 w-full bg-paper/95">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-6">
-        <Link href="/" aria-label="CreatorLab home">
-          <Logo size="sm" />
-        </Link>
+        <span className="flex items-center">
+          <Link href="/" aria-label="CreatorLab home">
+            <Logo size="sm" />
+          </Link>
+          <PreviewBadge />
+        </span>
 
         <nav className="hidden md:flex items-center gap-10 text-[15px] font-medium text-ink">
           {navLinks.map((l) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { PreviewSignInNote } from "@/components/layout/PreviewBadge";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -271,6 +272,7 @@ export function SignUpForm() {
 
       {/* Social Providers matching screenshot */}
       <div className="space-y-2.5">
+        <PreviewSignInNote />
         {/* Continue with Google (FR-3) */}
         <button
           type="button"

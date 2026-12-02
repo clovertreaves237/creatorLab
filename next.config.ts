@@ -1,4 +1,14 @@
 import type { NextConfig } from "next";
+import { execSync } from "node:child_process";
+
+/** Short code version shown on test builds ("Test · abc1234"); empty if git is not available (e.g. some hosts). */
+function buildId(): string {
+  try {
+    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {
+    return "";
+  }
+}
 
 const nextConfig: NextConfig = {
   devIndicators: false,
@@ -6,6 +16,7 @@ const nextConfig: NextConfig = {
   // Off unless PAYMENTS_ENABLED is exactly "true".
   env: {
     NEXT_PUBLIC_PAYMENTS_ENABLED: process.env.PAYMENTS_ENABLED === "true" ? "true" : "false",
+    NEXT_PUBLIC_BUILD_ID: buildId(),
   },
   // Script rules, sound rules and curator source lists are read from training-rules/ at runtime.
   // Ship that folder with every server function on Vercel.
