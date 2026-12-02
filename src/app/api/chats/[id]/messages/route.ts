@@ -87,7 +87,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const responseStream = new ReadableStream({
     async start(controller) {
-      const send = (event: object) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+      // The reply is written and saved even if the phone's connection drops (mobile data, app switch):
+      // generation is NOT tied to the request. The phone then picks the saved reply up from the chat.
+      // Only a hard time limit stops it.
+      const work = new AbortController();
+      const hardStop = setTimeout(() => work.abort(), 290_000);
+      let clientGone = false;
+      const send = (event: object) => {
+        if (clientGone) return;
+        try {
+          controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+        } catch {
+          clientGone = true; // keep working; the reply is saved below
+        }
+      };
       let current: ChatRow = chat;
       let replyText = "";
       const finish = async (kind: string, text: string, meta: Record<string, any>, title: string | null) => {
@@ -111,10 +124,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         let intent: IntentResult | null = classifyByRules(content || context.slice(0, 300), lastWasScript);
         if (!intent) {
           try {
-            const raw = await complete(INTENT_SYSTEM, turns.slice(-8), { json: true, schema: INTENT_SCHEMA, maxTokens: 300, temperature: 0, timeoutMs: 12_000, signal: request.signal });
+            const raw = await complete(INTENT_SYSTEM, turns.slice(-8), { json: true, schema: INTENT_SCHEMA, maxTokens: 300, temperature: 0, timeoutMs: 12_000, signal: work.signal });
             intent = fromAiJson(parseJson(raw), content);
           } catch (e) {
-            if (request.signal.aborted) throw e;
+            if (work.signal.aborted) throw e;
           }
           intent = intent || fallbackIntent(content);
         }
@@ -134,7 +147,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
         // 2b. Conversation: brief, personal, builds on the chat
         if (intent.intent === "chat") {
-          const gen = streamLlm(chatSystemPrompt(profileText, niche.name), turns, { maxTokens: 900, temperature: 0.7, signal: request.signal });
+          const gen = streamLlm(chatSystemPrompt(profileText, niche.name), turns, { maxTokens: 900, temperature: 0.7, signal: work.signal });
           let step = await gen.next();
           while (!step.done) {
             replyText += step.value;
@@ -195,7 +208,7 @@ ${examplesForPrompt(examples)}` : "",
               targetDuration: duration,
               repeatCount,
               chatContext,
-              signal: request.signal,
+              signal: work.signal,
             });
             let step = await gen.next();
             while (!step.done) {
@@ -214,7 +227,7 @@ ${examplesForPrompt(examples)}` : "",
             sections = result.sections;
           } else {
             // Long script: outline, then section by section with word budgets
-            const gen = writeLongScript({ rulesText: compactRules(pack), topic, request: notes || userText, chatContext, durationSeconds: duration, signal: request.signal });
+            const gen = writeLongScript({ rulesText: compactRules(pack), topic, request: notes || userText, chatContext, durationSeconds: duration, signal: work.signal });
             let step = await gen.next();
             while (!step.done) {
               const ev = step.value;
@@ -234,7 +247,7 @@ ${examplesForPrompt(examples)}` : "",
           const words = spokenWordCount(script);
           const runtime = runtimeSeconds(words);
           send({ type: "progress", stage: "hint" });
-          const hint = await bringToLifeHint(script, niche.name, profileText, request.signal);
+          const hint = await bringToLifeHint(script, niche.name, profileText, work.signal);
 
           await recordRequestIfNeeded(db, quota.requestId, account.userId, chat.niche_id, topic);
           const hookMatch = script.match(/\[\d+:\d+(?::\d+)?\s*-\s*\d+:\d+(?::\d+)?\][^\n:]*:?\s*([^\n]+)/);
@@ -274,8 +287,8 @@ ${examplesForPrompt(examples)}` : "",
           throw genErr;
         }
       } catch (err: any) {
-        const stopped = request.signal.aborted;
-        const message = stopped ? "Stopped." : err instanceof LlmError ? err.message : err?.message || "Something went wrong. Please try again.";
+        const stopped = work.signal.aborted; // only the hard time limit
+        const message = stopped ? "This took too long and was stopped. Please try again, or ask for a shorter script." : err instanceof LlmError ? err.message : err?.message || "Something went wrong. Please try again.";
         if (!stopped) console.error("[chats] reply failed:", String(err?.message || err).slice(0, 300));
         try {
           send({ type: "error", error: message });
@@ -298,6 +311,7 @@ ${examplesForPrompt(examples)}` : "",
           /* nothing more to do */
         }
       } finally {
+        clearTimeout(hardStop);
         try {
           controller.close();
         } catch {

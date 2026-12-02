@@ -56,10 +56,10 @@ export function DataNoticeModal({ isOpen, onClose }: DataNoticeModalProps) {
           <div className="p-3.5 rounded-2xl bg-white border-2 border-ink">
             <div className="flex items-center gap-2 text-ink font-semibold text-xs mb-1">
               <EyeOff className="w-4 h-4 text-score" />
-              <span>2. Zero Storage of Research Notes</span>{/* (FR-33 & NFR-11) */}
+              <span>2. Your Creator Engine chats</span>{/* (FR-33 updated 2026-12-02: chats are stored for the user only) */}
             </div>
             <p className="leading-relaxed">
-              Your research notes entered in the 120s script generator are transmitted ephemerally to the Gemini API and immediately discarded. CreatorLab does not record, sell, or index your notes.
+              Your Creator Engine chats (your messages, notes and the replies) are saved so each chat remembers what you said. Only you can see them, you can delete any chat at any time, and they are sent to the Gemini AI only to write your replies. We never sell them, and they are never used to improve CreatorLab unless you turn that on in your settings.
             </p>
           </div>
 
@@ -79,7 +79,7 @@ export function DataNoticeModal({ isOpen, onClose }: DataNoticeModalProps) {
               <span>4. Your Activity History</span>
             </div>
             <p className="leading-relaxed">
-              We record what you do in CreatorLab (pages you open, videos you watch, scripts you write, copy or download) and show it back to you under My Activity. Search words and research notes are never recorded. Our admins can see this activity to support you and improve the service.
+              We record what you do in CreatorLab (pages you open, videos you watch, scripts you write, copy or download) and show it back to you under My Activity. Search words are never recorded. Our admins can see this activity to support you and improve the service.
             </p>
           </div>
 

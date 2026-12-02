@@ -898,8 +898,9 @@ export default function ProfilePage() {
               <span>CreatorLab Privacy Standard</span>
             </span>
             <p className="text-xs text-pencil leading-relaxed">
-              Your research notes are never stored. Gemini generates scripts strictly from CreatorLab&apos;s
-              versioned training rules and your momentary inputs.
+              Your Creator Engine chats are private to you and you can delete any of them. Gemini writes scripts from
+              CreatorLab&apos;s training rules, your messages and your profile. Nothing you write trains an AI; sharing
+              good scripts as examples is optional (Help improve CreatorLab, above).
             </p>
           </div>
 

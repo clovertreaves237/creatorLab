@@ -182,3 +182,14 @@ test("Creator Engine chat (Phase 2)", async (t) => {
     assert.match(read("src/lib/scripts/quota.ts"), /if \(!paymentsEnabled\(\)\)/, "chat scripts use the same daily limit");
   });
 });
+
+test("Dropped phone connections do not lose replies", () => {
+  const route = fs.readFileSync("src/app/api/chats/[id]/messages/route.ts", "utf8");
+  assert.doesNotMatch(route, /request\.signal/, "generation is not tied to the phone's connection");
+  assert.match(route, /const work = new AbortController\(\);/);
+  assert.match(route, /clientGone = true; \/\/ keep working; the reply is saved below/);
+  const page = fs.readFileSync("src/app/(main)/script-generator/page.tsx", "utf8");
+  assert.match(page, /const recover = async \(\): Promise<boolean> =>/);
+  assert.match(page, /err instanceof TypeError && \(await recover\(\)\)/, "network errors pick up the saved reply");
+  assert.match(fs.readFileSync("src/components/layout/Header.tsx", "utf8"), /sticky top-0 z-40 w-full bg-paper">/, "opaque header");
+});

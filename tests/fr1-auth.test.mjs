@@ -92,7 +92,9 @@ test("CreatorLab System Features: Landing Page & Requirements FR-1, FR-2, FR-3",
     const modalSource = fs.readFileSync("src/components/auth/DataNoticeModal.tsx", "utf8");
 
     assert.match(modalSource, /Cameroon Law No\. 2024\/017/, "Must cite Cameroon Law No. 2024/017");
-    assert.match(modalSource, /Zero Storage of Research Notes/, "Must explicitly guarantee zero note storage (FR-33)");
+    // FR-33 changed by owner decision (2026-12-02): chats are stored for the user only, deletable, never used without opt-in
+    assert.match(modalSource, /Your Creator Engine chats/, "Must explain how chats are stored (FR-33 as updated)");
+    assert.match(modalSource, /delete any chat at any time/, "Must say users can delete chats");
     assert.match(modalSource, /Right to Complete Deletion/, "Must cite 90-day deletion right (FR-5)");
   });
 });

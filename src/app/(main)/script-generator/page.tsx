@@ -385,6 +385,7 @@ function ScriptGeneratorContent() {
       } catch {}
     }
 
+    const savedBefore = messages.filter((m) => !m.id.startsWith("tmp_")).length;
     const tempUser: UiMessage = { id: `tmp_u_${Date.now()}`, role: "user", kind: "message", content: text || "(see attached notes)", meta: sentAttachments.length ? { attachments: sentAttachments.map((a) => ({ title: a.title })) } : null };
     const pendingId = `tmp_a_${Date.now()}`;
     setMessages((m) => [...m, tempUser, { id: pendingId, role: "assistant", kind: "pending", content: "", meta: null }]);
@@ -394,6 +395,35 @@ function ScriptGeneratorContent() {
     abortRef.current = controller;
     let streamed = "";
     let settled = false; // a "done" or "error" event arrived
+
+    /**
+     * The phone's connection dropped (mobile data, app switch): the server keeps writing and saves the reply,
+     * so fetch the chat until it appears. Gives up early if the message never reached the server.
+     */
+    const recover = async (): Promise<boolean> => {
+      setProgress("Connection dropped. Getting your saved reply");
+      for (let i = 0; i < 75 && !controller.signal.aborted; i++) {
+        await new Promise((r) => setTimeout(r, 4000));
+        try {
+          const res = await fetch(`/api/chats/${chat!.id}`, { cache: "no-store" });
+          if (!res.ok) continue;
+          const j = await res.json();
+          const list: UiMessage[] = j.messages || [];
+          const last = list[list.length - 1];
+          if (list.length >= savedBefore + 2 && last?.role === "assistant") {
+            setMessages(list);
+            setActiveChat(j.chat);
+            setChats((l) => [j.chat, ...l.filter((c) => c.id !== j.chat.id)]);
+            return true;
+          }
+          if (i >= 3 && list.length === savedBefore) return false; // the message never arrived
+        } catch {
+          /* still offline: keep trying */
+        }
+      }
+      return false;
+    };
+
     try {
       const res = await fetch(`/api/chats/${chat.id}/messages`, {
         method: "POST",
@@ -441,16 +471,23 @@ function ScriptGeneratorContent() {
           }
         }
       });
-      if (!settled) {
-        // The stream closed without a final event (network drop)
-        patchPending((m) => ({ ...m, kind: "error", content: "The connection closed before the reply finished. Please try again." }));
+      if (!settled && !(await recover())) {
+        // The stream closed without a final event and no saved reply turned up
+        patchPending((m) => ({ ...m, kind: "error", content: "The connection dropped before the reply arrived. Please try again." }));
       }
     } catch (err: any) {
       if (controller.signal.aborted) {
         track("script_stopped", { nicheId });
         patchPending((m) => ({ ...m, kind: "error", content: streamed ? `${streamed}\n\n(Stopped before the end.)` : "Stopped." }));
+      } else if (err instanceof TypeError && (await recover())) {
+        // network error ("Load failed" on iPhone, "Failed to fetch" elsewhere): the saved reply was picked up
       } else {
-        patchPending((m) => ({ ...m, kind: "error", content: err?.message || "Something went wrong. Please try again." }));
+        const network = err instanceof TypeError;
+        patchPending((m) => ({
+          ...m,
+          kind: "error",
+          content: network ? "The connection dropped before the reply arrived. Please try again." : err?.message || "Something went wrong. Please try again.",
+        }));
       }
     } finally {
       setBusy(false);

@@ -152,7 +152,7 @@ export function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-paper/95">
+    <header className="sticky top-0 z-40 w-full bg-paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-2 md:gap-6">
         <span className="flex min-w-0 items-center">
           <Link href="/" aria-label="CreatorLab home" className="shrink-0">
