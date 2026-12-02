@@ -21,7 +21,7 @@ Newest entries at the top of each section.
 
 ---
 
-## Phase 4: saved scripts and learning from usage (awaiting approval)
+## Phase 4: saved scripts and learning from usage - APPROVED 2026-12-02 (owner ran test 2: anonymized, approved, withdrawn)
 
 **One database step:** apply `supabase/migrations/20261205000001_learning_loop.sql` (CHECK row: the first four
 `true`; `weekly_job` is `true` only if Supabase allows the pg_cron extension, otherwise use "Collect now").
