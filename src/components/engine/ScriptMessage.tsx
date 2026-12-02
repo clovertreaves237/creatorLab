@@ -37,6 +37,25 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
     const next = rating === r ? 0 : r;
     setRating(next);
     sendFeedback({ rating: next });
+    setReasons([]);
+    setReasonsSent(false);
+  };
+  // After a thumbs down: "What went wrong?" (quick choices, sent as feedback to the team)
+  const [reasons, setReasons] = useState<string[]>([]);
+  const [reasonsSent, setReasonsSent] = useState(false);
+  const REASONS: Array<[string, string]> = [
+    ["too_long", "Too long"],
+    ["too_short", "Too short"],
+    ["wrong_tone", "Wrong tone"],
+    ["not_accurate", "Not accurate"],
+    ["not_my_niche", "Not my niche"],
+    ["repetitive", "Repetitive"],
+    ["other", "Other"],
+  ];
+  const sendReasons = () => {
+    if (!meta.script_id || !reasons.length) return;
+    fetch("/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "script", script_id: meta.script_id, reasons }) }).catch(() => {});
+    setReasonsSent(true);
   };
   const runtime = meta.runtime_seconds || 0;
 
@@ -167,6 +186,34 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
           </span>
         )}
       </div>
+
+      {rating === -1 && meta.script_id && (
+        <div className="rounded-xl border-2 border-ink bg-white p-3" role="group" aria-label="What went wrong?">
+          {reasonsSent ? (
+            <p className="text-sm text-ink">Thanks. Tell the chat what to change (for example &ldquo;make it shorter&rdquo;) and it will rewrite it.</p>
+          ) : (
+            <>
+              <p className="text-sm font-bold text-ink">What went wrong?</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {REASONS.map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={reasons.includes(id)}
+                    onClick={() => setReasons((r) => (r.includes(id) ? r.filter((x) => x !== id) : [...r, id]))}
+                    className={`min-h-[36px] rounded-full border-2 border-ink px-3 text-xs font-semibold ${reasons.includes(id) ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={sendReasons} disabled={!reasons.length} className="sk-btn-ink mt-2 min-h-[40px] px-4 text-xs disabled:opacity-40">
+                Send
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       {meta.hint && (
         <div className="rounded-xl border-2 border-ink bg-hl-mint/60 p-3">

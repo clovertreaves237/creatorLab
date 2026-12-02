@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Globe, Menu, X, User, LogOut, Settings, ChevronDown, CheckCircle2, Bookmark, ClipboardList, ShieldCheck, CreditCard } from "lucide-react";
+import { Globe, Menu, X, User, LogOut, Settings, ChevronDown, CheckCircle2, Bookmark, ClipboardList, ShieldCheck, CreditCard, MessageSquarePlus } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { ThemeSettings } from "@/components/layout/ThemeSettings";
@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 import { paymentsEnabled } from "@/lib/payments/flag";
 import { UserAvatar } from "@/components/engine/MessageAvatar";
 import { PreviewBadge } from "@/components/layout/PreviewBadge";
+import { openFeedback } from "@/components/feedback/FeedbackDialog";
 
 export function Header() {
   const router = useRouter();
@@ -149,6 +150,7 @@ export function Header() {
   const navLinks = [
     { href: "/niches", en: "Niches", fr: "Thématiques" },
     { href: "/script-generator", en: "Creator Engine", fr: "Moteur Créateur" },
+    { href: "/help", en: "Help", fr: "Aide" },
   ];
 
   return (
@@ -161,7 +163,7 @@ export function Header() {
           <PreviewBadge />
         </span>
 
-        <nav className="hidden md:flex items-center gap-10 text-[15px] font-medium text-ink">
+        <nav className="hidden md:flex items-center gap-6 lg:gap-10 text-[15px] font-medium text-ink">
           {navLinks.map((l) => (
             <Link key={l.href} href={l.href} className="hover:underline underline-offset-[6px] decoration-2">
               {lang === "en" ? l.en : l.fr}
@@ -235,6 +237,17 @@ export function Header() {
                       <span>{label}</span>
                     </Link>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserDropdownOpen(false);
+                      openFeedback();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-pencil hover:text-ink hover:bg-ink/[0.05]"
+                  >
+                    <MessageSquarePlus className="w-4 h-4" />
+                    <span>Send feedback</span>
+                  </button>
                   <div className="border-t border-line my-1" />
                   <button
                     onClick={handleSignOut}
@@ -316,6 +329,16 @@ export function Header() {
                   {planLabel && <span className="rounded-full border-2 border-ink px-2 py-0.5 text-[11px] font-extrabold uppercase">{planLabel}</span>}
                 </Link>
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openFeedback();
+                }}
+                className="py-3 text-left text-base text-ink border-b border-line"
+              >
+                Send feedback
+              </button>
               <Link href="/account" onClick={() => setMobileMenuOpen(false)} className="py-3 text-base text-ink border-b border-line">
                 Account Settings
               </Link>

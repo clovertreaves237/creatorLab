@@ -1,0 +1,213 @@
+/**
+ * Help Center content (Phase 5). Plain data so it is easy to update and to search.
+ * Describes CreatorLab as it is now: everything open, no payment, chats with memory. Keep it true: only features
+ * that exist. Update this file whenever a feature changes (see docs/manuals/README.md).
+ */
+export interface HelpArticle {
+  id: string;
+  category: "start" | "videos" | "engine" | "account";
+  title: string;
+  summary: string;
+  steps?: string[];
+  points?: string[];
+  link?: { label: string; href: string };
+}
+
+export const HELP_CATEGORIES: Record<HelpArticle["category"], string> = {
+  start: "Getting started",
+  videos: "Outlier videos",
+  engine: "Creator Engine",
+  account: "Profile, privacy and feedback",
+};
+
+export const HELP_ARTICLES: HelpArticle[] = [
+  {
+    id: "what-is",
+    category: "start",
+    title: "What CreatorLab is",
+    summary:
+      "CreatorLab helps short-form creators in Cameroon and across Africa learn what works on TikTok and YouTube, then write their own timed scripts.",
+    points: [
+      "Study outliers: curated creators and the videos that did far better than their usual numbers, per niche.",
+      "Understand why: \"Why this worked\" explains the likely reasons a video performed.",
+      "Make your own: the Creator Engine turns your idea into a timed script, ready to film.",
+      "Every feature and every video is open to every account.",
+    ],
+  },
+  {
+    id: "getting-started",
+    category: "start",
+    title: "How to start in 5 steps",
+    summary: "From sign-up to your first script in about ten minutes.",
+    steps: [
+      "Pick your niches: Branding & Marketing, Content Creation or Tech News.",
+      "Open Creators and watch two or three top videos in your niche.",
+      "Tap \"Why this worked\" on one of them to see what made it perform.",
+      "Tap the pen icon on that video: the Creator Engine drafts an original idea from it.",
+      "Send it, pick a length, and you get a timed script with filming tips.",
+    ],
+    link: { label: "Choose my niches", href: "/niches" },
+  },
+  {
+    id: "switch-niche",
+    category: "start",
+    title: "Switching niches",
+    summary: "Your niches decide what you see. Add or remove them any time.",
+    points: [
+      "On the Niches page, tap the bookmark on a niche to add it to your niches, or tap it again to remove it.",
+      "In the Creator Engine, tap the niche name: choose \"Everywhere\" (Creators opens on it too) or \"Only here\", and add it to your niches if it is new.",
+      "Each niche keeps its own chats. Switching hides the others; switching back brings them back.",
+    ],
+    link: { label: "Open Niches", href: "/niches" },
+  },
+  {
+    id: "creators",
+    category: "videos",
+    title: "Finding outlier videos",
+    summary: "Curated creators per niche, ranked by how well their videos perform.",
+    points: [
+      "Choose YouTube or TikTok; more cards load as you scroll.",
+      "Best Performing shows each creator's strongest videos; the recent view shows the last 30 days (YouTube) or 14 days (TikTok).",
+      "Tap a video to watch it on the page, with views, likes, comments and the date they were checked.",
+      "Save creators to your favourites with the heart.",
+    ],
+    link: { label: "Open Creators", href: "/creators" },
+  },
+  {
+    id: "why-this-worked",
+    category: "videos",
+    title: "\"Why this worked\"",
+    summary: "A short breakdown of the likely reasons a video performed, with ideas you can use.",
+    points: [
+      "It reads the video and its public numbers. It is an interpretation, labelled as such, not a guarantee.",
+      "Use it to spot the hook, the structure and the payoff, then do your own version.",
+    ],
+  },
+  {
+    id: "pen-icon",
+    category: "videos",
+    title: "The pen icon",
+    summary: "Turns any video into an original idea for you in the Creator Engine.",
+    points: [
+      "It drafts a new idea in your niche, inspired by what worked. It never copies the video.",
+      "Edit the draft, pick a length and send it to get your script.",
+    ],
+  },
+  {
+    id: "creator-engine",
+    category: "engine",
+    title: "Writing scripts in the Creator Engine",
+    summary: "A chat that writes timed scripts, gives ideas and answers questions, tailored to your niche and profile.",
+    points: [
+      "Ask for a script (\"Write a 60 second script about my shoe shop in Douala\") and you get a timed script plus a \"How to bring it to life\" box.",
+      "Ask a question or for ideas and you get a short answer. If your message is unclear, it asks you one question first.",
+      "Build on what came before: \"make it shorter\", \"new hook\", \"more casual\", \"in French\".",
+      "Copy, edit, download as .txt, ask for a background sound, and rate each script with thumbs up or down.",
+    ],
+    link: { label: "Open the Creator Engine", href: "/script-generator" },
+  },
+  {
+    id: "lengths",
+    category: "engine",
+    title: "Script length",
+    summary: "Any length from 15 seconds to 30 minutes.",
+    points: [
+      "Tap a preset (30s, 1 min, 1m 30s, 2 min, 5 min) or type your own: 45, 3m, 1:30 or 15 min all work. On phones, tap \"Length\".",
+      "You can also write the length in your message (\"a 5 minute script\").",
+      "Scripts aim for about 150 spoken words a minute. Long scripts are written section by section, so a 15-minute script takes a minute or two.",
+    ],
+  },
+  {
+    id: "chats",
+    category: "engine",
+    title: "Chats and chat length",
+    summary: "Every chat is saved and remembers everything said in it.",
+    points: [
+      "Your chats are in the list on the left (on phones, tap the menu button in the Creator Engine). Rename or delete one with ⋯.",
+      "A chat holds up to 40 messages. Near the end you see a warning; when it is full, CreatorLab writes a short summary and opens a new chat with it, so you continue without repeating yourself.",
+      "If your connection drops while a script is written, it is still saved: CreatorLab picks it up when you are back.",
+    ],
+  },
+  {
+    id: "limits",
+    category: "engine",
+    title: "Daily script limit",
+    summary: "Each account can write up to 20 scripts a day, to keep the service fast for everyone.",
+    points: [
+      "The count resets at midnight UTC (1:00 in Cameroon).",
+      "Questions, ideas and advice in the chat do not count; only written scripts do.",
+      "If you reach the limit, your message stays in the box and a note tells you when you can write again.",
+    ],
+  },
+  {
+    id: "profile",
+    category: "account",
+    title: "Your profile and personalization",
+    summary: "Your photo, name and the details that make replies fit you.",
+    points: [
+      "Add a photo (drag and zoom to fit the circle), a cover picture and a short bio.",
+      "In Settings, \"Your personalization\": who you are, where you post, goals, audience, content style, language and city. The Creator Engine uses it on every message.",
+      "Everything is optional; clear it any time.",
+    ],
+    link: { label: "Open my profile", href: "/profile?tab=settings" },
+  },
+  {
+    id: "privacy",
+    category: "account",
+    title: "Privacy in short",
+    summary: "Your chats and scripts are private to you.",
+    points: [
+      "You never connect your social accounts.",
+      "Delete any chat in the Creator Engine, and any script in Profile > Script History.",
+      "Nothing you write trains an AI. \"Help improve CreatorLab\" (off unless you turn it on) lets scripts you rate good become anonymized examples, after an admin approves them.",
+      "Ask to delete your account in Account Settings; it is removed within 90 days.",
+    ],
+    link: { label: "Read the Privacy Policy", href: "/privacy" },
+  },
+  {
+    id: "feedback",
+    category: "account",
+    title: "Sending feedback",
+    summary: "Tell us what is broken, what you would like, or what works.",
+    points: [
+      "Use \"Send feedback\" in the menu or on this page. Pick the kind, add a rating if you like, and write a few words.",
+      "We attach the page you were on and whether you use a phone, so we can fix things faster.",
+      "Replies from the team arrive under the bell and in \"Your feedback\" on this page.",
+    ],
+  },
+];
+
+export interface HelpFaq {
+  id: string;
+  q: string;
+  a: string;
+}
+
+export const HELP_FAQS: HelpFaq[] = [
+  { id: "faq-free", q: "Is CreatorLab free?", a: "Yes. Every account can use every feature and see every video in every niche." },
+  { id: "faq-niche-missing", q: "Why can't I pick some niches?", a: "Only live niches can be picked. Faceless Content and Startups & Founders are coming soon." },
+  { id: "faq-no-creators", q: "The creators did not load.", a: "Check your connection and reload the page. Your niches, chats and scripts are safe." },
+  { id: "faq-email", q: "I did not get the confirmation email.", a: "Check your spam folder, then sign in again to resend it." },
+  { id: "faq-script-use", q: "Can I use the scripts I write?", a: "Yes, for your own content. You are responsible for what you publish. See the Terms of Service." },
+  { id: "faq-language", q: "Can scripts be in French or Pidgin?", a: "Yes. Ask in the chat (\"write it in French\"), or set the language you create in under Your personalization." },
+  { id: "faq-not-script", q: "I asked a question and got a script (or the other way round).", a: "Tell it directly: \"no script, just ideas\" or \"write the script now\". It follows the latest message." },
+  { id: "faq-delete", q: "How do I delete my data?", a: "Delete chats in the Creator Engine, scripts in Profile > Script History, and your account in Account Settings." },
+];
+
+/** Where to start, from the user's goals (onboarding / personalization values). */
+export function startSuggestions(goals: string[], nicheName: string | null): Array<{ title: string; body: string; href: string }> {
+  const niche = nicheName || "your niche";
+  const byGoal: Record<string, { title: string; body: string; href: string }> = {
+    followers: { title: "Grow your followers", body: `Watch the top 3 creators in ${niche}, open "Why this worked", then ask the Creator Engine for 5 hook ideas.`, href: "/creators" },
+    customers: { title: "Get more customers", body: "Ask the Creator Engine for a 30 second script that sells your product to people in your city, with a WhatsApp call to action.", href: "/script-generator" },
+    brand: { title: "Build your personal brand", body: "Ask for a 60 second \"my story\" script, then a series of 3 videos that show what you stand for.", href: "/script-generator" },
+    scripting: { title: "Write better scripts", body: `Open "Why this worked" on 3 videos in ${niche}, then use the pen icon to write your own version of one.`, href: "/creators" },
+    monetize: { title: "Make money from content", body: `Ask the Creator Engine how creators in ${niche} make money, then for a script that presents your offer.`, href: "/script-generator" },
+  };
+  const picks = goals.map((g) => byGoal[g]).filter(Boolean);
+  if (picks.length) return picks.slice(0, 3);
+  return [
+    { title: "Start with the outliers", body: `Open Creators in ${niche} and watch two top videos.`, href: "/creators" },
+    { title: "Write your first script", body: "Use the pen icon on a video you like, or describe your idea in the Creator Engine.", href: "/script-generator" },
+  ];
+}

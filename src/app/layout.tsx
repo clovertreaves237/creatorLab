@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Archivo, Gelasio } from "next/font/google";
 import "./globals.css";
 import "./themes.css";
+import { FeedbackDialog } from "@/components/feedback/FeedbackDialog";
+import { FirstRunTour } from "@/components/help/FirstRunTour";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { HandDrawnFilters } from "@/components/ui/HandDrawn";
@@ -71,6 +73,9 @@ export default function RootLayout({
         <Header />
         <main className="flex-1 flex flex-col min-h-0">{children}</main>
         <Footer />
+        {/* Phase 5: feedback window and first-time tour, available on every page */}
+        <FeedbackDialog />
+        <FirstRunTour />
       </body>
     </html>
   );

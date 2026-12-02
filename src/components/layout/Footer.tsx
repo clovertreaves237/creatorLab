@@ -21,6 +21,7 @@ const columns = [
     links: [
       { label: "Niches", href: "/niches" },
       { label: "Creator Engine", href: "/script-generator" },
+      { label: "Help Center", href: "/help" },
     ],
   },
   {
