@@ -26,6 +26,22 @@ Newest entries at the top of each section.
 **One database step:** apply `supabase/migrations/20261206000001_help_feedback.sql` (CHECK row all `true`). Until
 then the Help Center works fully, but the tour is not shown and feedback says "being set up".
 
+**Applied 2026-12-02 by the owner:** `20261206000001_help_feedback.sql` (all three CHECK values `true`; `feedback`
+table verified from the app).
+
+**Documentation update (commit `f138444`), at the owner's request (new developers, system analysts, stakeholders):**
+- `docs/manuals/README.md` rewritten as a map: current state at a glance, what to read per role, all documents, rules
+  for keeping docs true.
+- New: `project-history.md` (timeline from the hackathon to now, decisions, SRS changes, open items),
+  `system-overview.md` (architecture, feature inventory with state, roles matrix, data flows, settings, services),
+  `analyst-guide.md` (where each number lives, definitions, read-only SQL, caveats, requirement status, report
+  template), `stakeholder-summary.md` (plain-language status, decisions, risks, what is needed).
+- `database-reference.md`: "On the live database" column, checked 2026-12-02. Found: migration 9
+  (`video_analyses` cache) is NOT applied (analyses are generated fresh each time; safe to apply), migration 7 is
+  NOT applied (see Open items).
+- Root `README.md` rewritten (was the hackathon README: Tavily, 120 s scripts); `developer-setup.md` gained "How work
+  is done here" and the new folders.
+
 ### What users get
 - **Help Center** at `/help` (main menu "Help", footer "Help Center"; open to everyone, personalized when signed in):
   what CreatorLab is, how to start in 5 steps (pick niche, watch videos, Why this worked, pen icon, write a script),
