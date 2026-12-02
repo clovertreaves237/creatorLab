@@ -1,3 +1,4 @@
+import { readEngineSource } from "./_engine-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "fs";
@@ -139,12 +140,12 @@ test("Creator Engine & 14-Day Deduplication: Script storage and history conditio
 
   // Check Creator Engine UI page: history condition
   const uiPagePath = path.join(rootDir, "src", "app", "(main)", "script-generator", "page.tsx");
-  const uiContent = fs.readFileSync(uiPagePath, "utf-8");
+  const uiContent = fs.readFileSync(uiPagePath, "utf-8") + readEngineSource();
   assert.match(uiContent, /Creator Engine/, "UI must display 'Creator Engine'");
   assert.match(
     uiContent,
-    /historyList\.length > 0/,
-    "History UI must only render when there have been past generations"
+    /chats\.length === 0 \? \(\s*<p[^>]*>No chats in/,
+    "Phase 2: chat history per niche; an empty niche shows a New chat prompt instead of a list"
   );
   assert.match(
     uiContent,

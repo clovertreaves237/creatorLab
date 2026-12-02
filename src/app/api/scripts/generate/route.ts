@@ -40,13 +40,8 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { niche_id, topic, notes } = body;
-    const api_key = body.api_key;
-    const headerApiKey = request.headers.get("x-gemini-api-key");
-    const resolvedApiKey =
-      (typeof api_key === "string" && api_key.trim().length > 10 ? api_key.trim() : null) ||
-      (headerApiKey && headerApiKey.trim().length > 10 ? headerApiKey.trim() : null) ||
-      process.env.GEMINI_API_KEY ||
-      process.env.GOOGLE_API_KEY;
+    // The AI key comes from the server only (a key sent by the browser is ignored: OWASP A04/A07).
+    const resolvedApiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 
     // FR-29: Validate niche
     if (!niche_id || !isValidNiche(niche_id)) {

@@ -13,12 +13,12 @@ Legal basis referenced in the app: Cameroon Law No. 2024/017 on personal data pr
 | Notifications | `notifications` | until the user deletes them or the account |
 | Staff changes | `audit_log` | one year |
 | Payment records from past purchases | `payments`, `subscriptions` | as long as needed for accounting and the law |
-| Notes typed in the Creator Engine | sent to Gemini for one request, **not stored** (SRS FR-33) | not kept |
+| Creator Engine chats: messages, attached notes and sources, replies (Phase 2) | `chats`, `chat_messages` | until the user deletes the chat or the account |
 
-**Planned change (owner decision 2026-12-02):** Phase 2 stores chats (the back-and-forth in the Creator Engine) and
-Phase 4 stores scripts with their inputs. Before that ships: update the privacy page and the landing FAQ
-("Zero user notes are stored"), add view and delete controls, and an opt-in before any content is used for
-improvement. Names, emails and phone numbers are stripped before any review export.
+**Changed in Phase 2 (owner decision 2026-12-02):** chats are now stored (privacy page, landing FAQ and footer updated;
+users rename and delete chats in the sidebar). Still to do in Phase 4: an opt-in before any content is used for
+improvement, view and delete controls for saved scripts with their inputs, and stripping names, emails and phone
+numbers before any review export.
 
 ## Who processes data
 Supabase (database, auth, storage), Google (Gemini, YouTube Data API, Google sign-in, Gmail for invitations),

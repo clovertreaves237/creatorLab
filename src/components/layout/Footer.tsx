@@ -55,7 +55,7 @@ export function Footer() {
             </p>
             <div className="space-y-1 text-sm">
               <p>{/* FR-54 */}Gemini generates your scripts strictly from CreatorLab&apos;s versioned training rules.</p>
-              <p>{/* FR-33 */}Zero user notes stored. Ephemeral processing only.</p>
+              <p>{/* FR-33 (updated 2026-12-02: chats are stored for the user only) */}Your chats are private to you. Delete them any time.</p>
             </div>
           </div>
 

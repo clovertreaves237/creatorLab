@@ -17,6 +17,7 @@ Supabase Postgres with row-level security (RLS) on every table. Roles come only 
 | `20261130000001_outlier_lock_atomic_limits.sql` | videos/snapshots readable only on the server; `reserve_script_slot()` / `release_script_slot()` |
 | `20261201000001_outlier_feed_index.sql` | index for the outlier feed |
 | `20261202000001_video_analyses_cache.sql` | video_analyses cache for "Why this worked" |
+| `20261203000001_creator_engine_chats.sql` | chats, chat_messages; generated_scripts.chat_id / input / duration_seconds (Phase 2) |
 
 Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (curated creators).
 
@@ -28,7 +29,9 @@ Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (cu
 | `creators`, `videos`, `video_snapshots` | curated creators, their videos, numbers over time (snapshots never overwritten) | signed-in users read active creators; videos/snapshots via the server; curators write |
 | `video_analyses` | cached "Why this worked" per video | server |
 | `script_requests` | one row per script request (no notes); counts the daily limit | owner; users cannot delete |
-| `generated_scripts` | saved scripts | owner reads/inserts/deletes own; admins read |
+| `generated_scripts` | saved scripts (+ chat, input and requested length from Phase 2) | owner reads/inserts/deletes own; admins read |
+| `chats` | one Creator Engine conversation per row, per niche; counters for the length limit; seed summary when continued | owner only (read, create, rename, delete) |
+| `chat_messages` | every message in a chat (user and CreatorLab), with meta (length, words, hint, sections) | owner only; only into their own chats; deleted with the chat |
 | `activity_events` | usage events for profile activity | owner; admins read |
 | `notifications` | in-app notifications | owner reads, marks read, deletes; inserts via server/SQL functions only |
 | `role_invitations` | curator/admin invitations | admins; invitee responds |

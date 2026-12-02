@@ -13,6 +13,7 @@ import Link from "next/link";
 import { track } from "@/lib/activity/track";
 import { useEntitlement } from "@/components/billing/useEntitlement";
 import { paymentsEnabled } from "@/lib/payments/flag";
+import { readActiveNiche } from "@/lib/chat/client";
 import type { OutlierCard, UnlockedOutlier } from "@/lib/outliers/shape";
 import { appendPage, clearFeeds, feedKey, readFeed, writeFeed, type FeedPage } from "@/lib/outliers/feed-cache";
 import { ThumbImage } from "@/components/creators/ThumbImage";
@@ -100,13 +101,21 @@ function CreatorsContent() {
   // Personalisation: only the niches the user picked. Opening another niche sends them to their first one.
   const [savedLoaded, setSavedLoaded] = useState(false);
   const myNiches = ALLOWED_NICHES.filter((n) => savedNiches.includes(n.id));
+  // No default niche: without ?niche= the page opens on the niche the user chose "everywhere" in the Creator
+  // Engine (remembered on this device), otherwise on their first saved niche.
+  const nicheParam = searchParams.get("niche");
   useEffect(() => {
     if (!savedLoaded || savedNiches.length === 0) return;
+    const remembered = readActiveNiche();
+    if (!nicheParam && remembered && savedNiches.includes(remembered) && remembered !== currentNicheId) {
+      router.replace(`/creators?niche=${remembered}`);
+      return;
+    }
     if (!savedNiches.includes(currentNicheId)) {
       const first = ALLOWED_NICHES.find((n) => savedNiches.includes(n.id))?.id || savedNiches[0];
       router.replace(`/creators?niche=${first}`);
     }
-  }, [savedLoaded, savedNiches, currentNicheId, router]);
+  }, [savedLoaded, savedNiches, currentNicheId, nicheParam, router]);
 
   // Outliers come from the server, already filtered by plan (locked cards carry no creator or video data).
   // Paged per platform (12 per page), cached per niche + platform (stale-while-revalidate), next page

@@ -405,6 +405,11 @@ interface PromptArgs {
   pastHooks: string[];
   targetDuration?: number;
   repeatCount?: number;
+  /**
+   * Creator Engine chat (Phase 2): the user's profile, the earlier conversation and, for a revision,
+   * the script being changed. Appended to the per-request message; the training documents are unchanged.
+   */
+  chatContext?: string;
 }
 
 /**
@@ -414,8 +419,12 @@ interface PromptArgs {
  * - userMessage: everything that changes per request (persona, duration, timing marks, past hooks, topic, notes).
  */
 export function buildScriptPrompt(args: PromptArgs): { systemInstruction: string; userMessage: string; duration: number } {
-  const duration = Math.min(180, Math.max(20, args.targetDuration || 120));
-  const wordLimit = Math.round((duration / 60) * 140);
+  // One-pass scripts are up to 180 s; longer ones are written section by section (src/lib/chat/longform.ts).
+  const duration = Math.min(180, Math.max(15, args.targetDuration || 120));
+  // Spoken pace 140 to 160 words a minute, aiming at 150 (Phase 2: word count must match the length).
+  const wordMin = Math.round((duration / 60) * 140);
+  const wordTarget = Math.round((duration / 60) * 150);
+  const wordLimit = Math.round((duration / 60) * 160);
   const strategy = STRATEGY_TIERS[(args.repeatCount || 0) % STRATEGY_TIERS.length];
   const marks = computeTimingMarks(duration);
 
@@ -512,7 +521,7 @@ ${args.rules}
 ${personaInstructions}
 
 2. DURATION & WORD PACING:
-The spoken script must strictly fit within ${duration} seconds spoken time (approximately ${wordLimit} words maximum at 140 WPM). Do NOT exceed ${duration} seconds.
+The spoken script must fill ${duration} seconds of speaking at 140 to 160 words per minute: between ${wordMin} and ${wordLimit} words, aiming for about ${wordTarget}. Do NOT exceed ${duration} seconds.
 
 3. MANDATORY TIMING MARKS STRUCTURE:
 The script duration is ${duration}s. You MUST structure the script with defined sections using bracketed timing marks tailored strictly to ${duration}s:
@@ -533,8 +542,10 @@ ${args.topic}
 
 USER NOTES & RESEARCH CONTEXT:
 ${args.notes || "No additional notes provided. Deeply explore the specific subject matter and market nuances of the topic."}
-
-HARD LIMIT: the whole spoken script must be ${wordLimit} words or fewer in total (it is read aloud in ${duration} seconds). Shorter is better than longer, but it must still end with the Closing Call to Action section.`;
+${args.chatContext ? `
+${args.chatContext}
+` : ""}
+LENGTH: the whole spoken script must be between ${wordMin} and ${wordLimit} words in total (about ${wordTarget}; it is read aloud in ${duration} seconds). Never more than ${wordLimit}. It must end with the Closing Call to Action section.`;
 
   return { systemInstruction, userMessage, duration };
 }

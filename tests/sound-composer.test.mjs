@@ -1,3 +1,4 @@
+import { readEngineSource } from "./_engine-source.mjs";
 import test from "node:test";
 import assert from "node:assert";
 import fs from "node:fs";
@@ -46,7 +47,7 @@ test("Background sound (FR-100 to FR-104)", async (t) => {
     assert.match(offer, /Yes, make a sound/);
     assert.match(offer, /No thanks/);
     assert.match(offer, /Download WAV/);
-    const page = fs.readFileSync("src/app/(main)/script-generator/page.tsx", "utf8");
+    const page = readEngineSource();
     assert.match(page, /<SoundOffer/);
   });
 

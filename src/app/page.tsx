@@ -43,7 +43,7 @@ const FAQ = [
   },
   {
     q: "How is my personal research data protected?",
-    a: "In line with Cameroon Law No. 2024/017 on personal data protection, the notes you paste are sent to Gemini for one request and then discarded. Zero user notes are stored.",
+    a: "In line with Cameroon Law No. 2024/017 on personal data protection, your Creator Engine chats are private to you: only you can see them, you can delete any chat at any time, and they are never used to train AI or improve CreatorLab without your permission.",
   },
   {
     q: "Why must visitors register to view creator lists?",

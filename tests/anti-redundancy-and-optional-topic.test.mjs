@@ -1,3 +1,4 @@
+import { readEngineSource } from "./_engine-source.mjs";
 import test from "node:test";
 import assert from "node:assert";
 import fs from "node:fs";
@@ -41,7 +42,7 @@ test("Anti-Redundancy & Fluid Layout Verification", async (t) => {
 
   // Test 4: Script Generator single-screen fluid layout with sidebar
   await t.test("4. UI provides Creator Engine sidebar and side-by-side distraction-free panes", () => {
-    const ui = fs.readFileSync("src/app/(main)/script-generator/page.tsx", "utf8");
+    const ui = readEngineSource();
 
     assert.match(ui, /h-\[calc\(100vh-\d+rem\)\]/, "Must lock viewport height (viewport minus header) to prevent page scrolling");
     assert.match(ui, /overflow-hidden/, "Must eliminate page-level scrollbars");

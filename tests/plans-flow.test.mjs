@@ -155,7 +155,7 @@ test("Free vs paid experience", async (t) => {
 
   await t.test("11. No stale state after Back/Forward: pages re-check the plan on pageshow (bfcache)", () => {
     for (const f of [
-      "src/app/(main)/script-generator/page.tsx",
+      "src/components/engine/useEngineBilling.tsx",
       "src/app/(main)/billing/checkout/page.tsx",
       "src/app/(main)/billing/page.tsx",
       "src/components/layout/Header.tsx",
@@ -165,7 +165,7 @@ test("Free vs paid experience", async (t) => {
       assert.match(src, /addEventListener\("pageshow"/, `${f} listens for pageshow`);
       assert.match(src, /persisted/, `${f} handles bfcache restores`);
     }
-    assert.match(read("src/app/(main)/script-generator/page.tsx"), /searchParams\.get\("upgraded"\) === "1"/);
+    assert.match(read("src/components/engine/useEngineBilling.tsx"), /searchParams\.get\("upgraded"\) === "1"/);
   });
 
   await t.test("12. Mobile stability: live countdown uses fixed-width digits; no hover jumps on touch", () => {

@@ -36,4 +36,23 @@ site right after a deploy. Check each theme (Sketchbook, Studio Clay, Signal Gri
 - [ ] Notifications bell shows and marks read
 - [ ] No horizontal scrolling at phone width; buttons at least 44 px tall
 
-Later phases add their own section here (chat, profile photo, help, notifications).
+## Phase 2: Creator Engine chat
+Before testing: apply `supabase/migrations/20261203000001_creator_engine_chats.sql` (CHECK row all `true`).
+- [ ] Sidebar (desktop) / drawer from the menu button (phone): niche at the top, New chat under it
+- [ ] "hi" gets a short friendly reply; "How do I grow on TikTok?" gets brief advice, no timed script
+- [ ] "write a script" asks one question; answering it writes the script
+- [ ] "Write a 60 second script about <your business>" writes a timed script + "How to bring it to life" (2-3 lines)
+- [ ] "make it shorter" then "in French" revise the same script (memory)
+- [ ] Length presets show 30s, 1 min, 1m 30s, 2 min, 5 min once each; custom "3m" and "1:30" work
+- [ ] A 5 min script: about 700-800 words, runtime about 5 min, timing marks end at 5:00
+- [ ] A 15 min script: about 2,100-2,400 words, marks end at 15:00 (takes about 1 to 2 minutes)
+- [ ] Rename a chat, delete a chat (confirm), reopen an old chat and continue it
+- [ ] Switch niche with chats: "Only here" and "Everywhere" (Creators page then opens on it); switch back: chats return
+- [ ] Switch to a niche with no chats: empty state with starters; "Add to my niches" adds it
+- [ ] Warning near 32 messages; at 40 (or a very long chat): "This chat is complete." -> Continue in new chat; the new
+      chat shows "Continued from your previous chat" and remembers the context
+- [ ] Phone keyboard: suggestion bar, autocorrect and capitals work; Enter makes a new line; Send button sends
+- [ ] Your photo (or initials) next to your messages, the logo next to replies, labels "You" / "CreatorLab"
+- [ ] Pen icon on a card still drafts into the box; web sources add to the message; Stop keeps the partial text
+
+Later phases add their own section here (profile photo, help, notifications).

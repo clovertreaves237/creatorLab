@@ -15,9 +15,103 @@ Newest entries at the top of each section.
 | 3 | Fapshi webhook while paused | Stays on, so a payment started before the pause is still recorded and granted. Nothing else payment-related runs. |
 | 4 | Terms / Privacy payment text | Hidden while `PAYMENTS_ENABLED` is off; returns automatically when it is turned on. |
 | 5 | Where new SQL migrations run | The live Supabase project. Every migration must be additive and safe for the current live site. |
-| 6 | "Switch niche everywhere" / default niche | No default niche. The niche shown always follows each user's own saved niches and personalization. No `primary_niche` column. |
+| 6 | "Switch niche everywhere" / default niche | No default niche. The niche shown always follows each user's own saved niches and personalization. No `primary_niche` column. "Everywhere" in the Creator Engine switcher = remembered on the device, so Creators and the Creator Engine open on it. |
 | 7 | Viewing on a phone without deploying | A Cloudflare quick tunnel to a local production build (works on any network, shareable link). |
 | – | Plan approval | 6-phase plan approved; work on `open-platform-updates`, one local commit per phase, owner approves each phase. |
+
+---
+
+## Phase 2: Creator Engine chat system (awaiting approval)
+
+**Needs one database step before it works:** apply `supabase/migrations/20261203000001_creator_engine_chats.sql`
+in the Supabase SQL Editor (additive only; the last row of its CHECK query must be all `true`). Until then the
+Creator Engine shows "Chat history is not switched on yet" and cannot send messages.
+
+### What users get
+1. **Conversation memory:** every chat keeps its full back-and-forth in the database. Each reply is built from the
+   earlier messages in that chat (the latest script in full, older scripts shortened) plus the summary of the chat
+   it continues, so users can say "make it shorter", "new hook", "in French".
+2. **Intent detection** before every reply: script / conversation / clarifying question. Fast rules for obvious cases,
+   then a short Gemini classification; when unsure it asks one short question instead of guessing. Only script
+   requests produce a timed script; conversation replies are brief and plain.
+3. **"How to bring it to life"** after every script: 2 to 3 lines (delivery, visuals, filming) specific to that script.
+4. **Any length:** 15 seconds to 30 minutes. Presets 30s, 1 min, 1m 30s, 2 min, 5 min (each shown once; fixes the
+   "120s twice" bug) plus a custom field that takes seconds or minutes ("45", "3m", "1:30", "15 min"). A length typed
+   in the message ("a 5 minute script") wins. Estimated runtime and word range are shown.
+   - Up to 3 minutes: the original one-pass writer (same training documents), now aiming at 140 to 160 words a
+     minute instead of "140 max, shorter is better".
+   - Over 3 minutes: written in sections (outline, then each section with its own word budget at 150 wpm; up to 3
+     drafts per section, closest kept). Timing marks are computed from the plan so they add up exactly.
+5. **Personal replies:** the user's niche and onboarding answers (and bio) go into every request; replies can say
+   "Since you chose Content Creation and want to grow your followers...". Phase 3 adds more profile fields.
+6. **Chat sidebar:** current niche at the top, New chat under it, then this niche's chats (auto-titled, renamable,
+   deletable, newest first). Slide-in drawer on phones. A chat is created on the first message (no empty chats).
+7. **Niche switcher** (tap the niche): pick a live niche, then "Everywhere" (Creators page and Creator Engine open on
+   it, remembered on this device) or "Only here", and "Add to my niches" when it is not saved yet. Each niche keeps
+   its own chats; switching hides the others and switching back reopens the last chat used there. No default niche:
+   the Creators page now follows the remembered niche or the user's first saved niche (no hard-coded fallback).
+8. **Chat limit:** 40 messages or about 60,000 tokens, whichever first (`src/lib/chat/config.ts`). Warning at 80% with
+   "Continue in a new chat now". At the limit: modal "This chat is complete.", a summary (goals, decisions, scripts
+   written, preferences), a new chat seeded with it, and "Continue in new chat". The server refuses new messages in a
+   full chat.
+9. **Typing:** a real textarea with `spellCheck`, `autoCorrect`, `autoCapitalize="sentences"`, `autoComplete`,
+   `enterKeyHint`; it grows with the text. On phones Enter makes a new line (send with the button); on desktop Enter
+   sends. Suggestions from the niche's starters and the user's chat titles appear while typing (tap, or Tab on desktop).
+10. **Message identity:** the user's profile photo (or initials) and "You" next to their messages; the CreatorLab logo
+    and "CreatorLab" next to every reply. `/api/me` now returns `avatarUrl`.
+
+Kept from the old page: pen-icon drafts from a video, 7-day web sources added to a message, pasted long text folded
+into a note, 5,000-character limit (message + notes), copy / edit / timing views, .txt download, background sound
+offer, stop button, the daily script limit (only script requests count; conversation does not).
+
+### New files
+- `supabase/migrations/20261203000001_creator_engine_chats.sql`: `chats`, `chat_messages` (own rows only, RLS),
+  `generated_scripts.chat_id / input / duration_seconds`.
+- `src/lib/chat/`: `config.ts` (limits, durations, pacing), `intent.ts`, `llm.ts` (Gemini client; waits and retries
+  on the per-minute limit), `engine.ts` (history, prompts, hint, summary, titles), `longform.ts` + `plan.ts` (long
+  scripts), `profile.ts` (personalization), `store.ts` (database), `client.ts` (browser helpers, starters).
+- `src/app/api/chats/route.ts` (list, create), `[id]/route.ts` (open, rename, delete), `[id]/messages/route.ts`
+  (send, streamed reply), `[id]/continue/route.ts` (summary hand-over); `src/app/api/my-niches/route.ts` (add a niche).
+- `src/lib/scripts/quota.ts`: one place for the script limit (payments off or on).
+- `src/components/engine/`: `ChatSidebar`, `NicheSwitchModal`, `ChatLimit`, `DurationPicker`, `ScriptMessage`,
+  `ScriptText`, `MessageAvatar`, `useEngineBilling` (the paid-plan UI, dormant while payments are paused).
+- `tests/creator-engine-chat.test.mjs` (12 tests), `tests/_engine-source.mjs`.
+
+### Changed files
+- `src/app/(main)/script-generator/page.tsx`: rebuilt as the chat (was one 1,552-line component).
+- `src/lib/scripts/gemini.ts`: one-pass prompt takes the chat context and targets 140 to 160 words a minute.
+- `src/lib/scripts/storage.ts`: saved scripts can link to their chat, input and requested length.
+- `src/app/api/scripts/generate/route.ts`: **security fix** - no longer accepts a Gemini key sent from the browser.
+- `src/app/api/me/route.ts`: returns the profile photo URL.
+- `src/app/(main)/creators/page.tsx`: no hard-coded niche; follows the remembered or first saved niche.
+- `src/app/privacy/page.tsx`, `src/app/page.tsx` (FAQ), `src/components/layout/Footer.tsx`: chats are now stored
+  (private to the user, deletable, not used for training without consent).
+- `tsconfig.json`: `allowImportingTsExtensions` (lets plain-Node tests import modules that import each other).
+- Tests pointed at the engine's new files; two assertions changed on purpose (history list per niche instead of the
+  old drawer; paid UI moved to `useEngineBilling`).
+
+### SRS changes this phase makes (owner decisions)
+- FR-31 (120 s cap): replaced by 15 s to 30 min.
+- FR-33 (zero storage of notes): relaxed; chats are stored for the user only (decision 2, 2026-12-02).
+
+### Tested
+- `npx tsc --noEmit` pass; `npm run build` pass; `npm test` 164 / 170 (the same 6 old failures).
+- Live against Gemini (no database): the 10 sample messages all routed correctly (6 by rules, 4 by AI: "How do I grow
+  on TikTok?" chat, "5 hook ideas" chat, "I sell shoes in Douala" clarify); a 60 s script = 144 words (~58 s) in 3 s
+  with a specific hint; **5 min = 751 words (~5:00) in 15 s; 15 min = 2,192 words (~14:37, 14 sections) in 77 s**
+  including one 35 s wait for Gemini's per-minute limit; the hand-over summary lists only scripts really written.
+- Found and fixed while testing: the full training pack is ~62k tokens per call, so long scripts hit Gemini's
+  per-minute limit. Long scripts now send a compact rulebook (~9k tokens) and wait and retry on the limit; short
+  scripts still get the full pack. Sections came back short; now about 1 section per minute, closing capped at 45 s,
+  best of 3 drafts. The summary invented a script that was only requested; fixed.
+- **Not tested:** the signed-in UI on a phone (Chrome extension not connected; needs the migration and an account),
+  and the complete chat flow against the database. Steps are in `docs/manuals/release-checklist.md` (Phase 2).
+
+### Risks and notes
+- A 30-minute script makes about 32 AI calls; with per-minute waits it can take 3 to 5 minutes and may pass Vercel's
+  time limit (`maxDuration = 300`). 15 minutes is comfortable.
+- The Gemini free tier may use prompts to improve Google's products. If chats contain private business details,
+  consider the paid tier (not verified here; check the Google AI Studio plan).
 
 ---
 

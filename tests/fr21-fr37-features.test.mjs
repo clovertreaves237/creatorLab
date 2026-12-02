@@ -1,3 +1,4 @@
+import { readEngineSource } from "./_engine-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -84,7 +85,7 @@ test("CreatorLab Requirements: Navbar (7-Day Removal), Topic Search (FR-21..27),
   // Test 6: FR-28 - Notes Box 5,000 Char Limit & Live Counter
   // -------------------------------------------------------------
   await t.test("6. FR-28: Notes box accepts up to 5,000 characters with counter and limit warning", () => {
-    const scriptPageSource = fs.readFileSync("src/app/(main)/script-generator/page.tsx", "utf8");
+    const scriptPageSource = readEngineSource();
     const routeSource = fs.readFileSync("src/app/api/scripts/generate/route.ts", "utf8");
 
     assert.match(scriptPageSource, /MAX_NOTES_CHARS = 5000/, "Must enforce 5,000 character maximum in UI");
@@ -97,7 +98,7 @@ test("CreatorLab Requirements: Navbar (7-Day Removal), Topic Search (FR-21..27),
   // Test 7: FR-29 & FR-30 - Niche Training Pack Selection & 3 Inputs Only
   // -------------------------------------------------------------
   await t.test("7. FR-29 & FR-30: Chosen niche selects training pack; 3 inputs only", () => {
-    const scriptPageSource = fs.readFileSync("src/app/(main)/script-generator/page.tsx", "utf8");
+    const scriptPageSource = readEngineSource();
     const routeSource = fs.readFileSync("src/app/api/scripts/generate/route.ts", "utf8");
     const rulesSource = fs.readFileSync("src/lib/training/rules.ts", "utf8");
 
@@ -148,7 +149,7 @@ test("CreatorLab Requirements: Navbar (7-Day Removal), Topic Search (FR-21..27),
   // Test 10: FR-34 - Editable Script & In-App Copy
   // -------------------------------------------------------------
   await t.test("10. FR-34: In-app editable script and copy button", () => {
-    const scriptPageSource = fs.readFileSync("src/app/(main)/script-generator/page.tsx", "utf8");
+    const scriptPageSource = readEngineSource();
 
     assert.match(scriptPageSource, /handleCopyScript/, "Must provide handleCopyScript function");
     assert.match(scriptPageSource, /navigator\.clipboard\.writeText/, "Must copy to clipboard (FR-34)");
@@ -168,7 +169,7 @@ test("CreatorLab Requirements: Navbar (7-Day Removal), Topic Search (FR-21..27),
   // Test 12: FR-37 - Produced Only from Rules and User Input
   // -------------------------------------------------------------
   await t.test("12. FR-37: Produced only from rules & user input (no side-by-side comparison)", () => {
-    const scriptPageSource = fs.readFileSync("src/app/(main)/script-generator/page.tsx", "utf8");
+    const scriptPageSource = readEngineSource();
     assert.match(scriptPageSource, /Produced only from rules & user input \(FR-37\)/, "Strict single-model generation pipeline");
     assert.doesNotMatch(scriptPageSource, /modelA[\s\S]*?modelB/, "No side-by-side comparison with other models");
   });

@@ -37,23 +37,33 @@ export async function saveGeneratedScript(data: {
   wordCount: number;
   /** Database client created at the start of the request (needed when saving after a streamed response). */
   client?: Db;
+  /** Creator Engine chat this script was written in (Phase 2; needs migration 20261203000001). */
+  chatId?: string | null;
+  /** The request that produced the script (the user's own message; stored by owner decision 2026-12-02). */
+  input?: string | null;
+  durationSeconds?: number | null;
 }): Promise<GeneratedScriptRecord | null> {
   if (!data.userId) return null;
   try {
     const supabase = data.client || (await createClient());
-    const { data: inserted, error } = await supabase
-      .from("generated_scripts")
-      .insert({
-        user_id: data.userId,
-        niche_id: data.nicheId,
-        topic: data.topic,
-        script: data.script,
-        hook: data.hook,
-        total_spoken_seconds: data.totalSpokenSeconds,
-        word_count: data.wordCount,
-      })
-      .select()
-      .single();
+    const base = {
+      user_id: data.userId,
+      niche_id: data.nicheId,
+      topic: data.topic,
+      script: data.script,
+      hook: data.hook,
+      total_spoken_seconds: data.totalSpokenSeconds,
+      word_count: data.wordCount,
+    };
+    const linked =
+      data.chatId !== undefined || data.input !== undefined || data.durationSeconds !== undefined
+        ? { ...base, chat_id: data.chatId ?? null, input: data.input ? data.input.slice(0, 10000) : null, duration_seconds: data.durationSeconds ?? null }
+        : base;
+    let { data: inserted, error } = await supabase.from("generated_scripts").insert(linked).select().single();
+    if (error && linked !== base && /chat_id|input|duration_seconds|column/i.test(error.message)) {
+      // Migration 20261203000001 not applied yet: save without the chat link
+      ({ data: inserted, error } = await supabase.from("generated_scripts").insert(base).select().single());
+    }
     if (error) {
       console.error("[scripts] could not save generated script to the database:", error.message);
       return null;

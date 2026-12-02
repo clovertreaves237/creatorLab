@@ -35,7 +35,7 @@
 | `npx tsc --noEmit` | type-check |
 | `npm run lint` | **not set up**: ESLint was never configured; the command opens a setup prompt |
 
-Known test state (2026-12-02): 152 / 158 pass; 6 video-analysis tests fail since checkpoint `5e9116d`.
+Known test state (Phase 2): 164 / 170 pass; 6 video-analysis tests fail since checkpoint `5e9116d`.
 
 ## Phone preview without deploying
 Local production build + Cloudflare quick tunnel (random public HTTPS link, changes on every restart):
@@ -56,7 +56,9 @@ URL Configuration → Redirect URLs, or email confirmation and Google sign-in re
 | `src/app/api/` | route handlers (outliers, scripts, video-analysis, video-draft, search, sound, profile, notifications, admin/*, curator/*, payments/*) |
 | `src/middleware.ts` | session refresh, email-verified gate, onboarding gate, secret admin path, CSRF check, paused billing redirect |
 | `src/lib/auth/` | `requireRole()`, roles from `profiles.role` only, admin path matching |
-| `src/lib/scripts/` | Gemini prompt + streaming (`gemini.ts`), storage, fair-use limits (`limits.ts`) |
+| `src/lib/scripts/` | Gemini prompt + streaming (`gemini.ts`), storage, fair-use limits (`limits.ts`), shared quota (`quota.ts`) |
+| `src/lib/chat/` | Creator Engine chat: limits and durations (`config.ts`), intent, Gemini client, history/prompts, long scripts, personalization, database |
+| `src/components/engine/` | Creator Engine UI pieces (sidebar, niche switcher, limit modals, duration picker, script card, avatars) |
 | `src/lib/analysis/` | "Why this worked" engine and cache |
 | `src/lib/payments/` | Fapshi, plans, the `PAYMENTS_ENABLED` flag |
 | `src/lib/training/rules.ts` + `training-rules/` | per-niche script rules read at runtime (shipped via `outputFileTracingIncludes`) |

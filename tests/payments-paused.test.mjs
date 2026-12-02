@@ -85,9 +85,10 @@ test("Payments paused (PAYMENTS_ENABLED off)", async (t) => {
     const ent = read("src/components/billing/useEntitlement.tsx");
     assert.match(ent, /if \(!enabled\) return null;/);
     assert.match(ent, /const upgradeModal = enabled \?/);
-    const gen = read("src/app/(main)/script-generator/page.tsx");
+    const gen = read("src/components/engine/useEngineBilling.tsx");
     assert.match(gen, /if \(!payOn\) return null;/);
-    assert.match(gen, /\{payOn && <UpgradeModal/);
+    assert.match(gen, /const ui = !payOn \? null :/);
+    assert.match(read("src/app/(main)/script-generator/page.tsx"), /\{billingUi\.ui\}/);
     assert.match(read("src/app/(main)/creators/page.tsx"), /if \(!paymentsEnabled\(\)\) return null;/);
     assert.match(read("src/app/(main)/profile/page.tsx"), /paymentsEnabled\(\) && recommendations\?\.lockedTopics > 0/);
     assert.match(read("src/app/terms/page.tsx"), /PAY_ON \? \{\s+id: "plans"/);

@@ -33,6 +33,11 @@ const sections: LegalSection[] = [
             save as favourites, and a record of each script request: your account, the niche, the topic and the time.
           </li>
           <li>
+            <strong>Your Creator Engine chats:</strong> the messages you write there, the notes and sources you attach, and
+            CreatorLab&apos;s replies and scripts. They are saved so each chat remembers what you said and you can come back
+            to it. Only you can see them, and you can rename or delete any chat at any time.
+          </li>
+          <li>
             <strong>Usage data:</strong> simple activity events such as pages you open, scripts written or the
             &ldquo;Why this worked&rdquo; analysis you open, with the time. We use them to show your activity and to understand how
             CreatorLab is used.
@@ -59,8 +64,8 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>
-          <strong>Your research notes.</strong> The notes you paste to write a script are sent to the AI model for that one
-          request and then discarded. They are not stored or logged.
+          <strong>Your chats for training.</strong> Your chats and scripts are only used to answer you. They are not used to
+          train AI models or to improve CreatorLab unless you agree to that separately (you will be asked first).
         </li>
         <li>
           <strong>Your searches.</strong> Topic search queries and their results are not stored.
@@ -106,7 +111,7 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Google:</strong> &ldquo;Sign in with Google&rdquo; (if you use it); the Gemini AI model, which receives your
-            topic and notes to write a script; and the YouTube Data API, used for public video details and topic search.
+            messages, attached notes, the earlier messages in that chat and your profile answers to write replies and scripts; and the YouTube Data API, used for public video details and topic search.
           </li>
           <li>
             <strong>Vercel:</strong> hosts the website and keeps short technical logs (for example, request times and errors).
@@ -145,7 +150,7 @@ const sections: LegalSection[] = [
     title: "How long we keep data",
     body: (
       <ul>
-        <li>Your account data, scripts, favourites and activity: while your account is open.</li>
+        <li>Your account data, chats, scripts, favourites and activity: while your account is open, or until you delete them.</li>
         <li>
           After you ask to delete your account: removed within <strong>90 days</strong>, including your script request records.
         </li>
@@ -171,6 +176,10 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Delete your scripts</strong> from your script history at any time.
+          </li>
+          <li>
+            <strong>Delete your chats</strong> in the Creator Engine at any time (open a chat&apos;s menu, then Delete). Its
+            messages are removed for good.
           </li>
           <li>
             <strong>Delete your account</strong> from the <Link href="/account">account page</Link>. Your data is then removed
