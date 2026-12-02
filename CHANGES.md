@@ -35,6 +35,19 @@ which is not at the screen edge) and is now pinned to the screen like the theme 
 on phones (code version on wider screens / hover) so it no longer wraps; the top bar spacing is tighter so it fits
 360-point screens (the small photo hides below 370 points; it stays in the menu). Cross-checked every positioned panel: the desktop account menu, chat options menu, length picker and landing mockups stay on screen.
 
+**Fixes from the owner's phone test (commit `1be9daa`):**
+- "Load failed" in the chat: the phone's connection closed while a script was being written (tunnel log: "stream canceled
+  by remote"; mobile data or app switch). The server used to stop when the connection closed. Now it finishes and saves
+  the reply regardless (only a 290 s hard limit stops it), and the phone shows "Connection dropped. Getting your saved
+  reply" and fetches it from the chat. Side effect: Stop now only stops the display; the full reply is saved and shows
+  when the chat is reopened.
+- The top bar was 95% opaque, so page text showed through when scrolling: now fully opaque.
+- Outdated "notes are never stored" wording on Profile > Settings and in the sign-up data notice now matches the
+  privacy policy (chats are stored for the user, deletable, optional improvement). `tests/fr1-auth.test.mjs` updated.
+- Noticed in the server log (not changed): migration `20261130000001` (atomic script limit) was never applied to the live
+  database, so the daily limit uses the non-atomic check. Do not apply it as is: it also removes the public read on
+  videos, which the outlier feed needs while `SUPABASE_SERVICE_ROLE_KEY` is not set. To fix later in its own step.
+
 ### How "learning" works (nothing retrains a model)
 - **a) Immediate (every script request):** the Creator Engine adds the user's profile (Phase 3), their own recent
   script topics in that niche (build on them, do not repeat), and up to 2 **approved** examples from the curated
