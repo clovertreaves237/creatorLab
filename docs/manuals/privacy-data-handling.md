@@ -28,6 +28,12 @@ users rename and delete chats in the sidebar). Phase 4 added the opt-in, feedbac
 - Withdrawal, deleting the script or a deletion request removes the user's examples immediately (trigger + cascade).
 - Approved examples are only used as style references in prompts; nothing trains a model.
 
+## Phone notifications (Phase 6)
+- Opt-in per device. We store the browser's push address and keys (`push_subscriptions`), no phone number.
+- Used only for announcements the team publishes. Turning it off (What's new or Profile > Settings) deletes the
+  device's row; addresses the push service reports as gone are deleted automatically.
+- Delivery goes through the browser maker's push service (Google, Apple or Mozilla).
+
 ## Who processes data
 Supabase (database, auth, storage), Google (Gemini, YouTube Data API, Google sign-in, Gmail for invitations),
 Vercel (hosting, short logs), YouTube/TikTok embedded players. Fapshi only when payments are on.

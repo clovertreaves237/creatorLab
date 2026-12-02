@@ -25,6 +25,7 @@ Read first: [System overview](system-overview.md) (how it fits together) and [Pr
    | `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `EMAIL_FROM_NAME` | invitation emails |
    | `SUPABASE_SERVICE_ROLE_KEY` | server reads that bypass row-level security (outliers fall back without it), payments |
    | `PAYMENTS_ENABLED` | `true` to turn paid plans back on (build time) |
+   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | phone notifications for announcements (`npx web-push generate-vapid-keys`) |
    | `FAPSHI_API_USER`, `FAPSHI_API_KEY`, `FAPSHI_BASE_URL`, `FAPSHI_WEBHOOK_SECRET` | payments only |
 3. Database: apply every file in `supabase/migrations/` in name order (see `database-reference.md`).
 4. `npm run dev` → http://localhost:3000.

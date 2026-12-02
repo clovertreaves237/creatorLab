@@ -33,7 +33,8 @@ branch, tested through a private preview link, and has not been deployed yet.
 | 2026-12-02 | **Phase 4 approved:** consent opt-in, thumbs and copied signals, anonymized review queue + curated library, weekly job, admin Learning tab, retrieval at generation; migration 12 applied | `CHANGES.md` Phase 4 |
 | 2026-12-02 | Phone fixes: notifications panel, header width, opaque header; replies survive dropped connections | `CHANGES.md` Phase 4 fixes |
 | 2026-12-02 | **Phase 5 built:** Help Center, first-time tour, feedback (send, was this helpful, what went wrong), admin Feedback tab; migration 13 applied; awaiting approval | `CHANGES.md` Phase 5 |
-| next | **Phase 6:** "what's new" announcements from the admin portal to every user's bell, optional web push | plan in `CHANGES.md` |
+| 2026-12-02 | **Phase 5 approved**; documentation set for developers, analysts and stakeholders | `docs/manuals/README.md` |
+| 2026-12-02 | **Phase 6 built:** "What's new" announcements (bell, /whats-new, read/unread), optional web push, admin Announcements tab; **accent colour palette** in theme settings; awaiting the migration and approval | `CHANGES.md` Phase 6 |
 | later | Push the branch, deploy, re-enable payments when the owner decides | Deployment runbook, `PAYMENTS_README.md` |
 
 ## Key decisions (and why)

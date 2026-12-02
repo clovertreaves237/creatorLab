@@ -21,6 +21,56 @@ Newest entries at the top of each section.
 
 ---
 
+## Phase 6: update notifications + accent colour palette (awaiting approval)
+
+**One database step:** apply `supabase/migrations/20261207000001_announcements_push.sql` (CHECK row all `true`).
+**Environment:** `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` are set in `.env.local`
+(generated 2026-12-02, never printed, not in git); they must also be added on Vercel before release.
+
+### What users get
+- **Bell notification for every announcement** the team publishes ("New: <title>", short description, link to the
+  feature). Read/unread is tracked per user (`notifications.read_at`).
+- **What's new page** (`/whats-new`; account menu, phone menu, footer, Help): every announcement, newest first, unread
+  ones marked; opening the page marks them read; "Try it" opens the feature.
+- **Phone notifications (optional, per device):** switch in What's new and Profile > Settings. Android/desktop
+  browsers: one tap. iPhone/iPad: only after "Add to Home Screen" (iOS 16.4+), explained in place. Only for
+  announcements, never anything else.
+- **Accent colour palette** (settings icon at the top, under the theme): 10 colours (Blue, Ocean, Teal, Emerald,
+  Olive, Amber, Terracotta, Crimson, Rose, Graphite; all ≥ 4.99:1 contrast on white, no purple per the design rules),
+  "Theme" (the theme's own colour) and **+** for any custom colour; a custom colour that would be hard to read is
+  darkened automatically and the user is told. Applied before the page paints (no flash), saved on the device and,
+  signed in, on the account (`profiles.ui_accent`). Themes still decide everything else.
+
+### Admin
+- **Announcements tab** (replaces the old free-form broadcast form): title (3-100), short description (3-300), link
+  (a CreatorLab page or https), audience (everyone, curators, admins, followers of a niche), "also send as a phone
+  notification" (only when VAPID keys are configured), a preview of how it looks under the bell, and a confirm step
+  ("This cannot be unsent"). History shows reach, read count and read %, and push sent/failed.
+- **Never automatic:** nothing is published on a GitHub push or a deploy (a test checks there is no cron, workflow or
+  GitHub webhook doing it). Every publish is in the audit log.
+
+### Files
+- New: `supabase/migrations/20261207000001_announcements_push.sql` (`announcements`, `push_subscriptions`,
+  `publish_announcement`, `announcement_stats`, `announcement_push_targets`, `record_push_result`,
+  `profiles.ui_accent`), `src/app/api/admin/announcements/route.ts`, `src/app/api/announcements/route.ts`,
+  `src/app/api/push/route.ts`, `src/lib/push/server.ts`, `public/sw.js`, `src/components/admin/AnnouncementsPanel.tsx`,
+  `src/components/notifications/WhatsNew.tsx`, `src/components/notifications/PushToggle.tsx`,
+  `src/app/(main)/whats-new/page.tsx`, `src/lib/theme/accent.ts`, `tests/announcements-accent.test.mjs` (8 tests).
+- Changed: `src/components/layout/ThemeSettings.tsx` (accent palette), `src/lib/theme/themes.ts` (boot script),
+  `src/app/api/preferences/route.ts` (accent), `src/components/layout/Header.tsx` and `Footer.tsx` (What's new),
+  `src/app/(hidden)/admin/page.tsx` (Announcements tab), `src/app/(main)/profile/page.tsx` (push switch),
+  `src/lib/help/articles.ts` (two topics), `.env.example` (VAPID names, empty), `package.json` (`web-push` 3.6.7,
+  `@types/web-push`).
+
+### Tested
+- `npx tsc --noEmit`, `npm run build` pass; `npm test` 204 / 210 (the same 6 old failures). `/whats-new` and
+  `/sw.js` load; new APIs return 401 signed out; the private VAPID key is in no browser file.
+- `npm audit`: 3 findings existed before this phase (`cross-spawn` critical, `postcss` inside Next high, 1 moderate);
+  not from `web-push`. Not changed (fixing postcss needs a Next.js upgrade; decide separately).
+- Not tested yet: publishing to real users, push on a real phone (after the migration).
+
+---
+
 ## Phase 5: Help Center, first-time tour and feedback - APPROVED 2026-12-02
 
 **One database step:** apply `supabase/migrations/20261206000001_help_feedback.sql` (CHECK row all `true`). Until

@@ -14,7 +14,7 @@ worked**, and helps creators **write their own scripts** with an AI assistant.
 |---|---|
 | **Live site** (creator-lab-beta.vercel.app) | The November version: free plan with 1 script a day, paid plans by mobile money, locked creator cards. |
 | **New version** | Built and tested privately (phones and a few friends), **not yet released**. Released when the owner approves all phases. |
-| **Progress** | 5 of 6 planned phases built; 4 approved, 1 being tested; the last phase (update announcements) is next. |
+| **Progress** | All 6 planned phases built; 5 approved, the last (announcements + colour choice) being tested. |
 
 ## What the new version changes, and why
 
@@ -25,7 +25,8 @@ worked**, and helps creators **write their own scripts** with an AI assistant.
 | **Personal** | Profile photo, goals, audience and style; answers and scripts fit the creator | Better, more relevant scripts |
 | **Learns safely** | Thumbs up/down; optional "Help improve CreatorLab" | Good scripts (anonymized, approved by the team) guide future scripts; nothing trains an AI |
 | **Help and feedback** | Help Center, a short welcome tour, "Send feedback", "Was this helpful?" | Fewer stuck users; the team hears problems and ideas directly and replies |
-| **Next: announcements** | "What's new" messages from the team under the bell (optional phone notifications) | Bring users back to try new features without spamming |
+| **Announcements** | "What's new" messages from the team under the bell and on a What's new page; optional phone notifications | Bring users back to try new features without spamming (only when the team publishes) |
+| **Your colours** | Pick an accent colour from a palette (or any colour) next to the theme | Personal look; colours stay readable |
 
 ## Decisions taken (by the owner)
 
@@ -53,7 +54,7 @@ why scripts disappoint, which help topics confuse people, and feedback handled. 
 
 ## What is needed from stakeholders
 
-1. Approval of Phase 5 (Help Center and feedback), then Phase 6.
+1. Approval of Phase 6 (announcements and colour choice).
 2. A release date once all phases are approved (push, deploy, then check the live site with the release checklist).
 3. A decision on the AI plan (free vs paid) before release.
 4. A decision on when to bring payments back, and at what prices.

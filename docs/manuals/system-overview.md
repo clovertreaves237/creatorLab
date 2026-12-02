@@ -57,8 +57,10 @@ Key folders: `src/app` (pages + API), `src/components` (UI), `src/lib` (logic), 
 | Help Center + first-time tour | /help, tour on first visit | `src/components/help/*`, `src/lib/help/articles.ts` | **New (Phase 5)** |
 | Feedback (send, was this helpful, what went wrong) | menu, /help, script cards | `src/app/api/feedback`, `src/components/feedback/*` | **New (Phase 5)** |
 | Admin feedback inbox | Admin > Feedback | `src/app/api/admin/feedback` | **New (Phase 5)** |
-| Notifications (bell) | header | `src/app/api/notifications` | Live (Phase 6 adds announcements) |
-| Themes (Sketchbook, Studio Clay, Signal Grid) | header settings | `src/lib/theme`, `src/app/themes.css` | Live |
+| Notifications (bell) | header | `src/app/api/notifications` | Live; announcements added (Phase 6) |
+| **What's new + announcements** | /whats-new, bell; Admin > Announcements | `src/app/api/announcements`, `src/app/api/admin/announcements`, `src/components/notifications/WhatsNew.tsx` | **New (Phase 6)** |
+| **Phone notifications (web push)** | What's new, Profile > Settings | `public/sw.js`, `src/app/api/push`, `src/lib/push/server.ts` | **New (Phase 6)**, opt-in per device |
+| Themes (Sketchbook, Studio Clay, Signal Grid) + accent colour palette | header settings | `src/lib/theme` (`accent.ts`), `src/app/themes.css`, `src/components/layout/ThemeSettings.tsx` | Live; **accent palette new** |
 | Admin portal (secret path) | Admin Portal link (admins only) | `src/app/(hidden)/admin`, `src/components/admin/*` | Live + Learning and Feedback tabs |
 | Curator workspace | Profile > Curator Workspace | `src/app/(hidden)/curator`, `src/app/api/curator/*` | Live |
 | Payments, plans, billing pages | (hidden) | `src/lib/payments`, `src/app/api/payments/*`, `/billing` | **Paused** (`PAYMENTS_ENABLED` off) |
@@ -97,6 +99,11 @@ examples are retrieved as style references for new scripts in that niche. Withdr
 **Feedback:** user sends (kind, rating, message; page and device attached) → admin Feedback tab → reply → the user's
 bell and Help > Your feedback.
 
+**Announcements:** admin publishes (Admin > Announcements) → `publish_announcement` adds one bell notification per
+targeted user → optional web push to users who switched it on (`announcement_push_targets` → `web-push` →
+`record_push_result`, dead devices removed) → users read it under the bell or on /whats-new (read/unread per user).
+Nothing is published automatically.
+
 **Outliers:** `/api/outliers` reads creators/videos/snapshots (service key if set, else the user's access) → ranks →
 pages of 12 per platform → the browser caches per niche.
 
@@ -128,3 +135,4 @@ pages of 12 per platform → the browser caches per niche.
 | Gmail | invitation emails | `GMAIL_USER`, app password |
 | Fapshi | payments (dormant) | `FAPSHI_*` |
 | Cloudflare quick tunnel | preview link (no account) | `cloudflared` on the developer PC |
+| Browser push services (Google FCM, Apple, Mozilla) | delivering phone notifications | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (server only), `VAPID_SUBJECT` |

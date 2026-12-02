@@ -10,6 +10,7 @@ from, what it means, how to get it, what to watch out for, and how each original
 | Scripts written, chats, thumbs up/down, copies, users opted in, examples waiting/approved, scripts by niche | Admin portal → **Learning** (choose 7/30/90/365 days) | `generated_scripts`, `chats`, `chat_messages`, `script_feedback`, `profiles`, `curated_examples` (function `learning_overview`) |
 | Feedback counts by status, average 1-5 rating, thumbs-down reasons, least helpful help topics | Admin portal → **Feedback** | `feedback` |
 | Users, roles, sign-ups, deletion requests, live activity | Admin portal → **Overview**, **Users & Roles** | `profiles`, `activity_events` |
+| Announcement reach and read rate, push sent/failed | Admin portal → **Announcements** (history) | `announcements`, `notifications` (function `announcement_stats`) |
 | Curator work per person | Admin portal → **Curator Activity** | `creators`, `videos`, `audit_log` |
 | Who changed what (staff) | Admin portal → **Audit Log Viewer** | `audit_log` |
 | Anything else | Supabase → SQL Editor (read-only queries below) | all tables, see [Database reference](database-reference.md) |
@@ -93,6 +94,16 @@ from public.feedback where kind = 'article' group by 1 order by no desc;
 select reason, count(*) from public.feedback, jsonb_array_elements_text(context->'reasons') as reason
 where kind = 'script' group by 1 order by 2 desc;
 
+-- Announcements: reach and read rate
+select a.title, a.published_at::date, a.notified,
+       (select count(*) from public.notifications n where n.type = 'announcement'
+          and n.data->>'announcement_id' = a.id::text and n.read_at is not null) as read,
+       a.push_sent, a.push_failed
+from public.announcements a order by a.published_at desc;
+
+-- Devices with phone notifications on
+select count(*) as devices, count(distinct user_id) as users from public.push_subscriptions;
+
 -- Niche popularity (saved niches)
 select niche_id, count(*) as users from public.user_niches group by 1 order by 2 desc;
 ```
@@ -136,7 +147,7 @@ the code and the automated tests (`tests/`, 200 tests; 194 pass, 6 old video-ana
 | FR-53 to FR-55 privacy notices | Met, **updated** | Chats, opt-in and paused payments reflected |
 | FR-100 to FR-104 background sound | Met | Unchanged |
 | Plans and payments (addendum) | **Paused** | `PAYMENTS_README.md` |
-| Owner's update brief, Phases 1-5 | Built and approved (5 awaiting approval) | Phase 6 next; see `CHANGES.md` |
+| Owner's update brief, Phases 1-6 | 1-5 approved; 6 built, awaiting approval | see `CHANGES.md` |
 
 ## 6. Report template (for stakeholders)
 

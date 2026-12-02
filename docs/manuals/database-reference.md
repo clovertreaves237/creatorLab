@@ -26,6 +26,7 @@ that need it work). Re-check with the CHECK query at the end of each file.
 | `20261204000001_profile_personalization.sql` | profiles.audience, content_style, personalization_updated_at (Phase 3) | ✓ 2026-12-02 |
 | `20261205000001_learning_loop.sql` | consent, script_feedback, curated_examples, anonymizer, collector, review, overview, weekly job (Phase 4) | ✓ 2026-12-02 (pg_cron job on) |
 | `20261206000001_help_feedback.sql` | profiles.tour_completed_at, feedback, respond_feedback (Phase 5) | ✓ 2026-12-02 |
+| `20261207000001_announcements_push.sql` | announcements, push_subscriptions, publish/stats/push functions, profiles.ui_accent (Phase 6) | pending |
 
 Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (curated creators).
 
@@ -43,6 +44,8 @@ Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (cu
 | `script_feedback` | thumbs up/down and copied per script (one row per user and script) | owner only, own scripts only |
 | `curated_examples` | review queue + approved library (anonymized; status pending / approved / rejected) | everyone signed in reads approved; admins read all and review through functions; author columns never readable |
 | `feedback` | bug reports, ideas, questions, praise, help-topic votes, script thumbs-down reasons; status and team reply | users send and read their own; admins read all and reply through `respond_feedback` |
+| `announcements` | "What's new" entries (title, description, link, audience, reach, push counts) | everyone signed in reads; admins publish through `publish_announcement` |
+| `push_subscriptions` | devices that switched on phone notifications (endpoint + keys) | owner adds/reads/removes own; admins get targets only through `announcement_push_targets` |
 | `activity_events` | usage events for profile activity | owner; admins read |
 | `notifications` | in-app notifications | owner reads, marks read, deletes; inserts via server/SQL functions only |
 | `role_invitations` | curator/admin invitations | admins; invitee responds |

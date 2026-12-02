@@ -97,4 +97,17 @@ Before testing: apply `supabase/migrations/20261206000001_help_feedback.sql`.
       the user gets a bell notification and sees the reply under Help -> Your feedback
 - [ ] Nothing overlaps at 360 px: feedback window, tour, Help page
 
-Later phases add their own section here (notifications).
+## Phase 6: announcements, phone notifications, accent colours
+Before testing: apply `supabase/migrations/20261207000001_announcements_push.sql`.
+- [ ] Admin -> Announcements: fill title, description, link `/script-generator`; the preview matches; Publish -> confirm
+- [ ] A second account gets "New: <title>" under the bell; tapping it opens the link; it shows as read
+- [ ] /whats-new (menu "What's new") lists it; unread dot before opening, gone after
+- [ ] Admin history shows reach and read count going up
+- [ ] Android or desktop Chrome: What's new -> Turn on for this device -> allow; publish with "Also send as a phone
+      notification": the phone shows it; tapping opens the link
+- [ ] iPhone: the switch explains Add to Home Screen; after adding and opening from the Home Screen, it can be turned on
+- [ ] Nothing is sent without pressing Publish (no notification after a deploy or a GitHub push)
+- [ ] Settings icon -> Accent colour: each swatch changes links, focus rings, active tabs and "Lab" at once; "Theme"
+      returns to the theme's colour; "+" with a bright yellow is darkened and says so; reload keeps the colour; another
+      device signed in gets it
+- [ ] Every theme still looks right with each accent; nothing overlaps at 360 px (settings panel scrolls on phones)

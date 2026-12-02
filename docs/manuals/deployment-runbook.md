@@ -18,6 +18,9 @@ Live site: https://creator-lab-beta.vercel.app (Vercel, region `dub1`, deploys f
 Same names as `.env.example`. Server secrets never start with `NEXT_PUBLIC_`.
 `NEXT_PUBLIC_APP_URL` must be the live address, never `localhost`.
 `PAYMENTS_ENABLED` and every `NEXT_PUBLIC_*` value are read at **build time**: change them, then redeploy.
+Phase 6 needs `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (secret) and `VAPID_SUBJECT` on Vercel. Use the same
+key pair as the preview (`.env.local`): devices that switched on notifications on the test link are tied to that key.
+Changing the key pair means everyone has to switch phone notifications on again.
 
 ## Applying a migration
 1. Supabase Dashboard → SQL Editor → New query.
@@ -39,6 +42,7 @@ Same names as `.env.example`. Server secrets never start with `NEXT_PUBLIC_`.
 | Daily script limit | Admin portal → Settings | as needed (default 20) |
 | Review examples | Admin portal → Learning | weekly, after the Monday collection |
 | Answer feedback | Admin portal → Feedback | a few times a week |
+| Announce new features | Admin portal → Announcements | when a feature ships (not on every deploy) |
 
 ## Re-enabling payments
 Follow `PAYMENTS_README.md` → "Re-enabling payments".
