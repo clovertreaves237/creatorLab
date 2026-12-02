@@ -21,7 +21,7 @@ Newest entries at the top of each section.
 
 ---
 
-## Phase 5: Help Center, first-time tour and feedback (awaiting approval)
+## Phase 5: Help Center, first-time tour and feedback - APPROVED 2026-12-02
 
 **One database step:** apply `supabase/migrations/20261206000001_help_feedback.sql` (CHECK row all `true`). Until
 then the Help Center works fully, but the tour is not shown and feedback says "being set up".
