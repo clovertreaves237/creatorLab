@@ -26,7 +26,7 @@ that need it work). Re-check with the CHECK query at the end of each file.
 | `20261204000001_profile_personalization.sql` | profiles.audience, content_style, personalization_updated_at (Phase 3) | ✓ 2026-12-02 |
 | `20261205000001_learning_loop.sql` | consent, script_feedback, curated_examples, anonymizer, collector, review, overview, weekly job (Phase 4) | ✓ 2026-12-02 (pg_cron job on) |
 | `20261206000001_help_feedback.sql` | profiles.tour_completed_at, feedback, respond_feedback (Phase 5) | ✓ 2026-12-02 |
-| `20261207000001_announcements_push.sql` | announcements, push_subscriptions, publish/stats/push functions, profiles.ui_accent (Phase 6) | pending |
+| `20261207000001_announcements_push.sql` | announcements, push_subscriptions, publish/stats/push functions, profiles.ui_accent (Phase 6) | ✓ 2026-12-03 |
 
 Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (curated creators).
 

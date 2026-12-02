@@ -9,7 +9,7 @@ Last updated: 2026-12-02 (open-platform update: all six phases built; Phase 6 aw
 |---|---|
 | Live site | https://creator-lab-beta.vercel.app, deployed from GitHub `main` (Vercel). **Runs the pre-update code**: payments, locked cards, the old one-shot script writer. |
 | Work in progress | Local branch `open-platform-updates`, **not pushed** (owner rule: push only when everything is approved). Preview through a Cloudflare tunnel (see Developer setup). |
-| Database | One Supabase project (live). The update's migrations 10 to 13 are applied to it (additive, the live site keeps working); 14 (Phase 6) pending. |
+| Database | One Supabase project (live). The update's migrations 10 to 14 are applied to it (additive, the live site keeps working). |
 | Payments | Paused behind `PAYMENTS_ENABLED` (off). Code, tables and records kept. See `PAYMENTS_README.md`. |
 | Phases | 1 payments paused ✓ · 2 Creator Engine chat ✓ · 3 profile & personalization ✓ · 4 learning from usage ✓ · 5 Help Center & feedback ✓ · 6 update notifications + accent colours (built, testing) |
 | Known gaps | 6 old failing tests (video analysis); migrations 7 (atomic script limit) and 9 ("Why this worked" cache) not applied on live; ESLint not configured. Details: [Project history](project-history.md#open-items). |

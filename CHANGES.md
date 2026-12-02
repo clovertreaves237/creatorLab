@@ -23,7 +23,7 @@ Newest entries at the top of each section.
 
 ## Phase 6: update notifications + accent colour palette (awaiting approval)
 
-**One database step:** apply `supabase/migrations/20261207000001_announcements_push.sql` (CHECK row all `true`).
+**Database:** `supabase/migrations/20261207000001_announcements_push.sql` applied on live 2026-12-03 (CHECK row all `true`).
 **Environment:** `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` are set in `.env.local`
 (generated 2026-12-02, never printed, not in git); they must also be added on Vercel before release.
 
