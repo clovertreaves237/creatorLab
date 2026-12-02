@@ -54,6 +54,14 @@ operations" warning because of `drop constraint if exists` (only the length chec
 verified from the app) and Supabase Redirect URL `https://*.trycloudflare.com/**` (Google sign-in and email links
 now return to the test link).
 
+### Fix during Phase 3: sign-in ended on "localhost" (commit `f52c4dd`)
+- After the tunnel address was allowed in Supabase, Google sign-in and email links came back to the test link, but
+  the sign-in return route (`src/app/(auth)/callback/route.ts`) built its next address from the server's own view
+  (`http://localhost:3100` behind the tunnel), so phones were sent to "localhost" ("Safari can't connect").
+- It now uses the address the user is actually on (`requestBaseUrl`, already used by the payment return).
+  Verified through the tunnel: before `https://localhost:3100/signin...`, after `https://<test link>/signin...`.
+  Regression test in `tests/auth-redirect.test.mjs`. The live site was never affected (Vercel sees its real address).
+
 ### Fix during Phase 3: testers landing on the live site (commit `53a7895`)
 - A friend opened the test link but saw the old Creator Engine: Google sign-in (and email confirmation links) send
   people to the live site, because Supabase only returns users to allow-listed addresses and the tunnel address is

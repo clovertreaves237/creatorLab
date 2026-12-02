@@ -17,6 +17,7 @@ Look at Vercel → Project → Logs for the time of the report. Server logs neve
 | Request | Answer / action |
 |---|---|
 | "I see the old version" / "nothing changed" (testers) | They are on the live site, not the test link: there is no yellow "Test" label next to the logo. Usually after Google sign-in or an email link. Type the test address again and sign in with email and password; or add the tunnel address to Supabase Redirect URLs. |
+| After signing in, the phone shows "localhost" / "can't connect" | Fixed in `f52c4dd` (sign-in return used the server's own address behind the tunnel). If it ever returns: check `src/app/(auth)/callback/route.ts` builds redirects with `requestBaseUrl`, not `request.url`. Sign in again from the test address. |
 | "I can't write more scripts" | Daily limit (default 20, resets 00:00 UTC). Raise it in Admin → Settings if needed. |
 | "I didn't get the confirmation email" | Check spam; sign in again to resend. Check Supabase Auth email logs. |
 | "A niche is missing" | Only live niches can be picked; others say Coming soon. |
