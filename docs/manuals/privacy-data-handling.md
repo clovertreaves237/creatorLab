@@ -16,9 +16,8 @@ Legal basis referenced in the app: Cameroon Law No. 2024/017 on personal data pr
 | Creator Engine chats: messages, attached notes and sources, replies (Phase 2) | `chats`, `chat_messages` | until the user deletes the chat or the account |
 
 **Changed in Phase 2 (owner decision 2026-12-02):** chats are now stored (privacy page, landing FAQ and footer updated;
-users rename and delete chats in the sidebar). Still to do in Phase 4: an opt-in before any content is used for
-improvement, view and delete controls for saved scripts with their inputs, and stripping names, emails and phone
-numbers before any review export.
+users rename and delete chats in the sidebar). Phase 4 added the opt-in, feedback signals and anonymizing
+(below); users view and delete saved scripts in Profile > Script History.
 
 ## Improvement opt-in (Phase 4)
 - Off by default (`profiles.improvement_opt_in`); users switch it on or off on Profile > Settings.
