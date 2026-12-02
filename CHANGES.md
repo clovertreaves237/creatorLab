@@ -21,7 +21,7 @@ Newest entries at the top of each section.
 
 ---
 
-## Phase 2: Creator Engine chat system (awaiting approval)
+## Phase 2: Creator Engine chat system - APPROVED 2026-12-02
 
 **Needs one database step before it works:** apply `supabase/migrations/20261203000001_creator_engine_chats.sql`
 in the Supabase SQL Editor (additive only; the last row of its CHECK query must be all `true`). Until then the
