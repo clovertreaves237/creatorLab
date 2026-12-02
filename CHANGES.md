@@ -26,6 +26,15 @@ Newest entries at the top of each section.
 **One database step:** apply `supabase/migrations/20261205000001_learning_loop.sql` (CHECK row: the first four
 `true`; `weekly_job` is `true` only if Supabase allows the pg_cron extension, otherwise use "Collect now").
 
+**Applied 2026-12-02 by the owner:** `20261205000001_learning_loop.sql` (all five CHECK values `true`, including the
+weekly pg_cron job). Anonymizer verified on the live database: "I am Clovert Reaves... +237 6 70 12 34 56 or 670123456,
+clovert.r@gmail.com... [0:00 - 0:03]... 5000 XAF" -> "[NAME] [NAME]... [PHONE] or [PHONE], [EMAIL]... [0:00 - 0:03]... 5000 XAF".
+
+**Phone overlap fixes (commit `3cb8cf6`):** the notifications panel ran off the left edge on phones (pinned to the bell,
+which is not at the screen edge) and is now pinned to the screen like the theme panel; the TEST label shows only "TEST"
+on phones (code version on wider screens / hover) so it no longer wraps; the top bar spacing is tighter so it fits
+360-point screens (the small photo hides below 370 points; it stays in the menu). Cross-checked every positioned panel: the desktop account menu, chat options menu, length picker and landing mockups stay on screen.
+
 ### How "learning" works (nothing retrains a model)
 - **a) Immediate (every script request):** the Creator Engine adds the user's profile (Phase 3), their own recent
   script topics in that niche (build on them, do not repeat), and up to 2 **approved** examples from the curated
