@@ -49,3 +49,10 @@ test("Post-login redirect and signed-in guard", async (t) => {
     assert.match(header, /signOut\(\);[\s\S]{0,200}window\.location\.replace\("\/signin"\)/);
   });
 });
+
+test("Sign-in callback returns users to the address they are on (tunnel / live), never the server's localhost", () => {
+  const src = fs.readFileSync("src/app/(auth)/callback/route.ts", "utf8");
+  assert.match(src, /const base = requestBaseUrl\(request\.headers, requestUrl\.origin\);/);
+  assert.match(src, /NextResponse\.redirect\(new URL\(next, base\)\)/);
+  assert.doesNotMatch(src, /new URL\([^)]*request\.url\)\)/, "no redirect built from request.url");
+});
