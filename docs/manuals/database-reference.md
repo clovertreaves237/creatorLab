@@ -5,22 +5,27 @@ Supabase Postgres with row-level security (RLS) on every table. Roles come only 
 `is_super_admin()`. The live project is the only database; every migration must be additive and safe to re-run.
 
 ## Migrations (apply in this order)
-| File | What it adds |
-|---|---|
-| `20261123000001_init_schema_and_auth.sql` | profiles, niches, user_niches, creators, videos, video_snapshots, script_requests, audit_log; base RLS |
-| `20261125000001_roles_tracking_notifications.sql` | secure roles + super admin, role invitations, onboarding fields, notifications, generated_scripts, activity_events, app_settings |
-| `20261126000001_thumbnails_and_fake_stats_cleanup.sql` | `thumbnails` storage bucket; removes fake refresh stats |
-| `20261126000002_grant_table_access.sql` | grants signed-in users access to the newer tables |
-| `20261127000001_portal_database.sql` | portal tables and grants, favorite_creators, media_uploads, `profile-media` bucket, avatar/cover/bio |
-| `20261128000001_payments_subscriptions.sql` | payments, subscriptions, `grant_pro_for_payment()` (dormant while paused) |
-| `20261129000001_creator_agency_plans.sql` | two paid plans, agency_until, plan prices in app_settings |
-| `20261130000001_outlier_lock_atomic_limits.sql` | videos/snapshots readable only on the server; `reserve_script_slot()` / `release_script_slot()` |
-| `20261201000001_outlier_feed_index.sql` | index for the outlier feed |
-| `20261202000001_video_analyses_cache.sql` | video_analyses cache for "Why this worked" |
-| `20261203000001_creator_engine_chats.sql` | chats, chat_messages; generated_scripts.chat_id / input / duration_seconds (Phase 2) |
-| `20261204000001_profile_personalization.sql` | profiles.audience, content_style, personalization_updated_at (Phase 3) |
-| `20261205000001_learning_loop.sql` | consent, script_feedback, curated_examples, anonymizer, collector, review, overview, weekly job (Phase 4) |
-| `20261206000001_help_feedback.sql` | profiles.tour_completed_at, feedback, respond_feedback (Phase 5) |
+
+"On the live database" was checked on 2026-12-02 from the app (tables and functions visible through the API) and from
+the server log. ✓ = present, ✗ = missing, ? = could not be checked from outside (assumed applied because the features
+that need it work). Re-check with the CHECK query at the end of each file.
+
+| File | What it adds | On the live database |
+|---|---|---|
+| `20261123000001_init_schema_and_auth.sql` | profiles, niches, user_niches, creators, videos, video_snapshots, script_requests, audit_log; base RLS | ✓ |
+| `20261125000001_roles_tracking_notifications.sql` | secure roles + super admin, role invitations, onboarding fields, notifications, generated_scripts, activity_events, app_settings | ✓ |
+| `20261126000001_thumbnails_and_fake_stats_cleanup.sql` | `thumbnails` storage bucket; removes fake refresh stats | ? |
+| `20261126000002_grant_table_access.sql` | grants signed-in users access to the newer tables | ✓ |
+| `20261127000001_portal_database.sql` | portal tables and grants, favorite_creators, media_uploads, `profile-media` bucket, avatar/cover/bio | ✓ |
+| `20261128000001_payments_subscriptions.sql` | payments, subscriptions, `grant_pro_for_payment()` (dormant while paused) | ✓ |
+| `20261129000001_creator_agency_plans.sql` | two paid plans, agency_until, plan prices in app_settings | ? |
+| `20261130000001_outlier_lock_atomic_limits.sql` | videos/snapshots readable only on the server; `reserve_script_slot()` / `release_script_slot()` | **✗** (server log: `reserve_script_slot` not found). Do not apply as is; see Project history, Open items |
+| `20261201000001_outlier_feed_index.sql` | index for the outlier feed | ? |
+| `20261202000001_video_analyses_cache.sql` | video_analyses cache for "Why this worked" | **✗** (table missing; analyses are generated fresh each time). Safe to apply |
+| `20261203000001_creator_engine_chats.sql` | chats, chat_messages; generated_scripts.chat_id / input / duration_seconds (Phase 2) | ✓ 2026-12-02 |
+| `20261204000001_profile_personalization.sql` | profiles.audience, content_style, personalization_updated_at (Phase 3) | ✓ 2026-12-02 |
+| `20261205000001_learning_loop.sql` | consent, script_feedback, curated_examples, anonymizer, collector, review, overview, weekly job (Phase 4) | ✓ 2026-12-02 (pg_cron job on) |
+| `20261206000001_help_feedback.sql` | profiles.tour_completed_at, feedback, respond_feedback (Phase 5) | ✓ 2026-12-02 |
 
 Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (curated creators).
 

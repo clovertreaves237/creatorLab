@@ -1,51 +1,45 @@
 # CreatorLab
 
-**Master Short-Form Video Content for African Creators**  
-Built for the **CIMFEST 48-Hour Hackathon 2026** (Track: *Creator Commerce*).
+Short-form creator intelligence for Cameroon and Africa: curated **outlier videos** per niche, **"Why this worked"**
+analyses, and the **Creator Engine**, an AI chat that writes timed scripts of any length.
+Started at the CIMFEST 48-Hour Hackathon 2026 (Creator Commerce track); live at https://creator-lab-beta.vercel.app.
 
----
+> **New here? Read [`docs/manuals/README.md`](docs/manuals/README.md) first.** It lists what to read for your role
+> (developer, analyst, stakeholder, admin) and gives the current state of the product at a glance.
 
-## 🌟 What is CreatorLab?
-CreatorLab helps beginner and intermediate content creators in Cameroon and across Africa learn what works on TikTok and YouTube:
-1. **Curated Creator Intelligence**: 9 TikTok and 9 YouTube high-performing creators per niche with engagement snapshots.
-2. **7-Day Topic Discovery**: Find what creators are discussing right now via Tavily (no search query history stored).
-3. **120s Script Synthesis**: Generate structured short-form scripts with timing marks using versioned Markdown training rules and Google Gemini.
-4. **"Why This Worked" Analysis**: Instant breakdowns of top-performing videos using public stats and summarized metadata.
+## Current state (2026-12-02)
 
----
+- The live site runs the November version (paid plans, locked cards, one-shot script writer).
+- The **open-platform update** (payments paused and everything open, Creator Engine chat, profiles and
+  personalization, learning from usage, Help Center and feedback) is on branch `open-platform-updates`,
+  **not pushed yet**. Phases 1-4 approved, 5 in testing, 6 (announcements) next.
+- Every change and decision: [`CHANGES.md`](CHANGES.md). The story so far: [`docs/manuals/project-history.md`](docs/manuals/project-history.md).
 
-## 🚀 Quick Start & Development
+## Quick start (developers)
 
-### 1. Environment Setup
-Copy the environment template:
-```bash
-cp .env.example .env.local
-```
-Fill in your credentials:
-- `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `GEMINI_API_KEY`
-- `YOUTUBE_API_KEY`
-- `TAVILY_API_KEY`
-
-### 2. Database Migration
-Apply the database schema and RLS policies using Supabase:
-```bash
-supabase db push
-# Or run supabase/migrations/20261123000001_init_schema_and_auth.sql in your Supabase SQL editor
-```
-
-### 3. Install & Run
 ```bash
 npm install
-npm run dev
+cp .env.example .env.local     # fill in values; never commit .env.local
+npm run dev                    # http://localhost:3000
+npm test                       # Node test runner (6 known failures, see project history)
+npx tsc --noEmit               # type-check
+npm run build                  # production build
 ```
-Open [http://localhost:3000](http://localhost:3000) to view the application.
 
----
+Database: Supabase. Apply every file in `supabase/migrations/` in name order in the Supabase SQL Editor (see
+[`docs/manuals/database-reference.md`](docs/manuals/database-reference.md), which also says which ones are on live).
+Full setup, phone preview through a Cloudflare tunnel, and conventions: [`docs/manuals/developer-setup.md`](docs/manuals/developer-setup.md).
 
-## 📋 Functional Requirement 1 (FR-1) Status
-- **Registration**: Email and password account creation (`/signup`, `SignUpForm.tsx`).
-- **Data Protection**: Full transparency notice modal disclosing collected data (FR-55, Cameroon Law No. 2024/017).
-- **Verification Gate**: Email verification gate (`/verify-email`, FR-2).
-- **OAuth**: Google sign-in option configured via Supabase (`/signin`, FR-3).
-- **Database Trigger**: `handle_new_user()` syncs new authenticated users into `public.profiles`.
+## Stack
+
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind (sketchbook design system, see `CLAUDE.md`) · Supabase
+(Postgres, Auth, Storage, row-level security, pg_cron) · Google Gemini · YouTube Data API · Vercel.
+Payments (Fapshi mobile money) are paused behind `PAYMENTS_ENABLED`; see [`PAYMENTS_README.md`](PAYMENTS_README.md).
+
+## Rules
+
+- UI: only the sketchbook tokens and primitives in `CLAUDE.md`; check new pages in all three themes and at 360 px.
+- Roles come only from `profiles.role`; staff APIs use `requireRole`; staff actions go to `audit_log`.
+- Database changes: a new, additive file in `supabase/migrations/`, applied by the owner.
+- Log every change in `CHANGES.md`; keep the manuals and the in-app Help true.
+- Do not push or deploy without the owner's approval.

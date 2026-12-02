@@ -1,5 +1,8 @@
 # Developer setup and architecture
 
+Read first: [System overview](system-overview.md) (how it fits together) and [Project history](project-history.md)
+(how it got here, open items). This page is about running and changing the code.
+
 ## Stack
 - **Next.js 15** (App Router), **React 19**, **TypeScript**, **Tailwind 3** with the sketchbook design system
   (`CLAUDE.md`, `src/app/globals.css`, `src/components/ui/HandDrawn.tsx`, three themes in `src/app/themes.css`).
@@ -35,7 +38,9 @@
 | `npx tsc --noEmit` | type-check |
 | `npm run lint` | **not set up**: ESLint was never configured; the command opens a setup prompt |
 
-Known test state (Phase 2): 164 / 170 pass; 6 video-analysis tests fail since checkpoint `5e9116d`.
+Known test state (Phase 5, 2026-12-02): 194 / 200 pass; 6 video-analysis tests fail since checkpoint `5e9116d`
+(they describe an older analysis feature; see Project history, Open items). Tests are mostly source checks plus pure
+functions imported directly (`src/lib/chat/config.ts`, `intent.ts`, `plan.ts`, `src/lib/help/articles.ts`, ...).
 
 ## Phone preview without deploying
 Local production build + Cloudflare quick tunnel (random public HTTPS link, changes on every restart):
@@ -69,6 +74,11 @@ Sharing the preview with testers:
 | `src/lib/scripts/` | Gemini prompt + streaming (`gemini.ts`), storage, fair-use limits (`limits.ts`), shared quota (`quota.ts`) |
 | `src/lib/chat/` | Creator Engine chat: limits and durations (`config.ts`), intent, Gemini client, history/prompts, long scripts, personalization, database |
 | `src/components/engine/` | Creator Engine UI pieces (sidebar, niche switcher, limit modals, duration picker, script card, avatars) |
+| `src/components/help/`, `src/lib/help/` | Help Center, first-time tour, help content (`articles.ts`, keep it true) |
+| `src/components/feedback/` | Feedback window (opened from anywhere with `openFeedback()`) |
+| `src/components/admin/` | Admin portal panels (Overview, Curators, Announcements, Learning, Feedback, Settings, ...) |
+| `src/components/profile/` | Profile photo + cropper, personalization card, consent card, script history |
+| `src/lib/payments/` | Paused payments; `flag.ts` is the single switch |
 | `src/lib/analysis/` | "Why this worked" engine and cache |
 | `src/lib/payments/` | Fapshi, plans, the `PAYMENTS_ENABLED` flag |
 | `src/lib/training/rules.ts` + `training-rules/` | per-niche script rules read at runtime (shipped via `outputFileTracingIncludes`) |
@@ -80,3 +90,14 @@ Sharing the preview with testers:
 - Roles are never read from `user_metadata`; staff APIs use `requireRole`.
 - Schema changes are new files in `supabase/migrations/`, additive and safe to run more than once.
 - Every change is logged in `CHANGES.md`.
+
+## How work is done here (2026-12)
+
+- Work happens on a local branch (`open-platform-updates`); **nothing is pushed or deployed without the owner's
+  approval**. Commits carry only the owner as author (no AI attribution lines).
+- Work is split into phases. Each phase: build → tests + build → preview link → owner tests on phones → fixes →
+  owner approves → recorded in `CHANGES.md`.
+- Database changes are new files in `supabase/migrations/`; the owner pastes them into the Supabase SQL Editor (no
+  service key on the developer PC). Code must keep working when a migration is not applied yet (degrade gracefully).
+- After any user-visible change: update `src/lib/help/articles.ts` (in-app Help) and the User manual; after an admin
+  change: the Admin manual. Keep [docs/manuals/README.md](README.md) "Current state" up to date.
