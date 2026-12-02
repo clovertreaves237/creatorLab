@@ -50,8 +50,18 @@ operations" warning because of `drop constraint if exists` (only the length chec
   `src/components/layout/Header.tsx` (photo + database name), `src/app/(main)/script-generator/page.tsx`
   (reloads the photo when it changes).
 
+### Fix during Phase 3: testers landing on the live site (commit `53a7895`)
+- A friend opened the test link but saw the old Creator Engine: Google sign-in (and email confirmation links) send
+  people to the live site, because Supabase only returns users to allow-listed addresses and the tunnel address is
+  not on the list. The live site still runs the old code.
+- Test builds now show a yellow **Test · <code version>** label next to the logo (only on the tunnel or local
+  addresses, never on the live site), and the sign-in and sign-up pages there say to use email and password
+  (`src/lib/preview.ts`, `src/components/layout/PreviewBadge.tsx`; build version from git in `next.config.ts`).
+- Real fix (owner's Supabase setting): add `https://*.trycloudflare.com/**` to Authentication -> URL Configuration
+  -> Redirect URLs. Then Google sign-in works on the test link too.
+
 ### Tested
-- `npx tsc --noEmit`, `npm run build` pass; `npm test` 171 / 177 (the same 6 old failures).
+- `npx tsc --noEmit`, `npm run build` pass; `npm test` 173 / 179 (the same 6 old failures).
 - Live database: `avatar_url` and `bio` exist (photos work now); `audience` needs the new migration.
 - Not tested: the crop dialog and pages on a phone (no browser here). See the release checklist (Phase 3).
 

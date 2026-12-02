@@ -47,6 +47,15 @@ cloudflared tunnel --url http://localhost:3100
 The preview uses the live Supabase project. Add `https://*.trycloudflare.com/**` to Supabase → Authentication →
 URL Configuration → Redirect URLs, or email confirmation and Google sign-in return to the live site.
 
+Sharing the preview with testers:
+- Send the plain address (`https://<random>.trycloudflare.com`), not a link with `?chat=…` (chats are private;
+  another account just sees its own chats).
+- Test builds show a yellow **Test · <code version>** label next to the logo. No label = the tester is on the live
+  site (usually after Google sign-in or an email link). Ask them to type the test address again and sign in with
+  email and password.
+- The label's version is the git commit at build time (`NEXT_PUBLIC_BUILD_ID` in `next.config.ts`): commit, then
+  build, so the label matches `git log`.
+
 ## Folder map
 | Path | Contents |
 |---|---|

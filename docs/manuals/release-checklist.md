@@ -3,6 +3,11 @@
 Run on a **phone** (or a 375 px wide browser) through the preview tunnel before asking for approval, and on the live
 site right after a deploy. Check each theme (Sketchbook, Studio Clay, Signal Grid) for new pages.
 
+## Before testing (and before asking anyone else to test)
+- [ ] The yellow **Test · <version>** label shows next to the logo, and its version matches the latest commit
+- [ ] Testers got the plain test address (no `?chat=`) and know to sign in with email and password
+      (or the tunnel address is in Supabase's Redirect URLs, then Google works too)
+
 ## Accounts to use
 - A **brand-new** account (sign up during the test).
 - A normal existing user, a curator, an admin. Do not write passwords in this file.
