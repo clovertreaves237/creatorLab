@@ -107,6 +107,10 @@ offer, stop button, the daily script limit (only script requests count; conversa
 - **Not tested:** the signed-in UI on a phone (Chrome extension not connected; needs the migration and an account),
   and the complete chat flow against the database. Steps are in `docs/manuals/release-checklist.md` (Phase 2).
 
+**Migration applied:** owner ran `20261203000001_creator_engine_chats.sql` on the live project on 2026-12-02 (CHECK all
+`true`; first attempt was stopped by Supabase's "destructive operations" warning, caused by `drop policy if exists` /
+`revoke`, which touch only the new tables). Verified from the app: tables present, signed-out access denied.
+
 ### Fixes after the owner's first test (2026-12-02, commit `afcbc09`)
 - The phone screenshot was the live site (creator-lab-beta.vercel.app), which still runs the old code; nothing is
   deployed. Phase 1 and 2 only exist on the preview link.
