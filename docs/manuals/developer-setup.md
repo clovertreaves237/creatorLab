@@ -44,8 +44,9 @@ npm run build
 npx next start -p 3100
 cloudflared tunnel --url http://localhost:3100
 ```
-The preview uses the live Supabase project. Add `https://*.trycloudflare.com/**` to Supabase → Authentication →
-URL Configuration → Redirect URLs, or email confirmation and Google sign-in return to the live site.
+The preview uses the live Supabase project. `https://*.trycloudflare.com/**` is in Supabase → Authentication →
+URL Configuration → Redirect URLs (added 2026-12-02), so Google sign-in and email links return to the test link.
+If it is ever removed, they return to the live site instead.
 
 Sharing the preview with testers:
 - Send the plain address (`https://<random>.trycloudflare.com`), not a link with `?chat=…` (chats are private;

@@ -50,6 +50,10 @@ operations" warning because of `drop constraint if exists` (only the length chec
   `src/components/layout/Header.tsx` (photo + database name), `src/app/(main)/script-generator/page.tsx`
   (reloads the photo when it changes).
 
+**Applied 2026-12-02 by the owner:** migration `20261204000001_profile_personalization.sql` (CHECK both `true`;
+verified from the app) and Supabase Redirect URL `https://*.trycloudflare.com/**` (Google sign-in and email links
+now return to the test link).
+
 ### Fix during Phase 3: testers landing on the live site (commit `53a7895`)
 - A friend opened the test link but saw the old Creator Engine: Google sign-in (and email confirmation links) send
   people to the live site, because Supabase only returns users to allow-listed addresses and the tunnel address is
