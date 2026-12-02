@@ -107,6 +107,14 @@ offer, stop button, the daily script limit (only script requests count; conversa
 - **Not tested:** the signed-in UI on a phone (Chrome extension not connected; needs the migration and an account),
   and the complete chat flow against the database. Steps are in `docs/manuals/release-checklist.md` (Phase 2).
 
+### Fixes after the owner's first test (2026-12-02, commit `afcbc09`)
+- The phone screenshot was the live site (creator-lab-beta.vercel.app), which still runs the old code; nothing is
+  deployed. Phase 1 and 2 only exist on the preview link.
+- The message box was pushed below the screen on desktop (page height not capped); fixed.
+- Typing "hi" suggested "...this week" (matched inside words); suggestions now match word starts, 3+ letters.
+- "Chat history is not set up" did not say how to fix it: admins now see the exact steps; users see a
+  short "being set up" note and no message box until it works.
+
 ### Risks and notes
 - A 30-minute script makes about 32 AI calls; with per-minute waits it can take 3 to 5 minutes and may pass Vercel's
   time limit (`maxDuration = 300`). 15 minutes is comfortable.
