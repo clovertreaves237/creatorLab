@@ -222,6 +222,27 @@ function ScriptGeneratorContent() {
   const threadRef = useRef<HTMLDivElement>(null);
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  // The engine fills the screen like an app. On iPhones the page is a little taller than the visible screen, so it
+  // could scroll and slide the engine under the site header: lock the page scroll here (only the thread scrolls),
+  // and snap back to the top after the keyboard closes.
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = { html: html.style.overflow, body: body.style.overflow, over: html.style.overscrollBehavior };
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    window.scrollTo(0, 0);
+    const snap = () => setTimeout(() => window.scrollTo(0, 0), 50);
+    window.addEventListener("focusout", snap);
+    return () => {
+      html.style.overflow = prev.html;
+      body.style.overflow = prev.body;
+      html.style.overscrollBehavior = prev.over;
+      window.removeEventListener("focusout", snap);
+    };
+  }, []);
+
   const contextText = attachments.map((a) => `[Context: ${a.title}]\n${a.content}`).join("\n\n");
   const charCount = input.trim().length + contextText.length;
   const isOverLimit = charCount > MAX_NOTES_CHARS;
@@ -762,9 +783,9 @@ function ScriptGeneratorContent() {
                   className="max-h-[200px] min-h-[44px] w-full resize-none border-0 bg-transparent text-base leading-relaxed text-ink placeholder:text-pencil-light focus:outline-none"
                 />
 
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-                  <DurationPicker value={duration} onChange={setDuration} />
-                  <div className="ml-auto flex items-center gap-2">
+                <div className="mt-1 flex items-center gap-2 border-t border-line pt-2">
+                  <div className="min-w-0 flex-1"><DurationPicker value={duration} onChange={setDuration} /></div>
+                  <div className="flex shrink-0 items-center gap-2">
                     <button
                       type="button"
                       onClick={() => (web.open ? setWeb((w) => ({ ...w, open: false })) : searchWeb())}

@@ -119,6 +119,11 @@ offer, stop button, the daily script limit (only script requests count; conversa
 - "Chat history is not set up" did not say how to fix it: admins now see the exact steps; users see a
   short "being set up" note and no message box until it works.
 
+- Phone (second test): the page could scroll under the site header on iPhone (page slightly taller than the
+  visible screen); the engine now locks page scrolling and snaps back after the keyboard closes. The message box was a
+  third of the screen: on phones the length is one "Length 1 min" button that opens the choices, on the same row as
+  search and send (desktop keeps the presets inline, also on one row).
+
 ### Risks and notes
 - A 30-minute script makes about 32 AI calls; with per-minute waits it can take 3 to 5 minutes and may pass Vercel's
   time limit (`maxDuration = 300`). 15 minutes is comfortable.
