@@ -21,7 +21,7 @@ Newest entries at the top of each section.
 
 ---
 
-## Phase 1: payments paused, everything open (commit `b4d6d5d`)
+## Phase 1: payments paused, everything open (commit `b4d6d5d`) - APPROVED 2026-12-02
 
 **Switch:** `PAYMENTS_ENABLED` (off unless exactly `true`), copied at build time into
 `NEXT_PUBLIC_PAYMENTS_ENABLED` by `next.config.ts`. Helper: `paymentsEnabled()` in `src/lib/payments/flag.ts`.
@@ -114,7 +114,15 @@ cloudflared tunnel --url http://localhost:3100  # terminal 2, prints the https:/
   https://claude.ai/artifact/VVonPLiY1cgHWkbQMh1Px4. It describes the app as it is after Phase 1 and must be
   updated as later phases change the Creator Engine, profile, help and notifications.
 
-### Manuals still missing (recommended)
+- 2026-12-02: **Admin manual** (shared doc): https://claude.ai/artifact/Y4UBiZ4ncQGwMYVszchtrj
+- 2026-12-02: **Curator manual** (shared doc): https://claude.ai/artifact/M5Abt1Krzm1XU3zRak6TcA
+- 2026-12-02: `docs/manuals/`: index (`README.md`), `developer-setup.md`, `deployment-runbook.md`,
+  `database-reference.md`, `privacy-data-handling.md`, `incident-playbook.md`, `release-checklist.md`
+  (includes the Phase 1 phone test list).
+- Owner did NOT add the tunnel address to Supabase Redirect URLs (decision 2026-12-02): on the preview link, sign in
+  with email + password; confirmation emails and Google sign-in land on the live site.
+
+### Manuals list (all requested by the owner, all now written)
 1. **Admin manual**: admin portal on the secret path, settings (daily script limit), role invitations, curators,
    audit log, broadcasts, and later the "What's new" announcements and example review (Phase 4 and 6).
 2. **Curator manual**: adding creators and videos, source templates, thumbnails, criteria, regenerating analyses.

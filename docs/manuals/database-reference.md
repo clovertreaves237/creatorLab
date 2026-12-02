@@ -1,0 +1,49 @@
+# Database reference
+
+Supabase Postgres with row-level security (RLS) on every table. Roles come only from `profiles.role`
+(`user`, `curator`, `admin`, `super_admin`), checked by the SQL helpers `is_curator()`, `is_admin()`,
+`is_super_admin()`. The live project is the only database; every migration must be additive and safe to re-run.
+
+## Migrations (apply in this order)
+| File | What it adds |
+|---|---|
+| `20261123000001_init_schema_and_auth.sql` | profiles, niches, user_niches, creators, videos, video_snapshots, script_requests, audit_log; base RLS |
+| `20261125000001_roles_tracking_notifications.sql` | secure roles + super admin, role invitations, onboarding fields, notifications, generated_scripts, activity_events, app_settings |
+| `20261126000001_thumbnails_and_fake_stats_cleanup.sql` | `thumbnails` storage bucket; removes fake refresh stats |
+| `20261126000002_grant_table_access.sql` | grants signed-in users access to the newer tables |
+| `20261127000001_portal_database.sql` | portal tables and grants, favorite_creators, media_uploads, `profile-media` bucket, avatar/cover/bio |
+| `20261128000001_payments_subscriptions.sql` | payments, subscriptions, `grant_pro_for_payment()` (dormant while paused) |
+| `20261129000001_creator_agency_plans.sql` | two paid plans, agency_until, plan prices in app_settings |
+| `20261130000001_outlier_lock_atomic_limits.sql` | videos/snapshots readable only on the server; `reserve_script_slot()` / `release_script_slot()` |
+| `20261201000001_outlier_feed_index.sql` | index for the outlier feed |
+| `20261202000001_video_analyses_cache.sql` | video_analyses cache for "Why this worked" |
+
+Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (curated creators).
+
+## Tables
+| Table | Holds | Who can read / write |
+|---|---|---|
+| `profiles` | account, role, onboarding answers, avatar/cover/bio, deletion request date | owner reads/updates own; role changes only via SQL functions |
+| `niches`, `user_niches` | the niches; each user's saved niches | everyone reads niches; owner manages own saved niches |
+| `creators`, `videos`, `video_snapshots` | curated creators, their videos, numbers over time (snapshots never overwritten) | signed-in users read active creators; videos/snapshots via the server; curators write |
+| `video_analyses` | cached "Why this worked" per video | server |
+| `script_requests` | one row per script request (no notes); counts the daily limit | owner; users cannot delete |
+| `generated_scripts` | saved scripts | owner reads/inserts/deletes own; admins read |
+| `activity_events` | usage events for profile activity | owner; admins read |
+| `notifications` | in-app notifications | owner reads, marks read, deletes; inserts via server/SQL functions only |
+| `role_invitations` | curator/admin invitations | admins; invitee responds |
+| `favorite_creators`, `media_uploads` | favourites; upload records | owner |
+| `app_settings` | key/value settings (limits, prices) | admins write |
+| `audit_log` | every staff change | admins read |
+| `payments`, `subscriptions` | Fapshi payments, plan end dates (kept, dormant) | owner reads own; service role writes |
+| `super_admin_emails` | who is super admin | SQL only |
+
+## Settings keys (`app_settings`)
+| Key | Meaning | Default |
+|---|---|---|
+| `open_daily_script_limit` | scripts per user per UTC day while payments are paused (0 = none) | 20 (code default, row created on first save) |
+| `daily_script_limit` | Creator plan daily cap (payments on) | 20 |
+| `free_scripts_per_day`, `plan_creator_price_xaf`, `plan_agency_price_xaf`, `plan_agency_daily_scripts`, `pro_days` | paid-plan settings (dormant) | 1, 5000, 50000, 150, 30 |
+
+## Storage buckets
+`thumbnails` (curator card images) and `profile-media` (avatars and covers, each user writes only their own folder).

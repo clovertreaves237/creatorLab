@@ -1,0 +1,70 @@
+# Developer setup and architecture
+
+## Stack
+- **Next.js 15** (App Router), **React 19**, **TypeScript**, **Tailwind 3** with the sketchbook design system
+  (`CLAUDE.md`, `src/app/globals.css`, `src/components/ui/HandDrawn.tsx`, three themes in `src/app/themes.css`).
+- **Supabase**: Postgres with row-level security, Auth (email + Google), Storage (`thumbnails`, `profile-media`).
+- **Google Gemini** (REST, streaming) for scripts and "Why this worked"; **YouTube Data API** for video data.
+- **Vercel** hosting (region `dub1`). Gmail (nodemailer) for invitation emails.
+- Payments (Fapshi) are paused behind `PAYMENTS_ENABLED`; see `PAYMENTS_README.md`.
+
+## First-time setup
+1. Node 20 or newer (developed on Node 26). `npm install`.
+2. `cp .env.example .env.local` and fill it in. Never commit `.env.local`. Only `NEXT_PUBLIC_*` values reach the browser.
+
+   | Variable | Needed for |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | everything |
+   | `NEXT_PUBLIC_APP_URL` | links in emails and metadata |
+   | `GEMINI_API_KEY` | scripts, analyses, sounds |
+   | `YOUTUBE_API_KEY` | curator YouTube lookups, admin refresh |
+   | `ADMIN_PORTAL_PATH` | the secret admin path (8+ characters) |
+   | `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `EMAIL_FROM_NAME` | invitation emails |
+   | `SUPABASE_SERVICE_ROLE_KEY` | server reads that bypass row-level security (outliers fall back without it), payments |
+   | `PAYMENTS_ENABLED` | `true` to turn paid plans back on (build time) |
+   | `FAPSHI_API_USER`, `FAPSHI_API_KEY`, `FAPSHI_BASE_URL`, `FAPSHI_WEBHOOK_SECRET` | payments only |
+3. Database: apply every file in `supabase/migrations/` in name order (see `database-reference.md`).
+4. `npm run dev` → http://localhost:3000.
+
+## Commands
+| Command | What it does |
+|---|---|
+| `npm run dev` | dev server with hot reload |
+| `npm run build` / `npm start` | production build / serve it |
+| `npm test` | Node test runner over `tests/*.test.mjs` (TypeScript imported directly) |
+| `npx tsc --noEmit` | type-check |
+| `npm run lint` | **not set up**: ESLint was never configured; the command opens a setup prompt |
+
+Known test state (2026-12-02): 152 / 158 pass; 6 video-analysis tests fail since checkpoint `5e9116d`.
+
+## Phone preview without deploying
+Local production build + Cloudflare quick tunnel (random public HTTPS link, changes on every restart):
+```bash
+npm run build
+npx next start -p 3100
+cloudflared tunnel --url http://localhost:3100
+```
+The preview uses the live Supabase project. Add `https://*.trycloudflare.com/**` to Supabase → Authentication →
+URL Configuration → Redirect URLs, or email confirmation and Google sign-in return to the live site.
+
+## Folder map
+| Path | Contents |
+|---|---|
+| `src/app/(main)/` | signed-in pages: niches, creators, search, script-generator (Creator Engine), profile, account, onboarding, billing (paused) |
+| `src/app/(auth)/` | sign in, sign up, verify email, OAuth callback |
+| `src/app/(hidden)/` | admin and curator pages, reachable only through the secret path / profile tab |
+| `src/app/api/` | route handlers (outliers, scripts, video-analysis, video-draft, search, sound, profile, notifications, admin/*, curator/*, payments/*) |
+| `src/middleware.ts` | session refresh, email-verified gate, onboarding gate, secret admin path, CSRF check, paused billing redirect |
+| `src/lib/auth/` | `requireRole()`, roles from `profiles.role` only, admin path matching |
+| `src/lib/scripts/` | Gemini prompt + streaming (`gemini.ts`), storage, fair-use limits (`limits.ts`) |
+| `src/lib/analysis/` | "Why this worked" engine and cache |
+| `src/lib/payments/` | Fapshi, plans, the `PAYMENTS_ENABLED` flag |
+| `src/lib/training/rules.ts` + `training-rules/` | per-niche script rules read at runtime (shipped via `outputFileTracingIncludes`) |
+| `supabase/migrations/` | SQL the owner pastes into the Supabase SQL Editor |
+| `tests/` | requirement and security tests |
+
+## Rules of the codebase
+- UI follows `CLAUDE.md` (tokens and primitives only; no gradients, glows, emoji, purple).
+- Roles are never read from `user_metadata`; staff APIs use `requireRole`.
+- Schema changes are new files in `supabase/migrations/`, additive and safe to run more than once.
+- Every change is logged in `CHANGES.md`.
