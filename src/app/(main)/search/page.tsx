@@ -9,8 +9,10 @@ import Link from "next/link";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { track } from "@/lib/activity/track";
 import { useMyNiches } from "@/lib/personalization/useMyNiches";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 function SearchContent() {
+  const { t, tx } = useLanguage();
   const searchParams = useSearchParams();
 
   const initialQuery = searchParams.get("topic") || searchParams.get("q") || "";
@@ -97,7 +99,7 @@ function SearchContent() {
       <div className="pb-6 mb-8 border-b border-ink">
         <div className="flex items-center gap-2 text-xs text-pencil mb-2">
           <Link href="/niches" className="hover:text-ink transition-colors">
-            Niches
+            {t("Niches")}
           </Link>
           <span>/</span>
           <Link
@@ -107,7 +109,7 @@ function SearchContent() {
             {activeNiche.name} Creators
           </Link>
           <span>/</span>
-          <span className="text-accent font-medium">Topic Search</span>
+          <span className="text-accent font-medium">{t("Topic Search")}</span>
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -119,14 +121,14 @@ function SearchContent() {
               </span>
             </h1>
             <p className="text-xs text-pencil mt-1">
-              Find fresh African & global creator topics from the last 7 days. Ephemeral & privacy-preserving.
+              {t("Find fresh African & global creator topics from the last 7 days. Ephemeral & privacy-preserving.")}
             </p>
           </div>
 
           {/* Privacy Badge (FR-26 & FR-27) */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border-2 border-ink text-[11px] text-pencil self-start md:self-auto">
             <ShieldCheck className="w-4 h-4 text-score shrink-0" />
-            <span>Zero query storage &bull; Snippets only</span>{/* (FR-26 & FR-27) */}
+            <span>{t("Zero query storage · Snippets only")}</span>{/* (FR-26 & FR-27) */}
           </div>
         </div>
       </div>
@@ -139,7 +141,7 @@ function SearchContent() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Enter a topic (e.g. WhatsApp monetization, Gen Z storytelling, AI automation)...`}
+            placeholder={t("Enter a topic (e.g. WhatsApp monetization, Gen Z storytelling, AI automation)...")}
             className="w-full pl-12 pr-28 py-3.5 rounded-2xl bg-white border-2 border-ink text-ink placeholder:text-pencil/60 text-sm focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all"
           />
           <button
@@ -148,7 +150,7 @@ function SearchContent() {
             className="absolute right-2.5 px-4 py-2 rounded-xl bg-ink hover:bg-ink-soft text-white font-semibold text-xs transition-all flex items-center gap-1.5"
           >
             {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
-            <span>Search</span>
+            <span>{t("Search")}</span>
           </button>
         </div>
       </form>
@@ -159,7 +161,7 @@ function SearchContent() {
         <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-white border-2 border-ink overflow-x-auto max-w-full">
           <span className="text-[11px] font-semibold text-pencil px-2 flex items-center gap-1">
             <Filter className="w-3 h-3" />
-            <span>Filter:</span>
+            <span>{t("Filter:")}</span>
           </span>
           {(["all", "news", "blogs", "documentaries", "newsletters"] as const).map((type) => (
             <button
@@ -186,7 +188,7 @@ function SearchContent() {
           >
             {(myNiches.niches.length ? myNiches.niches : ALLOWED_NICHES.filter((n) => n.id === selectedNiche)).map((n) => (
               <option key={n.id} value={n.id}>
-                {n.name}
+                {tx(n.name)}
               </option>
             ))}
           </select>
@@ -200,9 +202,9 @@ function SearchContent() {
                   ? "bg-white text-ink"
                   : "text-pencil hover:text-ink"
               }`}
-              title="Grouped by Source"
+              title={t("Grouped by Source")}
             >
-              By Source
+              {t("By Source")}
             </button>
             <button
               onClick={() => setViewMode("flat")}
@@ -211,9 +213,9 @@ function SearchContent() {
                   ? "bg-white text-ink"
                   : "text-pencil hover:text-ink"
               }`}
-              title="Recent First"
+              title={t("Recent First")}
             >
-              Chronological
+              {t("Chronological")}
             </button>
           </div>
         </div>
@@ -230,12 +232,12 @@ function SearchContent() {
       {/* Results Header */}
       <div className="flex items-center justify-between text-xs text-pencil mb-4">
         <span>
-          Showing <strong className="text-ink">{totalResults}</strong> results from the last 7 days{/* (FR-22) */}
+          {t("Showing")} <strong className="text-ink">{totalResults}</strong> {t("results from the last 7 days")}{/* (FR-22) */}
         </span>
         {loading && (
           <span className="flex items-center gap-1.5 text-accent">
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            <span>Searching the last 7 days...</span>
+            <span>{t("Searching the last 7 days...")}</span>
           </span>
         )}
       </div>
@@ -248,16 +250,16 @@ function SearchContent() {
           <MobiusLoader
             variant="general"
             size="lg"
-            label="Scanning 7-Day Topics"
-            sublabel="Retrieving verified African & global creator media from the last 7 days..."
+            label={t("Scanning 7-Day Topics")}
+            sublabel={t("Retrieving verified African & global creator media from the last 7 days...")}
           />
         </div>
       ) : results.length === 0 ? (
         <div className="p-12 text-center rounded-2xl bg-white border-2 border-ink">
           <Search className="w-10 h-10 text-pencil mx-auto mb-3 opacity-40" />
-          <h3 className="text-base font-bold text-ink">No topics found</h3>
+          <h3 className="text-base font-bold text-ink">{t("No topics found")}</h3>
           <p className="text-xs text-pencil mt-1 max-w-sm mx-auto">
-            Try adjusting your query or switching source-type filter above to discover recent 7-day topics.
+            {t("Try adjusting your query or switching source-type filter above to discover recent 7-day topics.")}
           </p>
         </div>
       ) : viewMode === "grouped" ? (
@@ -321,6 +323,7 @@ function ResultCard({
   nicheId: string;
   inGroup?: boolean;
 }) {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   const handleCopySnippet = () => {
@@ -348,7 +351,7 @@ function ResultCard({
               <span>{item.relativeTime}</span>
             </span>
           </div>
-          <span className="text-[10px] text-score/80 tabular-nums">Last 7d</span>
+          <span className="text-[10px] text-score/80 tabular-nums">{t("Last 7d")}</span>
         </div>
 
         {/* Title with link opening source in a new tab (FR-24) */}
@@ -378,7 +381,7 @@ function ResultCard({
           rel="noopener noreferrer"
           className="text-[11px] text-pencil hover:text-ink inline-flex items-center gap-1"
         >
-          <span>Open original source</span>
+          <span>{t("Open original source")}</span>
           <ExternalLink className="w-3 h-3" />
         </a>
 
@@ -387,17 +390,17 @@ function ResultCard({
             type="button"
             onClick={handleCopySnippet}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-white border-2 border-ink text-xs text-pencil hover:text-ink transition-colors"
-            title="Copy snippet to clipboard so you can paste into the context window"
+            title={t("Copy snippet to clipboard so you can paste into the context window")}
           >
             {copied ? (
               <>
                 <Check className="w-3.5 h-3.5 text-score" />
-                <span className="text-score text-[11px]">Copied!</span>
+                <span className="text-score text-[11px]">{t("Copied!")}</span>
               </>
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5 text-accent" />
-                <span className="text-[11px]">Copy Snippet</span>
+                <span className="text-[11px]">{t("Copy Snippet")}</span>
               </>
             )}
           </button>
@@ -407,7 +410,7 @@ function ResultCard({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-ink text-ink hover:text-white border-2 border-ink text-xs font-semibold transition-all shadow-sm"
           >
             <PenLine className="w-3.5 h-3.5" />
-            <span>Use in Creator Engine</span>
+            <span>{t("Use in Creator Engine")}</span>
             <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
@@ -417,12 +420,13 @@ function ResultCard({
 }
 
 export default function SearchPage() {
+  const { t } = useLanguage();
   return (
     <Suspense
       fallback={
         <div className="flex-1 max-w-5xl mx-auto px-4 py-16 text-center">
           <Loader2 className="w-8 h-8 text-accent animate-spin mx-auto mb-4" />
-          <p className="text-xs text-pencil">Loading 7-day topic search...</p>
+          <p className="text-xs text-pencil">{t("Loading 7-day topic search...")}</p>
         </div>
       }
     >

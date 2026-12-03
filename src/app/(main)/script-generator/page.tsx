@@ -609,10 +609,19 @@ function ScriptGeneratorContent() {
             ) : storageMissing ? null : messages.length === 0 ? (
               <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center py-6 text-center">
                 <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">
-                  {firstName ? `${firstName}, what` : "What"} are we making in <span className="whitespace-nowrap"><span className="hl-yellow">{niche.name}</span>?</span>
+                  {lang === "fr" ? (
+                    <>
+                      {firstName ? `${firstName}, que créons-nous en ` : "Que créons-nous en "}
+                      <span className="whitespace-nowrap"><span className="hl-yellow">{tx(niche.name)}</span> ?</span>
+                    </>
+                  ) : (
+                    <>
+                      {firstName ? `${firstName}, what` : "What"} are we making in <span className="whitespace-nowrap"><span className="hl-yellow">{niche.name}</span>?</span>
+                    </>
+                  )}
                 </h1>
                 <p className="mt-3 max-w-md text-sm text-pencil sm:text-base">
-                  Ask for a script, ideas or advice. I remember everything in this chat, so you can build on it: &ldquo;make it shorter&rdquo;, &ldquo;new hook&rdquo;, &ldquo;in French&rdquo;.
+                  {t("Ask for a script, ideas or advice. I remember everything in this chat, so you can build on it: “make it shorter”, “new hook”, “in French”.")}
                 </p>
                 {activeChat?.seed_summary && (
                   <details className="mt-5 w-full rounded-xl border border-line bg-paper-deep p-3 text-left">
@@ -693,7 +702,7 @@ function ScriptGeneratorContent() {
             <div className="max-h-56 shrink-0 overflow-y-auto border-t border-line bg-white px-3 py-2">
               <div className="mb-2 flex items-center justify-between border-b border-line pb-2 text-xs font-bold text-ink">
                 <span className="flex items-center gap-1.5">
-                  <Radio className="h-3.5 w-3.5 text-score" /> Web sources from the last 7 days ({web.results.length})
+                  <Radio className="h-3.5 w-3.5 text-score" /> {t("Web sources from the last 7 days ({count})", { count: web.results.length })}
                 </span>
                 <button type="button" onClick={() => setWeb((w) => ({ ...w, open: false }))} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-paper-deep" aria-label={t("Close web sources")}>
                   <X className="h-4 w-4" />

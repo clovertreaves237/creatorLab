@@ -91,7 +91,7 @@ test("Free vs paid experience", async (t) => {
     assert.match(route, /"X-Outliers-Source": source/);
     const page = read("src/app/(main)/creators/page.tsx");
     assert.match(page, /setOutliersError\(true\); \/\/ a real error, not "no creators"/);
-    assert.match(page, /We couldn&apos;t load the creators/);
+    assert.match(page, /We couldn(&apos;|')t load the creators/);
     assert.match(read("src/lib/supabase/service.ts"), /SUPABASE_SERVICE_ROLE_KEY \|\| process\.env\.SUPABASE_SERVICE_KEY/);
     assert.match(read("supabase/migrations/20261130000001_outlier_lock_atomic_limits.sql"), /X-Outliers-Source is "service"/);
   });

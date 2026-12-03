@@ -107,7 +107,7 @@ test("CreatorLab Requirements: Video Analysis (FR-38..43), Curator & Admin (FR-4
 
     // The modal shows each part, labels reasons 'likely', and always says what the analysis rests on
     assert.match(modalSource, /insight\.summary/);
-    assert.match(modalSource, />likely</, "each reason labeled 'likely'");
+    assert.match(modalSource, />(\{t\(")?likely/, "each reason labeled 'likely'");
     assert.match(modalSource, /3 tactical suggestions/);
     assert.match(modalSource, /insight\.verdict/);
     assert.match(modalSource, /Based on the video/, "evidence note for video-based analyses");

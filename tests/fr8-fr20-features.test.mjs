@@ -42,8 +42,8 @@ test("CreatorLab Functional Requirements: Niche Preferences (FR-8..12) & Creator
     assert.match(fs.readFileSync("src/app/api/outliers/route.ts", "utf8"), /\.from\("creators"\)/, "Creators come from the database");
     assert.match(creatorsPageSource, /fetch\(`\/api\/outliers\?\$\{q\}`/, "Creators page loads them from the server route");
     assert.doesNotMatch(creatorsPageSource, /getCuratedCreatorsForNiche/, "No baseline/demo creators merged in");
-    assert.match(creatorsPageSource, /YouTube Group \(\{youtubeTotal\}\)/, "YouTube group count visible (all cards in the niche)");
-    assert.match(creatorsPageSource, /TikTok Group \(\{tiktokTotal\}\)/, "TikTok group count visible (all cards in the niche)");
+    assert.match(creatorsPageSource, /YouTube Group \((\{youtubeTotal\}|\{count\}\)", \{ count: youtubeTotal)/, "YouTube group count visible (all cards in the niche)");
+    assert.match(creatorsPageSource, /TikTok Group \((\{tiktokTotal\}|\{count\}\)", \{ count: tiktokTotal)/, "TikTok group count visible (all cards in the niche)");
     assert.ok(fs.existsSync("scripts/build-creators-seed.cjs"), "Source-list importer exists");
   });
 

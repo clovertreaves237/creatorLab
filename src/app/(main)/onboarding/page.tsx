@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, Lock } from "lucide-react";
 import { ALLOWED_NICHES, isLiveNiche } from "@/lib/constants/niches";
 import { ONBOARDING_OPTIONS } from "@/lib/constants/onboarding";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 type Option = { value: string; label: string; hint?: string };
 
@@ -12,6 +13,7 @@ type Option = { value: string; label: string; hint?: string };
  * creators are shown, and scripts are written for the user's situation. (FR-55: see the data notice.)
  */
 export default function OnboardingPage() {
+  const { t, tx, lang } = useLanguage();
   const [username, setUsername] = useState("");
   const [userType, setUserType] = useState("");
   const [experience, setExperience] = useState("");
@@ -84,23 +86,23 @@ export default function OnboardingPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 sm:px-8 py-12 sm:py-16">
-      <span className="sk-pill mb-6">Account setup</span>
+      <span className="sk-pill mb-6">{t("Account setup")}</span>
       <h1 className="text-4xl sm:text-5xl">
-        Tell us about <span className="hl-yellow">you.</span>
+        {lang === "fr" ? "Parlez-nous de " : "Tell us about "}<span className="hl-yellow">{t("you.")}</span>
       </h1>
       <p className="mt-4 text-lg text-pencil">
-        Six quick questions so CreatorLab only shows you what helps you learn, with no noise.
+        {t("Six quick questions so CreatorLab only shows you what helps you learn, with no noise.")}
       </p>
 
       <form onSubmit={submit} className="mt-12 space-y-12" aria-busy={!loaded}>
-        <Question n={1} title="Pick a username" hint="Our team uses it to find your account, for example if you apply to be a curator.">
+        <Question n={1} title={t("Pick a username")} hint={t("Our team uses it to find your account, for example if you apply to be a curator.")}>
           <div className="flex max-w-sm items-center gap-2">
             <span className="text-lg text-pencil">@</span>
             <input
               className="sk-input"
               value={username}
               onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ""))}
-              placeholder="your_name"
+              placeholder={t("your_name")}
               maxLength={30}
               required
               autoComplete="username"
@@ -109,38 +111,38 @@ export default function OnboardingPage() {
           {fieldError("username")}
         </Question>
 
-        <Question n={2} title="Which best describes you?">
+        <Question n={2} title={t("Which best describes you?")}>
           <ChoiceGrid options={ONBOARDING_OPTIONS.userType} selected={[userType]} onPick={setUserType} />
           {fieldError("user_type")}
         </Question>
 
-        <Question n={3} title="How much video do you make today?">
+        <Question n={3} title={t("How much video do you make today?")}>
           <ChoiceGrid options={ONBOARDING_OPTIONS.experience} selected={[experience]} onPick={setExperience} />
         </Question>
 
-        <Question n={4} title="Where do you post, and what do you want?" hint="Pick all that apply.">
-          <p className="mb-3 text-sm font-bold text-ink">Platforms</p>
+        <Question n={4} title={t("Where do you post, and what do you want?")} hint={t("Pick all that apply.")}>
+          <p className="mb-3 text-sm font-bold text-ink">{t("Platforms")}</p>
           <ChipGroup options={ONBOARDING_OPTIONS.platforms} selected={platforms} onToggle={(v) => toggle(platforms, v, setPlatforms)} />
-          <p className="mb-3 mt-6 text-sm font-bold text-ink">Goals</p>
+          <p className="mb-3 mt-6 text-sm font-bold text-ink">{t("Goals")}</p>
           <ChipGroup options={ONBOARDING_OPTIONS.goals} selected={goals} onToggle={(v) => toggle(goals, v, setGoals)} />
         </Question>
 
-        <Question n={5} title="Where are you, and what language do you create in?">
+        <Question n={5} title={t("Where are you, and what language do you create in?")}>
           <div className="grid gap-4 sm:grid-cols-3">
             <label className="block text-sm font-bold text-ink">
-              Country
+              {t("Country")}
               <input className="sk-input mt-2" value={country} onChange={(e) => setCountry(e.target.value)} maxLength={60} />
             </label>
             <label className="block text-sm font-bold text-ink">
-              City
-              <input className="sk-input mt-2" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Buea, Douala…" maxLength={60} />
+              {t("City")}
+              <input className="sk-input mt-2" value={city} onChange={(e) => setCity(e.target.value)} placeholder={t("Buea, Douala…")} maxLength={60} />
             </label>
             <label className="block text-sm font-bold text-ink">
-              Language
+              {t("Language")}
               <select className="sk-input mt-2" value={language} onChange={(e) => setLanguage(e.target.value)}>
                 {ONBOARDING_OPTIONS.language.map((o) => (
                   <option key={o.value} value={o.value}>
-                    {o.label}
+                    {t(o.label)}
                   </option>
                 ))}
               </select>
@@ -150,8 +152,8 @@ export default function OnboardingPage() {
 
         <Question
           n={6}
-          title="Choose your niches"
-          hint="Pick one or more. From now on CreatorLab only shows you creators, videos, topics and scripts from these niches. You can add, change or remove them later."
+          title={t("Choose your niches")}
+          hint={t("Pick one or more. From now on CreatorLab only shows you creators, videos, topics and scripts from these niches. You can add, change or remove them later.")}
         >
           <div className="grid gap-3 sm:grid-cols-2">
             {ALLOWED_NICHES.map((niche) => {
@@ -182,7 +184,7 @@ export default function OnboardingPage() {
                   <span>
                     <span className="block font-bold">{niche.name}</span>
                     <span className={`block text-sm ${on ? "text-white/75" : comingSoon ? "text-pencil-light" : "text-pencil"}`}>
-                      {comingSoon ? "Coming soon" : niche.description}
+                      {comingSoon ? t("Coming soon") : tx(niche.description)}
                     </span>
                   </span>
                 </button>
@@ -195,9 +197,9 @@ export default function OnboardingPage() {
         {error && !error.field && <p className="text-sm text-red-700">{error.message}</p>}
         <div className="flex flex-wrap items-center gap-4 border-t border-line pt-8">
           <button type="submit" disabled={saving || !loaded} className="sk-btn-ink px-8 py-3.5 text-base">
-            {saving ? "Saving…" : "Finish setup"}
+            {saving ? t("Saving…") : t("Finish setup")}
           </button>
-          <p className="text-sm text-pencil">You can change these later in your profile.</p>
+          <p className="text-sm text-pencil">{t("You can change these later in your profile.")}</p>
         </div>
       </form>
     </div>
@@ -205,6 +207,7 @@ export default function OnboardingPage() {
 }
 
 function Question({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
+
   return (
     <fieldset>
       <legend className="mb-1 text-xl font-extrabold text-ink">
@@ -219,6 +222,7 @@ function Question({ n, title, hint, children }: { n: number; title: string; hint
 }
 
 function ChoiceGrid({ options, selected, onPick }: { options: readonly Option[]; selected: string[]; onPick: (v: string) => void }) {
+  const { t } = useLanguage();
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {options.map((o) => {
@@ -232,7 +236,7 @@ function ChoiceGrid({ options, selected, onPick }: { options: readonly Option[];
             className={`rounded-xl border-2 border-ink p-4 text-left transition-colors ${on ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
           >
             <span className="block font-bold">{o.label}</span>
-            {o.hint && <span className={`block text-sm ${on ? "text-white/75" : "text-pencil"}`}>{o.hint}</span>}
+            {o.hint && <span className={`block text-sm ${on ? "text-white/75" : "text-pencil"}`}>{t(o.hint)}</span>}
           </button>
         );
       })}
@@ -241,6 +245,7 @@ function ChoiceGrid({ options, selected, onPick }: { options: readonly Option[];
 }
 
 function ChipGroup({ options, selected, onToggle }: { options: readonly Option[]; selected: string[]; onToggle: (v: string) => void }) {
+  const { t } = useLanguage();
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((o) => {
@@ -253,7 +258,7 @@ function ChipGroup({ options, selected, onToggle }: { options: readonly Option[]
             onClick={() => onToggle(o.value)}
             className={`rounded-full border-2 border-ink px-4 py-2 text-sm font-semibold transition-colors ${on ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
           >
-            {o.label}
+            {t(o.label)}
           </button>
         );
       })}

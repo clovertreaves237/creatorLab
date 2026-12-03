@@ -16,7 +16,7 @@ export function fill(text: string, vars?: Vars): string {
 export function translate(lang: Lang, text: string, vars?: Vars): string {
   if (lang === "fr") {
     const fr = FR[text];
-    if (fr) return fill(fr, vars);
+    if (fr !== undefined) return fill(fr, vars); // "" is a deliberate translation (word not needed in French)
   }
   return fill(text, vars);
 }
@@ -29,7 +29,7 @@ export function translate(lang: Lang, text: string, vars?: Vars): string {
 export function translateText(lang: Lang, text: string | null | undefined): string {
   if (!text) return "";
   if (lang !== "fr") return text;
-  if (FR[text]) return FR[text];
+  if (FR[text] !== undefined) return FR[text];
   for (const [re, template] of FR_PATTERNS) {
     const m = text.match(re);
     if (m) return template.replace(/\$(\d)/g, (_, i) => (m[Number(i)] ? FR[m[Number(i)]] || m[Number(i)] : ""));

@@ -17,6 +17,7 @@ import { readActiveNiche } from "@/lib/chat/client";
 import type { OutlierCard, UnlockedOutlier } from "@/lib/outliers/shape";
 import { appendPage, clearFeeds, feedKey, readFeed, writeFeed, type FeedPage } from "@/lib/outliers/feed-cache";
 import { ThumbImage } from "@/components/creators/ThumbImage";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 /** Cards per page from /api/outliers (cursor pagination). */
 const PAGE_SIZE = 12;
@@ -42,6 +43,7 @@ async function loadFavoritesFromAccount(): Promise<any[]> {
 }
 
 function CreatorsContent() {
+  const { t, tx } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const currentNicheId = searchParams.get("niche") || "branding-marketing";
@@ -298,16 +300,16 @@ function CreatorsContent() {
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-pencil mb-2">
             <Link href="/niches" className="hover:text-ink underline transition-colors">
-              Niches
+              {t("Niches")}
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-ink font-bold">{activeNiche.name}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight flex items-center gap-3">
-            <span>{activeNiche.name}</span>
+            <span>{tx(activeNiche.name)}</span>
           </h1>
           <p className="text-xs text-pencil mt-1 font-medium">
-            Browse verified high-retention TikTok and YouTube creators for {activeNiche.name}.
+            {t("Browse verified high-retention TikTok and YouTube creators for {niche}.", { niche: tx(activeNiche.name) })}
           </p>
         </div>
 
@@ -318,7 +320,7 @@ function CreatorsContent() {
           </Link>
           {/* 1-Click Niche Switcher (FR-11): only the user's own niches, one niche per page, never mixed */}
           {myNiches.length > 1 && (
-            <div className="sk-tabs overflow-x-auto max-w-full" role="tablist" aria-label="Your niches">
+            <div className="sk-tabs overflow-x-auto max-w-full" role="tablist" aria-label={t("Your niches")}>
               {myNiches.map((n) => (
                 <button
                   key={n.id}
@@ -332,13 +334,13 @@ function CreatorsContent() {
                   }}
                   className="sk-tab whitespace-nowrap"
                 >
-                  {n.name}
+                  {tx(n.name)}
                 </button>
               ))}
             </div>
           )}
           <Link href="/niches" className="text-sm font-semibold text-pencil hover:text-ink hover:underline">
-            Manage niches
+            {t("Manage niches")}
           </Link>
         </div>
       </div>
@@ -360,7 +362,7 @@ function CreatorsContent() {
                 : "text-pencil hover:text-ink"
             }`}
           >
-            <span>YouTube Group ({youtubeTotal})</span>
+            <span>{t("YouTube Group ({count})", { count: youtubeTotal })}</span>
           </button>
           <button
             onClick={() => {
@@ -373,7 +375,7 @@ function CreatorsContent() {
                 : "text-pencil hover:text-ink"
             }`}
           >
-            <span>TikTok Group ({tiktokTotal})</span>
+            <span>{t("TikTok Group ({count})", { count: tiktokTotal })}</span>
           </button>
         </div>
 
@@ -388,7 +390,7 @@ function CreatorsContent() {
             }`}
           >
             <Award className="w-3.5 h-3.5 text-ink" />
-            <span>Best Performing</span>
+            <span>{t("Best Performing")}</span>
             {/* Best Performing (FR-17) */}
           </button>
 
@@ -401,7 +403,7 @@ function CreatorsContent() {
             }`}
           >
             <Calendar className="w-3.5 h-3.5 text-ink" />
-            <span>{activePlatform === "youtube" ? "Last 30 Days" : "Last 14 Days"}</span>
+            <span>{activePlatform === "youtube" ? t("Last 30 Days") : t("Last 14 Days")}</span>
             {/* Last 30 Days (FR-17) Last 14 Days (FR-17) */}
           </button>
         </div>
@@ -431,10 +433,10 @@ function CreatorsContent() {
           ))
         ) : outliersError ? (
           <div className="col-span-full flex flex-col items-center gap-4 rounded-2xl border-2 border-ink bg-white p-10 text-center">
-            <p className="text-lg font-extrabold text-ink">We couldn&apos;t load the creators</p>
-            <p className="max-w-md text-sm text-pencil">Check your connection and try again. Your niches and history are safe.</p>
+            <p className="text-lg font-extrabold text-ink">{t("We couldn't load the creators")}</p>
+            <p className="max-w-md text-sm text-pencil">{t("Check your connection and try again. Your niches and history are safe.")}</p>
             <button type="button" onClick={() => loadOutliers()} className="sk-btn-ink min-h-[48px] px-6">
-              Try again
+              {t("Try again")}
             </button>
           </div>
         ) : activeCreators.length === 0 ? (
@@ -443,17 +445,17 @@ function CreatorsContent() {
               <PenLine className="w-7 h-7 text-ink" />
             </div>
             <h3 className="text-xl font-black text-ink mb-2">
-              No Creators Found
+              {t("No Creators Found")}
             </h3>
             <p className="text-xs text-pencil max-w-md mx-auto mb-6 leading-relaxed font-medium">
-              No verified creators currently match the selected filter. Try selecting Best Performing or switching platforms.
+              {t("No verified creators currently match the selected filter. Try selecting Best Performing or switching platforms.")}
             </p>
             <button
               type="button"
               onClick={() => setDurationTab("best")}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-ink hover:bg-ink-soft text-white text-xs font-bold transition-all"
             >
-              <span>View Best Performing</span>
+              <span>{t("View Best Performing")}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -468,13 +470,13 @@ function CreatorsContent() {
                 type="button"
                 onClick={() => openUpgrade("UPGRADE")}
                 className="group flex min-h-[15rem] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-ink bg-paper-deep p-6 text-center transition-colors hover:bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/30"
-                aria-label={`Creator ranked #${card.rank} is locked. Subscribe to unlock`}
+                aria-label={t("Creator ranked #{rank} is locked. Subscribe to unlock", { rank: card.rank })}
               >
                 <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-ink bg-white">
                   <Lock className="h-6 w-6 text-ink" />
                 </span>
                 <span className="text-sm font-bold uppercase tracking-wide text-pencil">Creator #{card.rank}</span>
-                <span className="max-w-[16rem] text-base font-semibold text-ink">Subscribe to unlock every creator and their top videos</span>
+                <span className="max-w-[16rem] text-base font-semibold text-ink">{t("Subscribe to unlock every creator and their top videos")}</span>
                 <span className="mt-1 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-ink px-6 text-base font-extrabold text-white">
                   Subscribe <ChevronRight className="h-4 w-4" />
                 </span>
@@ -538,7 +540,7 @@ function CreatorsContent() {
                           ? "bg-hl-pink border-ink text-ink "
                           : "bg-white border-ink text-pencil hover:text-ink "
                       }`}
-                      title={favoriteIds.includes(creator.id) ? "Remove favorite" : "Bookmark favorite creator"}
+                      title={favoriteIds.includes(creator.id) ? t("Remove favorite") : t("Bookmark favorite creator")}
                     >
                       <Heart
                         className={`w-3.5 h-3.5 ${
@@ -552,7 +554,7 @@ function CreatorsContent() {
                         {creator.followers_formatted}
                       </span>
                       <span className="text-[10px] text-pencil block font-medium">
-                        checked {creator.followers_checked_on}
+                        {t("checked {date}", { date: creator.followers_checked_on })}
                       </span>
                     </div>
                   </div>
@@ -574,14 +576,14 @@ function CreatorsContent() {
                 <div className="flex items-center justify-between text-[11px] text-pencil mb-3 px-2 py-1 rounded-xl bg-paper border border-ink">
                   <span className="text-ink font-bold flex items-center gap-1.5 truncate">
                     <ShieldCheck className="w-3.5 h-3.5 text-score shrink-0" />
-                    <span>Curated by {creator.curated_by}</span>
+                    <span>{t("Curated by {name}", { name: creator.curated_by })}</span>
                   </span>
                   <span className="text-[10px] text-pencil-light tabular-nums shrink-0">{creator.curated_on}</span>
                 </div>
 
                 {!mainVideo && (
                   <p className="mb-4 rounded-xl border-2 border-dashed border-line px-4 py-6 text-center text-sm text-pencil">
-                    No videos added for this creator yet.
+                    {t("No videos added for this creator yet.")}
                   </p>
                 )}
 
@@ -614,7 +616,7 @@ function CreatorsContent() {
                             }}
                             className="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-ink text-white text-[10px] font-bold border border-line transition-colors z-10"
                           >
-                            Close Player
+                            {t("Close Player")}
                           </button>
                         </div>
                       ) : (
@@ -629,7 +631,7 @@ function CreatorsContent() {
                           ) : (
                             <div className="w-full h-full bg-paper-deep flex flex-col items-center justify-center gap-1 px-6 text-center">
                               <span className="text-sm font-bold text-ink">{creator.handle}</span>
-                              <span className="text-[11px] text-pencil">Thumbnail not added yet</span>
+                              <span className="text-[11px] text-pencil">{t("Thumbnail not added yet")}</span>
                             </div>
                           )}
                           <div className="absolute inset-0 bg-ink/40 flex items-center justify-center">
@@ -644,7 +646,7 @@ function CreatorsContent() {
                           )}
                           {activePlatform === "tiktok" && (
                             <span className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-hl-yellow text-[10px] text-ink font-bold border border-ink flex items-center gap-1 shadow-sm">
-                              <span>TikTok Link</span>
+                              <span>{t("TikTok Link")}</span>
                               <ExternalLink className="w-2.5 h-2.5" />
                             </span>
                           )}
@@ -657,7 +659,7 @@ function CreatorsContent() {
                       <div className="mb-2.5 p-2 rounded-xl bg-paper border border-ink flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span className="px-1.5 py-0.5 rounded bg-ink text-[10px] font-bold text-white shrink-0">
-                            TikTok Link
+                            {t("TikTok Link")}
                           </span>
                           <span className="text-[11px] tabular-nums text-pencil truncate">
                             {mainVideo.video_url}
@@ -670,9 +672,9 @@ function CreatorsContent() {
                             window.open(mainVideo.video_url || creator.profile_url, "_blank");
                           }}
                           className="px-2 py-1 rounded-lg bg-hl-sky hover:bg-hl-sky border border-ink text-ink text-xs font-bold flex items-center gap-1 shrink-0 transition-colors shadow-sm"
-                          title="Open direct TikTok link pulled by curator"
+                          title={t("Open direct TikTok link pulled by curator")}
                         >
-                          <span>Visit</span>
+                          <span>{t("Visit")}</span>
                           <ExternalLink className="w-3 h-3" />
                         </button>
                       </div>
@@ -691,7 +693,7 @@ function CreatorsContent() {
                             {mainVideo.stats.views !== null ? (
                               mainVideo.stats.views.toLocaleString()
                             ) : (
-                              <span className="text-pencil italic font-bold">Hidden</span>
+                              <span className="text-pencil italic font-bold">{t("Hidden")}</span>
                             )}
                           </span>
                         </span>
@@ -702,7 +704,7 @@ function CreatorsContent() {
                             {mainVideo.stats.likes !== null ? (
                               mainVideo.stats.likes.toLocaleString()
                             ) : (
-                              <span className="text-pencil italic font-bold">Hidden</span>
+                              <span className="text-pencil italic font-bold">{t("Hidden")}</span>
                             )}
                           </span>
                         </span>
@@ -723,11 +725,11 @@ function CreatorsContent() {
                         });
                       }}
                       className="w-full mt-2.5 py-1.5 px-3 rounded-xl bg-hl-yellow hover:bg-hl-tape border-2 border-ink text-ink text-xs font-bold transition-all flex items-center justify-center gap-1.5 "
-                      title="Why this video worked"
+                      title={t("Why this video worked")}
                     >
                       <PenLine className="w-3.5 h-3.5 text-ink" />
                       {/* Why this worked (FR-38) */}
-                      <span>Why this worked</span>
+                      <span>{t("Why this worked")}</span>
                     </button>
 
                     {/* Curator / admin only: edit or delete this posted video */}
@@ -735,7 +737,7 @@ function CreatorsContent() {
                       <div className="mt-2.5 pt-2.5 border-t border-line" onClick={(e) => e.stopPropagation()}>
                         {confirmDeleteId === mainVideo.id ? (
                           <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <span className="text-pencil">Delete this video and its stats from CreatorLab?</span>
+                            <span className="text-pencil">{t("Delete this video and its stats from CreatorLab?")}</span>
                             <button
                               type="button"
                               disabled={deletingId === mainVideo.id}
@@ -743,10 +745,10 @@ function CreatorsContent() {
                               className="sk-btn-ink px-2.5 py-1 text-xs"
                             >
                               {deletingId === mainVideo.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
-                              Yes, delete
+                              {t("Yes, delete")}
                             </button>
                             <button type="button" onClick={() => setConfirmDeleteId(null)} className="sk-btn-ghost px-2 py-1 text-xs">
-                              Cancel
+                              {t("Cancel")}
                             </button>
                           </div>
                         ) : (
@@ -779,7 +781,7 @@ function CreatorsContent() {
                 {moreVideos.length > 0 && (
                   <div className="mb-3">
                     <p className="text-[11px] font-bold text-ink mb-1.5">
-                      More from {creator.display_name} ({moreVideos.length})
+                      {t("More from {name} ({count})", { name: creator.display_name, count: moreVideos.length })}
                     </p>
                     <ul className="space-y-1">
                       {(showAll ? moreVideos : moreVideos.slice(0, 3)).map((v) => (
@@ -809,7 +811,7 @@ function CreatorsContent() {
                         onClick={() => setExpandedCreator(showAll ? null : creator.id)}
                         className="mt-1 text-[11px] font-bold text-ink underline decoration-line underline-offset-2"
                       >
-                        {showAll ? "Show fewer" : `Show all ${moreVideos.length}`}
+                        {showAll ? t("Show fewer") : t("Show all {count}", { count: moreVideos.length })}
                       </button>
                     )}
                   </div>
@@ -832,7 +834,7 @@ function CreatorsContent() {
                   {activePlatform === "tiktok" ? (
                     <>
                       <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>Watch on Page</span>
+                      <span>{t("Watch on Page")}</span>
                     </>
                   ) : (
                     <>
@@ -847,16 +849,16 @@ function CreatorsContent() {
                 <Link
                   href={`/search?niche=${activeNiche.id}&topic=${encodeURIComponent(creator.display_name)}`}
                   className="py-2 px-3 rounded-xl bg-white border-2 border-ink text-ink hover:bg-hl-yellow text-xs font-bold transition-all flex items-center justify-center gap-1"
-                  title="Search topics for this creator"
+                  title={t("Search topics for this creator")}
                 >
                   <Search className="w-3.5 h-3.5 text-ink" />
-                  <span>Topics</span>
+                  <span>{t("Topics")}</span>
                 </Link>
 
                 <Link
                   href={mainVideo ? `/script-generator?fromVideo=${encodeURIComponent(mainVideo.id)}&niche=${activeNiche.id}` : `/script-generator?niche=${activeNiche.id}`}
                   className="py-2 px-3 rounded-xl bg-ink text-white text-xs font-bold border-2 border-ink hover:bg-ink-soft flex items-center justify-center gap-1"
-                  title="Draft a script idea from this video" aria-label="Draft a script idea from this video"
+                  title={t("Draft a script idea from this video")} aria-label={t("Draft a script idea from this video")}
                 >
                   <PenLine className="w-3.5 h-3.5 text-hl-yellow" />
                 </Link>
@@ -893,6 +895,7 @@ function CreatorsContent() {
 }
 
 export default function CreatorsPage() {
+  const { t } = useLanguage();
   return (
     <Suspense
       fallback={
@@ -900,8 +903,8 @@ export default function CreatorsPage() {
           <MobiusLoader
             variant="general"
             size="md"
-            label="Loading Curated Creators..."
-            sublabel="Fetching 9x9 African creator intelligence"
+            label={t("Loading Curated Creators...")}
+            sublabel={t("Fetching 9x9 African creator intelligence")}
           />
         </div>
       }
