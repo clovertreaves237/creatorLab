@@ -3,6 +3,7 @@
 import { X, Lock, ArrowRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface AuthGateModalProps {
   isOpen: boolean;
@@ -20,6 +21,8 @@ export function AuthGateModal({
   onClose,
   actionTitle = "access this feature",
 }: AuthGateModalProps) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { t, tx, plural, lang } = useLanguage();
   if (!isOpen) return null;
 
   return (
@@ -30,7 +33,7 @@ export function AuthGateModal({
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-pencil hover:text-ink p-1.5 rounded-xl hover:bg-paper-deep transition-colors"
-          aria-label="Close"
+          aria-label={t("Close")}
         >
           <X className="w-5 h-5" />
         </button>
@@ -41,20 +44,20 @@ export function AuthGateModal({
             <Lock className="w-5 h-5" />
           </div>
           <h2 className="text-xl font-bold text-ink tracking-tight">
-            Account Required
+            {t("Account Required")}
           </h2>
           <p className="text-xs text-pencil mt-1.5 max-w-xs">
-            To {actionTitle}, please create a free account or sign in with your credentials.
+            {t("To {action}, please create a free account or sign in with your credentials.", { action: tx(actionTitle) })}
           </p>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-white border-2 border-ink text-xs text-pencil text-left mb-6 space-y-1.5">
           <div className="flex items-center gap-1.5 text-ink font-semibold">
             <ShieldCheck className="w-4 h-4 text-score" />
-            <span>Visitor Access Restriction</span>{/* (SRS Section 2.2 & FR-1) */}
+            <span>{t("Visitor Access Restriction")}</span>{/* (SRS Section 2.2 & FR-1) */}
           </div>
           <p className="text-[11px] leading-relaxed">
-            Unregistered visitors cannot browse curated video intelligence, inspect performance metrics, or generate 120s scripts.
+            {t("Unregistered visitors cannot browse curated video intelligence, inspect performance metrics, or write scripts.")}
           </p>
         </div>
 
@@ -63,7 +66,7 @@ export function AuthGateModal({
             href="/signup"
             className="w-full py-3 rounded-xl btn-primary-kinetic text-white font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2"
           >
-            <span>Create Free Account</span>{/* (FR-1) */}
+            <span>{t("Create Free Account")}</span>{/* (FR-1) */}
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link

@@ -29,7 +29,7 @@ test("Update announcements (Phase 6)", async (t) => {
   await t.test("3. Read / unread per user: tracked on each user's notification; What's new marks read", () => {
     assert.match(sql, /n\.data->>'announcement_id' = a\.id::text and n\.read_at is not null/);
     assert.match(read("src/app/api/announcements/route.ts"), /update\(\{ read_at: new Date\(\)\.toISOString\(\) \}\)/);
-    assert.match(read("src/components/notifications/WhatsNew.tsx"), /aria-label="New"/);
+    assert.match(read("src/components/notifications/WhatsNew.tsx"), /aria-label=\{t\("New"\)\}/);
   });
 
   await t.test("4. Web push is opt-in per device, admin-only targets, dead devices removed, keys server-side", () => {
@@ -66,7 +66,7 @@ test("Accent colour palette", async (t) => {
   await t.test("3. Applied before first paint, saved on the device and the account, removable", () => {
     assert.match(read("src/lib/theme/themes.ts"), /\$\{ACCENT_BOOT_SNIPPET\}/);
     const ui = read("src/components/layout/ThemeSettings.tsx");
-    assert.match(ui, /aria-label="Choose an accent colour"/);
+    assert.match(ui, /aria-label=\{t\("Choose an accent colour"\)\}/);
     assert.match(ui, /type="color"/);
     assert.match(ui, /chooseAccent\(null\)/, "back to the theme's own colour");
     assert.match(read("src/app/api/preferences/route.ts"), /!isHexColor\(body\.accent\)/);

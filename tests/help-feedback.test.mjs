@@ -33,7 +33,7 @@ test("Help Center and feedback (Phase 5)", async (t) => {
   });
 
   await t.test("4. Reachable from the main menu and footer; open to everyone", () => {
-    assert.match(read("src/components/layout/Header.tsx"), /\{ href: "\/help", en: "Help", fr: "Aide" \}/);
+    assert.match(read("src/components/layout/Header.tsx"), /\{ href: "\/help", label: t\("Help"\) \}/);
     assert.match(read("src/components/layout/Footer.tsx"), /\{ label: "Help Center", href: "\/help" \}/);
     assert.doesNotMatch(read("src/middleware.ts"), /path\.startsWith\("\/help"\)/, "not behind sign-in");
   });
@@ -56,7 +56,7 @@ test("Help Center and feedback (Phase 5)", async (t) => {
     assert.match(sql, /with check \(auth\.uid\(\) = user_id and status = 'new' and admin_reply is null\)/, "users cannot fake a reply or status");
     assert.match(sql, /rating smallint check \(rating between 1 and 5\)/);
     const dlg = read("src/components/feedback/FeedbackDialog.tsx");
-    assert.match(dlg, /aria-label="Rating from 1 \(poor\) to 5 \(great\)"/);
+    assert.match(dlg, /aria-label=\{t\("Rating from 1 \(poor\) to 5 \(great\)"\)\}/);
     assert.match(dlg, /We attach this page/);
     assert.match(read("src/app/layout.tsx"), /<FeedbackDialog \/>/);
   });

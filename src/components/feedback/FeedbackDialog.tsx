@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Bug, CheckCircle2, HelpCircle, Lightbulb, Loader2, ThumbsUp, X } from "lucide-react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 const OPEN_EVENT = "creatorlab:open-feedback";
 type Kind = "bug" | "idea" | "question" | "praise";
@@ -26,6 +27,7 @@ const KINDS: Array<{ id: Kind; label: string; icon: typeof Bug; placeholder: str
  */
 export function FeedbackDialog() {
   const pathname = usePathname();
+  const { t, tx } = useLanguage();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<Kind>("idea");
   const [rating, setRating] = useState<number | null>(null);
@@ -89,9 +91,9 @@ export function FeedbackDialog() {
       >
         <div className="flex items-start justify-between gap-3">
           <h2 id="feedback-title" className="text-xl font-extrabold text-ink">
-            Send feedback
+            {t("Send feedback")}
           </h2>
-          <button type="button" onClick={() => setOpen(false)} className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-paper-deep" aria-label="Close">
+          <button type="button" onClick={() => setOpen(false)} className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-paper-deep" aria-label={t("Close")}>
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -99,23 +101,23 @@ export function FeedbackDialog() {
         {state === "sent" ? (
           <div className="py-6 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-score" />
-            <p className="mt-3 text-lg font-extrabold text-ink">Thank you!</p>
-            <p className="mt-1 text-sm text-pencil">We read every message. If we reply, you will see it under the bell and on the Help page.</p>
+            <p className="mt-3 text-lg font-extrabold text-ink">{t("Thank you!")}</p>
+            <p className="mt-1 text-sm text-pencil">{t("We read every message. If we reply, you will see it under the bell and on the Help page.")}</p>
             <button type="button" onClick={() => setOpen(false)} className="sk-btn-ink mt-5 min-h-[48px] w-full">
-              Done
+              {t("Done")}
             </button>
           </div>
         ) : state === "signin" ? (
           <div className="py-4 text-center">
-            <p className="text-sm text-ink">Please sign in to send feedback, so we can reply to you.</p>
+            <p className="text-sm text-ink">{t("Please sign in to send feedback, so we can reply to you.")}</p>
             <Link href={`/signin?redirect=${encodeURIComponent(pathname || "/")}`} onClick={() => setOpen(false)} className="sk-btn-ink mt-4 inline-flex min-h-[48px] items-center px-6">
-              Sign in
+              {t("Sign in")}
             </Link>
           </div>
         ) : (
           <>
             <fieldset className="mt-3">
-              <legend className="text-sm font-bold text-ink">What is it about?</legend>
+              <legend className="text-sm font-bold text-ink">{t("What is it about?")}</legend>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {KINDS.map((k, i) => {
                   const Icon = k.icon;
@@ -128,7 +130,7 @@ export function FeedbackDialog() {
                       onClick={() => setKind(k.id)}
                       className={`flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-ink px-3 text-left text-sm font-bold ${kind === k.id ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
                     >
-                      <Icon className="h-4 w-4 shrink-0" /> {k.label}
+                      <Icon className="h-4 w-4 shrink-0" /> {t(k.label)}
                     </button>
                   );
                 })}
@@ -137,9 +139,9 @@ export function FeedbackDialog() {
 
             <fieldset className="mt-4">
               <legend className="text-sm font-bold text-ink">
-                How is CreatorLab working for you? <span className="font-normal text-pencil">(optional)</span>
+                {t("How is CreatorLab working for you?")} <span className="font-normal text-pencil">({t("optional")})</span>
               </legend>
-              <div className="mt-2 flex gap-2" role="radiogroup" aria-label="Rating from 1 (poor) to 5 (great)">
+              <div className="mt-2 flex gap-2" role="radiogroup" aria-label={t("Rating from 1 (poor) to 5 (great)")}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
@@ -154,34 +156,34 @@ export function FeedbackDialog() {
                 ))}
               </div>
               <div className="mt-1 flex justify-between text-[11px] text-pencil">
-                <span>1 poor</span>
-                <span>5 great</span>
+                <span>{t("1 poor")}</span>
+                <span>{t("5 great")}</span>
               </div>
             </fieldset>
 
             <label className="mt-4 block text-sm font-bold text-ink">
-              Your message
+              {t("Your message")}
               <textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 rows={4}
                 maxLength={2000}
-                placeholder={active.placeholder}
+                placeholder={t(active.placeholder)}
                 spellCheck
                 autoCorrect="on"
                 autoCapitalize="sentences"
                 className="sk-input mt-1 w-full resize-none text-base font-normal"
               />
             </label>
-            <p className="mt-1 text-xs text-pencil">We attach this page ({pathname || "/"}) and whether you are on a phone, to help us fix things.</p>
-            {error && <p className="mt-2 rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-700">{error}</p>}
+            <p className="mt-1 text-xs text-pencil">{t("We attach this page ({page}) and whether you are on a phone, to help us fix things.", { page: pathname || "/" })}</p>
+            {error && <p className="mt-2 rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-700">{tx(error)}</p>}
             <button
               type="button"
               onClick={send}
               disabled={state === "sending" || (!message.trim() && !rating)}
               className="sk-btn-ink mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 disabled:opacity-40"
             >
-              {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" />} Send
+              {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" />} {t("Send")}
             </button>
           </>
         )}

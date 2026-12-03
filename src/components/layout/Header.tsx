@@ -12,12 +12,13 @@ import { paymentsEnabled } from "@/lib/payments/flag";
 import { UserAvatar } from "@/components/engine/MessageAvatar";
 import { PreviewBadge } from "@/components/layout/PreviewBadge";
 import { openFeedback } from "@/components/feedback/FeedbackDialog";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 export function Header() {
   const pathname = usePathname();
   const supabase = createClient();
 
-  const [lang, setLang] = useState<"en" | "fr">("en");
+  const { lang, setLang, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -148,16 +149,16 @@ export function Header() {
   const planLabel = !showBilling ? null : staff.plan === "agency" ? "Agency & Academy" : staff.plan === "creator" ? "Creator" : null;
 
   const navLinks = [
-    { href: "/niches", en: "Niches", fr: "Thématiques" },
-    { href: "/script-generator", en: "Creator Engine", fr: "Moteur Créateur" },
-    { href: "/help", en: "Help", fr: "Aide" },
+    { href: "/niches", label: t("Niches") },
+    { href: "/script-generator", label: t("Creator Engine") },
+    { href: "/help", label: t("Help") },
   ];
 
   return (
     <header className="sticky top-0 z-40 w-full bg-paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-2 md:gap-6">
         <span className="flex min-w-0 items-center">
-          <Link href="/" aria-label="CreatorLab home" className="shrink-0">
+          <Link href="/" aria-label={t("CreatorLab home")} className="shrink-0">
             <Logo size="sm" />
           </Link>
           <PreviewBadge />
@@ -166,7 +167,7 @@ export function Header() {
         <nav className="hidden md:flex items-center gap-6 lg:gap-10 text-[15px] font-medium text-ink">
           {navLinks.map((l) => (
             <Link key={l.href} href={l.href} className="hover:underline underline-offset-[6px] decoration-2">
-              {lang === "en" ? l.en : l.fr}
+              {l.label}
             </Link>
           ))}
         </nav>
@@ -174,8 +175,9 @@ export function Header() {
         <div className="hidden md:flex items-center gap-5">
           <button
             onClick={() => setLang(lang === "en" ? "fr" : "en")}
-            className="flex items-center gap-1.5 text-sm font-medium text-pencil hover:text-ink"
-            title="Switch language"
+            className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-pencil hover:text-ink"
+            title={t("Switch language")}
+            aria-label={lang === "en" ? "Passer en français" : "Switch to English"}
           >
             <Globe className="w-4 h-4" />
             <span>{lang.toUpperCase()}</span>
@@ -187,11 +189,11 @@ export function Header() {
 
           {user && showBilling && staff.plan === "free" && (
             <Link href="/billing" className="hidden md:inline-flex min-h-[44px] items-center rounded-xl bg-ink px-5 text-sm font-extrabold text-white hover:bg-ink-soft">
-              Subscribe
+              {t("Subscribe")}
             </Link>
           )}
           {user && planLabel && (
-            <Link href="/billing" className="hidden md:inline-flex items-center rounded-full border-2 border-ink px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink hover:bg-paper-deep" title="Your plan">
+            <Link href="/billing" className="hidden md:inline-flex items-center rounded-full border-2 border-ink px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink hover:bg-paper-deep" title={t("Your plan")}>
               {planLabel}
             </Link>
           )}
@@ -215,18 +217,18 @@ export function Header() {
                     {user.isVerified && (
                       <p className="flex items-center gap-1 text-xs text-score mt-1.5 font-medium">
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        Verified account
+                        {t("Verified account")}
                       </p>
                     )}
                   </div>
                   {[
-                    { href: "/niches", icon: Bookmark, label: "Saved Niches" },
-                    { href: "/profile", icon: User, label: "Profile & Dashboard" },
-                    ...(showBilling ? [{ href: "/billing", icon: CreditCard, label: "Plan & Billing" }] : []),
-                    { href: "/whats-new", icon: Megaphone, label: "What's new" },
-                    { href: "/account", icon: Settings, label: "Account Settings" },
-                    ...(staff.isCurator ? [{ href: "/profile?tab=curator", icon: ClipboardList, label: "Curator Workspace" }] : []),
-                    ...(staff.adminPath ? [{ href: staff.adminPath, icon: ShieldCheck, label: "Admin Portal" }] : []),
+                    { href: "/niches", icon: Bookmark, label: t("Saved Niches") },
+                    { href: "/profile", icon: User, label: t("Profile & Dashboard") },
+                    ...(showBilling ? [{ href: "/billing", icon: CreditCard, label: t("Plan & Billing") }] : []),
+                    { href: "/whats-new", icon: Megaphone, label: t("What's new") },
+                    { href: "/account", icon: Settings, label: t("Account Settings") },
+                    ...(staff.isCurator ? [{ href: "/profile?tab=curator", icon: ClipboardList, label: t("Curator Workspace") }] : []),
+                    ...(staff.adminPath ? [{ href: staff.adminPath, icon: ShieldCheck, label: t("Admin Portal") }] : []),
                   ].map(({ href, icon: Icon, label }) => (
                     <Link
                       key={href}
@@ -247,7 +249,7 @@ export function Header() {
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-pencil hover:text-ink hover:bg-ink/[0.05]"
                   >
                     <MessageSquarePlus className="w-4 h-4" />
-                    <span>Send feedback</span>
+                    <span>{t("Send feedback")}</span>
                   </button>
                   <div className="border-t border-line my-1" />
                   <button
@@ -255,7 +257,7 @@ export function Header() {
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-red-700 hover:bg-red-50"
                   >
                     <LogOut className="w-4 h-4" />
-                    <span>Sign Out</span>
+                    <span>{t("Sign Out")}</span>
                   </button>
                 </div>
               )}
@@ -263,10 +265,10 @@ export function Header() {
           ) : (
             <>
               <Link href="/signin" className="text-[15px] font-medium text-ink hover:underline underline-offset-[6px] decoration-2">
-                {lang === "en" ? "Login" : "Connexion"}
+                {t("Login")}
               </Link>
               <Link href="/signup" className="sk-btn px-7 py-3">
-                {lang === "en" ? "Get Started" : "Commencer"}
+                {t("Get Started")}
               </Link>
             </>
           )}
@@ -276,14 +278,14 @@ export function Header() {
           <ThemeSettings signedIn={Boolean(user)} />
           {user && <NotificationBell />}
           {user && (
-            <Link href="/profile" aria-label="Your profile" className="flex h-11 w-11 items-center justify-center max-[369px]:hidden">
+            <Link href="/profile" aria-label={t("Your profile")} className="flex h-11 w-11 items-center justify-center max-[369px]:hidden">
               <UserAvatar name={shownName} avatarUrl={avatarUrl} size={32} />
             </Link>
           )}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 text-ink"
-            aria-label="Toggle menu"
+            aria-label={t("Toggle menu")}
             aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -300,7 +302,7 @@ export function Header() {
               onClick={() => setMobileMenuOpen(false)}
               className="py-3 text-base font-medium text-ink border-b border-line"
             >
-              {lang === "en" ? l.en : l.fr}
+              {l.label}
             </Link>
           ))}
 
@@ -308,7 +310,7 @@ export function Header() {
             onClick={() => setLang(lang === "en" ? "fr" : "en")}
             className="flex items-center justify-between py-3 text-base font-medium text-ink border-b border-line"
           >
-            <span>Language</span>
+            <span>{t("Language")}</span>
             <span className="flex items-center gap-1.5 text-pencil">
               <Globe className="w-4 h-4" />
               {lang.toUpperCase()}
@@ -318,15 +320,15 @@ export function Header() {
           {user ? (
             <>
               <Link href="/profile" onClick={() => setMobileMenuOpen(false)} className="py-3 text-base text-ink border-b border-line">
-                Profile & Dashboard
+                {t("Profile & Dashboard")}
               </Link>
               {!showBilling ? null : staff.plan === "free" ? (
                 <Link href="/billing" onClick={() => setMobileMenuOpen(false)} className="my-2 flex min-h-[48px] items-center justify-center rounded-xl bg-ink text-base font-extrabold text-white">
-                  Subscribe
+                  {t("Subscribe")}
                 </Link>
               ) : (
                 <Link href="/billing" onClick={() => setMobileMenuOpen(false)} className="flex items-center justify-between py-3 text-base text-ink border-b border-line">
-                  Plan &amp; Billing
+                  {t("Plan & Billing")}
                   {planLabel && <span className="rounded-full border-2 border-ink px-2 py-0.5 text-[11px] font-extrabold uppercase">{planLabel}</span>}
                 </Link>
               )}
@@ -338,35 +340,35 @@ export function Header() {
                 }}
                 className="py-3 text-left text-base text-ink border-b border-line"
               >
-                Send feedback
+                {t("Send feedback")}
               </button>
               <Link href="/whats-new" onClick={() => setMobileMenuOpen(false)} className="py-3 text-base text-ink border-b border-line">
-                What&apos;s new
+                {t("What's new")}
               </Link>
               <Link href="/account" onClick={() => setMobileMenuOpen(false)} className="py-3 text-base text-ink border-b border-line">
-                Account Settings
+                {t("Account Settings")}
               </Link>
               {staff.isCurator && (
                 <Link href="/profile?tab=curator" onClick={() => setMobileMenuOpen(false)} className="py-3 text-base text-ink border-b border-line">
-                  Curator Workspace
+                  {t("Curator Workspace")}
                 </Link>
               )}
               {staff.adminPath && (
                 <Link href={staff.adminPath} onClick={() => setMobileMenuOpen(false)} className="py-3 text-base text-ink border-b border-line">
-                  Admin Portal
+                  {t("Admin Portal")}
                 </Link>
               )}
               <button onClick={handleSignOut} className="py-3 text-base text-left text-red-700">
-                Sign Out
+                {t("Sign Out")}
               </button>
             </>
           ) : (
             <div className="pt-4 grid grid-cols-2 gap-3">
               <Link href="/signin" onClick={() => setMobileMenuOpen(false)} className="sk-btn">
-                Login
+                {t("Login")}
               </Link>
               <Link href="/signup" onClick={() => setMobileMenuOpen(false)} className="sk-btn-ink">
-                Get Started
+                {t("Get Started")}
               </Link>
             </div>
           )}

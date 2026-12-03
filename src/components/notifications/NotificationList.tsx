@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { Bell, Check, X } from "lucide-react";
 import { track } from "@/lib/activity/track";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import type { Lang } from "@/lib/i18n/config";
+import { translate } from "@/lib/i18n/translate";
 
 export interface AppNotification {
   id: string;
@@ -17,16 +20,16 @@ export interface AppNotification {
   invitationStatus?: string;
 }
 
-export function timeAgo(iso: string): string {
+export function timeAgo(iso: string, lang: Lang = "en"): string {
   const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
-  if (s < 60) return "just now";
+  if (s < 60) return translate(lang, "just now");
   const m = Math.round(s / 60);
-  if (m < 60) return `${m} min ago`;
+  if (m < 60) return translate(lang, "{n} min ago", { n: m });
   const h = Math.round(m / 60);
-  if (h < 24) return `${h} h ago`;
+  if (h < 24) return translate(lang, "{n} h ago", { n: h });
   const d = Math.round(h / 24);
-  if (d < 7) return `${d} d ago`;
-  return new Date(iso).toLocaleDateString();
+  if (d < 7) return translate(lang, "{n} d ago", { n: d });
+  return new Date(iso).toLocaleDateString(lang === "fr" ? "fr-FR" : undefined);
 }
 
 /** List of notifications with Accept / Decline on curator and admin invitations. */
@@ -41,6 +44,7 @@ export function NotificationList({
   onNavigate?: () => void;
   compact?: boolean;
 }) {
+  const { t, tx, lang } = useLanguage();
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -63,7 +67,7 @@ export function NotificationList({
         body: JSON.stringify({ action: "respond_invite", invitation_id: n.data?.invitation_id, accept }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Could not answer the invitation.");
+      if (!res.ok) throw new Error(json.error || t("Could not answer the invitation."));
       await markRead([n.id]);
       if (accept) {
         // New role: reload so the curator/admin tools appear in the dashboard
@@ -82,7 +86,7 @@ export function NotificationList({
     return (
       <div className="py-10 text-center text-pencil">
         <Bell className="w-6 h-6 mx-auto mb-2 text-pencil-light" />
-        <p className="text-sm">No notifications yet.</p>
+        <p className="text-sm">{t("No notifications yet.")}</p>
       </div>
     );
   }
@@ -97,11 +101,11 @@ export function NotificationList({
           const content = (
             <>
               <div className="flex items-start gap-2">
-                {unread && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-label="Unread" />}
+                {unread && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-label={t("Unread")} />}
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm ${unread ? "font-bold" : "font-medium"} text-ink`}>{n.title}</p>
-                  {n.body && <p className={`text-sm text-pencil ${compact ? "line-clamp-2" : ""}`}>{n.body}</p>}
-                  <p className="mt-1 text-xs text-pencil-light">{timeAgo(n.created_at)}</p>
+                  <p className={`text-sm ${unread ? "font-bold" : "font-medium"} text-ink`}>{tx(n.title)}</p>
+                  {n.body && <p className={`text-sm text-pencil ${compact ? "line-clamp-2" : ""}`}>{tx(n.body)}</p>}
+                  <p className="mt-1 text-xs text-pencil-light">{timeAgo(n.created_at, lang)}</p>
                 </div>
               </div>
             </>
@@ -136,7 +140,7 @@ export function NotificationList({
                         onClick={() => answerInvite(n, true)}
                         className="sk-btn-ink px-3 py-1.5 text-xs"
                       >
-                        <Check className="w-3.5 h-3.5" /> Accept
+                        <Check className="w-3.5 h-3.5" /> {t("Accept")}
                       </button>
                       <button
                         type="button"
@@ -144,17 +148,17 @@ export function NotificationList({
                         onClick={() => answerInvite(n, false)}
                         className="sk-btn px-3 py-1.5 text-xs"
                       >
-                        <X className="w-3.5 h-3.5" /> Decline
+                        <X className="w-3.5 h-3.5" /> {t("Decline")}
                       </button>
                     </div>
                   ) : (
                     <p className="text-xs text-pencil">
                       {n.invitationStatus === "accepted"
-                        ? "You accepted this invitation."
+                        ? t("You accepted this invitation.")
                         : n.invitationStatus === "declined"
-                        ? "You declined this invitation."
+                        ? t("You declined this invitation.")
                         : n.invitationStatus === "revoked"
-                        ? "This invitation was withdrawn."
+                        ? t("This invitation was withdrawn.")
                         : ""}
                     </p>
                   )}

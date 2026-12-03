@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import { NotificationList, type AppNotification } from "./NotificationList";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 /** Header bell: unread badge + dropdown. Refreshes every 60 seconds and when the tab regains focus. */
 export function NotificationBell() {
+  const { t, plural } = useLanguage();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -61,7 +63,7 @@ export function NotificationBell() {
           if (!open) load();
         }}
         className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-ink/[0.05]"
-        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+        aria-label={unread ? plural(unread, "Notifications, {count} unread", "Notifications, {count} unread") : t("Notifications")}
         aria-expanded={open}
       >
         <Bell className="h-5 w-5" />
@@ -75,10 +77,10 @@ export function NotificationBell() {
       {open && (
         <div className="sk-card fixed inset-x-4 top-20 z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:max-h-none sm:w-[22rem] sm:overflow-visible">
           <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
-            <span className="text-sm font-bold text-ink">Notifications</span>
+            <span className="text-sm font-bold text-ink">{t("Notifications")}</span>
             {unread > 0 && (
               <button type="button" onClick={markAllRead} className="text-xs font-semibold text-accent hover:underline">
-                Mark all read
+                {t("Mark all read")}
               </button>
             )}
           </div>
@@ -90,7 +92,7 @@ export function NotificationBell() {
             onClick={() => setOpen(false)}
             className="block border-t border-line px-3 py-2.5 text-center text-sm font-semibold text-ink hover:bg-ink/[0.04]"
           >
-            See all notifications
+            {t("See all notifications")}
           </Link>
         </div>
       )}

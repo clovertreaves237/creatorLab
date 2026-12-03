@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Bookmark, LifeBuoy, MessageSquare, PenLine, PlayCircle, UserCircle2 } from "lucide-react";
+import { useT } from "@/components/i18n/LanguageProvider";
 
 const OPEN_EVENT = "creatorlab:open-tour";
 const SEEN_KEY = "creatorlab:tourSeen";
@@ -51,6 +52,7 @@ const SKIP_PATHS = ["/signin", "/signup", "/verify-email", "/onboarding", "/call
  * fallback). Skippable at any step; replayable from the Help Center.
  */
 export function FirstRunTour() {
+  const t = useT();
   const pathname = usePathname() || "/";
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -127,20 +129,20 @@ export function FirstRunTour() {
       <div role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body" className="w-full max-w-md rounded-t-2xl border-2 border-ink bg-white p-6 sm:rounded-2xl">
         <div className="flex items-center justify-between">
           <span className="sk-pill">
-            Step {step + 1} of {STEPS.length}
+            {t("Step {n} of {total}", { n: step + 1, total: STEPS.length })}
           </span>
           <button type="button" onClick={finish} className="min-h-[44px] px-2 text-sm font-semibold text-pencil hover:text-ink">
-            Skip tour
+            {t("Skip tour")}
           </button>
         </div>
         <div className="mt-5 flex h-14 w-14 items-center justify-center rounded-full border-2 border-ink bg-hl-yellow">
           <Icon className="h-7 w-7 text-ink" aria-hidden="true" />
         </div>
         <h2 id="tour-title" ref={titleRef} tabIndex={-1} className="mt-4 text-2xl font-extrabold text-ink outline-none">
-          {s.title}
+          {t(s.title)}
         </h2>
         <p id="tour-body" className="mt-2 text-base text-ink">
-          {s.body}
+          {t(s.body)}
         </p>
         {s.cta && (
           <button
@@ -151,7 +153,7 @@ export function FirstRunTour() {
             }}
             className="mt-3 text-sm font-bold text-accent underline underline-offset-2"
           >
-            {s.cta.label}
+            {t(s.cta.label)}
           </button>
         )}
         <div className="mt-6 flex items-center gap-2" aria-hidden="true">
@@ -161,15 +163,15 @@ export function FirstRunTour() {
         </div>
         <div className="mt-5 flex gap-2">
           <button type="button" onClick={() => setStep((n) => Math.max(0, n - 1))} disabled={step === 0} className="sk-btn min-h-[48px] flex-1 disabled:opacity-40">
-            Back
+            {t("Back")}
           </button>
           <button type="button" onClick={() => (last ? finish() : setStep((n) => n + 1))} className="sk-btn-ink min-h-[48px] flex-1">
-            {last ? "Start creating" : "Next"}
+            {last ? t("Start creating") : t("Next")}
           </button>
         </div>
         {last && (
           <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-pencil">
-            <LifeBuoy className="h-3.5 w-3.5" /> Replay this tour any time from Help.
+            <LifeBuoy className="h-3.5 w-3.5" /> {t("Replay this tour any time from Help.")}
           </p>
         )}
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { ShieldCheck, X, Lock, EyeOff, UserCheck, Trash2 } from "lucide-react";
+import { useT } from "@/components/i18n/LanguageProvider";
 
 interface DataNoticeModalProps {
   isOpen: boolean;
@@ -13,6 +14,7 @@ interface DataNoticeModalProps {
  * Styled with Obsidian Depth & Carbon Glass.
  */
 export function DataNoticeModal({ isOpen, onClose }: DataNoticeModalProps) {
+  const t = useT();
   if (!isOpen) return null;
 
   return (
@@ -23,7 +25,7 @@ export function DataNoticeModal({ isOpen, onClose }: DataNoticeModalProps) {
         <button
           onClick={onClose}
           className="absolute top-5 right-5 text-pencil hover:text-ink p-1 rounded-xl hover:bg-paper-deep transition-colors"
-          aria-label="Close"
+          aria-label={t("Close")}
         >
           <X className="w-5 h-5" />
         </button>
@@ -34,10 +36,10 @@ export function DataNoticeModal({ isOpen, onClose }: DataNoticeModalProps) {
           </div>
           <div>
             <h3 className="font-bold text-ink text-lg">
-              Transparency & Privacy Notice
+              {t("Transparency & Privacy Notice")}
             </h3>
             <p className="text-[11px] text-pencil">
-              Cameroon Law No. 2024/017 on Personal Data Protection
+              {t("Cameroon Law No. 2024/017 on Personal Data Protection")}
             </p>
           </div>
         </div>
@@ -46,50 +48,50 @@ export function DataNoticeModal({ isOpen, onClose }: DataNoticeModalProps) {
           <div className="p-3.5 rounded-2xl bg-white border-2 border-ink">
             <div className="flex items-center gap-2 text-ink font-semibold text-xs mb-1">
               <UserCheck className="w-4 h-4 text-accent" />
-              <span>1. Account Information</span>{/* (FR-1) */}
+              <span>{t("1. Account Information")}</span>{/* (FR-1) */}
             </div>
             <p className="leading-relaxed">
-              We collect your name and email to identify your session and tailor your creator workspace. Passwords are salted and securely managed by Supabase Auth — plain passwords are never stored.
+              {t("We collect your name and email to identify your session and tailor your creator workspace. Passwords are salted and securely managed by Supabase Auth — plain passwords are never stored.")}
             </p>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-white border-2 border-ink">
             <div className="flex items-center gap-2 text-ink font-semibold text-xs mb-1">
               <EyeOff className="w-4 h-4 text-score" />
-              <span>2. Your Creator Engine chats</span>{/* (FR-33 updated 2026-12-02: chats are stored for the user only) */}
+              <span>{t("2. Your Creator Engine chats")}</span>{/* (FR-33 updated 2026-12-02: chats are stored for the user only) */}
             </div>
             <p className="leading-relaxed">
-              Your Creator Engine chats (your messages, notes and the replies) are saved so each chat remembers what you said. Only you can see them, you can delete any chat at any time, and they are sent to the Gemini AI only to write your replies. We never sell them, and they are never used to improve CreatorLab unless you turn that on in your settings.
+              {t("Your Creator Engine chats (your messages, notes and the replies) are saved so each chat remembers what you said. Only you can see them, you can delete any chat at any time, and they are sent to the Gemini AI only to write your replies. We never sell them, and they are never used to improve CreatorLab unless you turn that on in your settings.")}
             </p>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-white border-2 border-ink">
             <div className="flex items-center gap-2 text-ink font-semibold text-xs mb-1">
               <Lock className="w-4 h-4 text-accent" />
-              <span>3. Setup Answers & Saved Niches</span>{/* (FR-9) */}
+              <span>{t("3. Setup Answers & Saved Niches")}</span>{/* (FR-9) */}
             </div>
             <p className="leading-relaxed">
-              After sign-up we ask for a username, what describes you, your experience, the platforms you use, your goals, your country, city and language, and at least one niche. We use them only to show you the right creators and write scripts that fit you. You can change them at any time.
+              {t("After sign-up we ask for a username, what describes you, your experience, the platforms you use, your goals, your country, city and language, and at least one niche. We use them only to show you the right creators and write scripts that fit you. You can change them at any time.")}
             </p>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-white border-2 border-ink">
             <div className="flex items-center gap-2 text-ink font-semibold text-xs mb-1">
               <Lock className="w-4 h-4 text-accent" />
-              <span>4. Your Activity History</span>
+              <span>{t("4. Your Activity History")}</span>
             </div>
             <p className="leading-relaxed">
-              We record what you do in CreatorLab (pages you open, videos you watch, scripts you write, copy or download) and show it back to you under My Activity. Search words are never recorded. Our admins can see this activity to support you and improve the service.
+              {t("We record what you do in CreatorLab (pages you open, videos you watch, scripts you write, copy or download) and show it back to you under My Activity. Search words are never recorded. Our admins can see this activity to support you and improve the service.")}
             </p>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-white border-2 border-ink">
             <div className="flex items-center gap-2 text-ink font-semibold text-xs mb-1">
               <Trash2 className="w-4 h-4 text-red-700" />
-              <span>5. Right to Complete Deletion</span>{/* (FR-5 & NFR-14) */}
+              <span>{t("5. Right to Complete Deletion")}</span>{/* (FR-5 & NFR-14) */}
             </div>
             <p className="leading-relaxed">
-              You maintain the absolute right to delete your account from your settings page. All associated profile and preference data is irrevocably expunged within 90 days.
+              {t("You maintain the absolute right to delete your account from your settings page. All associated profile and preference data is irrevocably expunged within 90 days.")}
             </p>
           </div>
         </div>
@@ -99,7 +101,7 @@ export function DataNoticeModal({ isOpen, onClose }: DataNoticeModalProps) {
             onClick={onClose}
             className="px-6 py-2.5 rounded-xl btn-primary-kinetic font-semibold text-white text-xs transition-all"
           >
-            I Acknowledge
+            {t("I Acknowledge")}
           </button>
         </div>
       </div>

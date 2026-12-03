@@ -11,7 +11,7 @@ test("CreatorLab System Features: Landing Page & Requirements FR-1, FR-2, FR-3",
     // Check Sandcastles-inspired headline & gradient
     assert.match(landingSource, /Create viral/, "Hero headline must feature 'Create viral'");
     assert.match(landingSource, /short-form videos/, "Hero headline must feature 'short-form videos'");
-    assert.match(landingSource, /hl-sky">short-form videos/, "Headline uses the sketchbook highlighter mark (no gradient text)");
+    assert.match(landingSource, /hl-sky">(\{t\(")?short-form videos/, "Headline uses the sketchbook highlighter mark (no gradient text)");
     assert.doesNotMatch(landingSource, /bg-clip-text|bg-gradient-/, "Landing page must not use gradient text or gradient fills");
 
     // Check 3-Step Graphics from screenshots/immediately after auth.png

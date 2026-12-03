@@ -5,14 +5,17 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Mail, ArrowRight, ShieldCheck, Loader2 } from "lucide-react";
 import { LogoBadge } from "@/components/brand/Logo";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 /**
  * FR-2: Verification gate preventing unverified accounts from signing in.
  * Styled matching Obsidian Depth with Electric Bioluminescence.
  */
 function VerifyEmailContent() {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { t, tx, plural, lang } = useLanguage();
   const searchParams = useSearchParams();
-  const email = searchParams.get("email") || "your email address";
+  const email = searchParams.get("email") || t("your email address");
 
   return (
     <div className="w-full max-w-[440px] rounded-2xl bg-white border-2 border-ink p-8 sm:p-9 text-center relative overflow-hidden">
@@ -23,10 +26,10 @@ function VerifyEmailContent() {
           <Mail className="w-6 h-6" />
         </div>
         <h1 className="text-2xl font-bold text-ink tracking-tight">
-          Check your email
+          {t("Check your email")}
         </h1>
         <p className="text-xs text-pencil mt-1">
-          We sent a verification link to:
+          {t("We sent a verification link to:")}
         </p>
         <p className="text-sm font-semibold text-accent mt-1 px-3 py-1 rounded-lg bg-white border-2 border-ink max-w-full truncate">
           {email}
@@ -36,11 +39,11 @@ function VerifyEmailContent() {
       <div className="p-4 rounded-2xl bg-white border-2 border-ink text-xs text-pencil text-left space-y-2 mb-6">
         <div className="flex items-center gap-1.5 text-ink font-semibold">
           <ShieldCheck className="w-4 h-4 text-score" />
-          <span>Email Verification Security Gate</span>
+          <span>{t("Email Verification Security Gate")}</span>
           {/* Requirement FR-2 Gate */}
         </div>
         <p className="leading-relaxed">
-          To protect community data and prevent bot registrations, your account cannot access curated creators or scripts until this link is clicked.
+          {t("To protect community data and prevent bot registrations, your account cannot access curated creators or scripts until this link is clicked.")}
         </p>
       </div>
 
@@ -49,7 +52,7 @@ function VerifyEmailContent() {
           href="/signin"
           className="w-full py-3 rounded-xl btn-primary-kinetic text-white font-semibold text-sm transition-all flex items-center justify-center gap-2"
         >
-          <span>Return to Sign In</span>
+          <span>{t("Return to Sign In")}</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
@@ -58,12 +61,14 @@ function VerifyEmailContent() {
 }
 
 export default function VerifyEmailPage() {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { t, tx, plural, lang } = useLanguage();
   return (
     <Suspense
       fallback={
         <div className="w-full max-w-[440px] p-12 text-center text-pencil flex items-center justify-center gap-2">
           <Loader2 className="w-5 h-5 animate-spin text-accent" />
-          <span>Loading...</span>
+          <span>{t("Loading...")}</span>
         </div>
       }
     >

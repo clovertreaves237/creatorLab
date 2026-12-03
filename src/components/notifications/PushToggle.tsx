@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BellRing, Loader2, Share, SquarePlus } from "lucide-react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 function urlBase64ToUint8Array(base64: string): Uint8Array {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
@@ -16,6 +17,7 @@ type State = "loading" | "unsupported" | "ios-install" | "blocked" | "off" | "on
  * iPhone/iPad: only after "Add to Home Screen" (iOS 16.4+), so we explain that instead of a switch.
  */
 export function PushToggle() {
+  const { t, tx } = useLanguage();
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -87,57 +89,57 @@ export function PushToggle() {
   return (
     <section className="sk-card p-5" aria-labelledby="push-title">
       <h2 id="push-title" className="flex items-center gap-2 text-lg font-extrabold text-ink">
-        <BellRing className="h-5 w-5" aria-hidden="true" /> Phone notifications
+        <BellRing className="h-5 w-5" aria-hidden="true" /> {t("Phone notifications")}
       </h2>
-      <p className="mt-1 text-sm text-pencil">Optional. Only when the team announces something new; never for anything else. Everything also appears under the bell.</p>
+      <p className="mt-1 text-sm text-pencil">{t("Optional. Only when the team announces something new; never for anything else. Everything also appears under the bell.")}</p>
       <div className="mt-3">
         {state === "loading" ? (
           <Loader2 className="h-5 w-5 animate-spin text-pencil" />
         ) : state === "ios-install" ? (
           <div className="rounded-lg bg-paper-deep p-3 text-sm text-ink">
-            <p className="font-bold">On iPhone and iPad, add CreatorLab to your Home Screen first:</p>
+            <p className="font-bold">{t("On iPhone and iPad, add CreatorLab to your Home Screen first:")}</p>
             <ol className="mt-2 space-y-2">
               <li className="flex items-start gap-2">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">1</span>
                 <span>
-                  In <strong>Safari</strong>, tap the Share button <Share className="mx-0.5 inline h-4 w-4 align-[-2px]" aria-label="Share" /> in the bar at the bottom
-                  (on newer iPhones tap <strong>⋯</strong> first, then <strong>Share</strong>).
+                  {t("In Safari, tap the Share button")} <Share className="mx-0.5 inline h-4 w-4 align-[-2px]" aria-label={t("Share")} />{" "}
+                  {t("in the bar at the bottom (on newer iPhones tap ⋯ first, then Share).")}
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">2</span>
                 <span>
-                  Scroll down the list and tap <SquarePlus className="mx-0.5 inline h-4 w-4 align-[-2px]" aria-hidden="true" /> <strong>Add to Home Screen</strong>, then{" "}
-                  <strong>Add</strong>.
+                  {t("Scroll down the list and tap")} <SquarePlus className="mx-0.5 inline h-4 w-4 align-[-2px]" aria-hidden="true" />{" "}
+                  <strong>{t("Add to Home Screen")}</strong>, {t("then Add.")}
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">3</span>
                 <span>
-                  Close Safari, open <strong>CreatorLab from its new icon</strong>, sign in, and come back here: the switch appears.
+                  {t("Close Safari, open CreatorLab from its new icon, sign in, and come back here: the switch appears.")}
                 </span>
               </li>
             </ol>
-            <p className="mt-2 text-xs text-pencil">Needs iOS 16.4 or newer (Settings, General, About).</p>
+            <p className="mt-2 text-xs text-pencil">{t("Needs iOS 16.4 or newer (Settings, General, About).")}</p>
           </div>
         ) : state === "unsupported" ? (
-          <p className="text-sm text-ink">This browser does not support notifications. You will still see everything under the bell.</p>
+          <p className="text-sm text-ink">{t("This browser does not support notifications. You will still see everything under the bell.")}</p>
         ) : state === "unavailable" ? (
-          <p className="text-sm text-ink">Phone notifications are not switched on for CreatorLab yet.</p>
+          <p className="text-sm text-ink">{t("Phone notifications are not switched on for CreatorLab yet.")}</p>
         ) : state === "blocked" ? (
-          <p className="text-sm text-ink">Notifications are blocked for CreatorLab in your browser settings. Allow them there, then come back.</p>
+          <p className="text-sm text-ink">{t("Notifications are blocked for CreatorLab in your browser settings. Allow them there, then come back.")}</p>
         ) : state === "on" ? (
           <button type="button" onClick={turnOff} disabled={busy} className="sk-btn min-h-[44px] px-4 text-sm">
-            {busy ? "..." : "Turn off on this device"}
+            {busy ? "..." : t("Turn off on this device")}
           </button>
         ) : (
           <button type="button" onClick={turnOn} disabled={busy} className="sk-btn-ink min-h-[44px] px-4 text-sm">
-            {busy ? "..." : "Turn on for this device"}
+            {busy ? "..." : t("Turn on for this device")}
           </button>
         )}
         {message && (
           <p role="status" className="mt-2 text-sm text-ink">
-            {message}
+            {tx(message)}
           </p>
         )}
       </div>

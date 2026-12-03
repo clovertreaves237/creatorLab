@@ -11,6 +11,8 @@ import { ActivityTracker } from "@/components/activity/ActivityTracker";
 import { Suspense } from "react";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme/themes";
 import { siteUrl } from "@/lib/site-url";
+import { LanguageProvider } from "@/components/i18n/LanguageProvider";
+import { getLang } from "@/lib/i18n/server";
 
 const sans = Archivo({
   subsets: ["latin"],
@@ -54,18 +56,20 @@ export const metadata: Metadata = {
 
 export const viewport = { themeColor: "#FAFAF8" };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const lang = await getLang();
   return (
-    <html lang="en" data-theme="sketchbook" suppressHydrationWarning className={`${sans.variable} ${serif.variable}`}>
+    <html lang={lang} data-theme="sketchbook" suppressHydrationWarning className={`${sans.variable} ${serif.variable}`}>
       <head>
         {/* Applies the saved site theme before the first paint */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body className="flex flex-col min-h-screen">
+        <LanguageProvider initialLang={lang}>
         <HandDrawnFilters />
         <Suspense fallback={null}>
           <ActivityTracker />
@@ -76,6 +80,7 @@ export default function RootLayout({
         {/* Phase 5: feedback window and first-time tour, available on every page */}
         <FeedbackDialog />
         <FirstRunTour />
+        </LanguageProvider>
       </body>
     </html>
   );

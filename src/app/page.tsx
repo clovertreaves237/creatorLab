@@ -19,6 +19,7 @@ import { PlanCards } from "@/components/billing/PlanCards";
 import { parseBillingSettings, planCatalog, type PlanInfo } from "@/lib/payments/logic";
 import { paymentsEnabled } from "@/lib/payments/flag";
 import { Check } from "lucide-react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 const CheckMark = () => <Check className="mt-0.5 h-4 w-4 shrink-0 text-score" strokeWidth={3} />;
 const DEFAULT_SETTINGS = parseBillingSettings([]);
@@ -39,7 +40,7 @@ const FAQ = [
   },
   {
     q: "Where does the “Why this worked” analysis come from?",
-    a: "Gemini reads the video's public numbers and title and explains the likely reasons it performed. Every breakdown carries the note: interpretation based on public data, not verified by watching the video.",
+    a: "For YouTube videos, Gemini studies the video itself (what is said and shown) together with its public numbers. For TikTok videos it uses the caption, thumbnail and public numbers, and the breakdown says clearly that it is a limited analysis. Every reason shows the evidence it rests on.",
   },
   {
     q: "How is my personal research data protected?",
@@ -57,6 +58,7 @@ const FAQ = [
 
 export default function HomePage() {
   const router = useRouter();
+  const { t, tx, lang } = useLanguage();
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const [authGateFeature, setAuthGateFeature] = useState("access creator intelligence");
   const [faqOpenIndex, setFaqOpenIndex] = useState<number | null>(null);
@@ -106,30 +108,29 @@ export default function HomePage() {
         />
 
         <div className="relative mx-auto max-w-5xl text-center flex flex-col items-center">
-          <span className="sk-pill mb-10 text-sm">Short-form creator intelligence</span>
+          <span className="sk-pill mb-10 text-sm">{t("Short-form creator intelligence")}</span>
 
           <h1 className="relative text-5xl sm:text-7xl md:text-[96px] font-extrabold leading-[1.05]">
-            Create viral
+            {t("Create viral")}
             <br />
-            <span className="hl-sky">short-form videos.</span>
-            <DrawnArrow label="Start here!" className="absolute -right-32 top-2" />
+            <span className="hl-sky">{t("short-form videos.")}</span>
+            <DrawnArrow label={t("Start here!")} className="absolute -right-32 top-2" />
           </h1>
 
           <p className="mt-10 max-w-2xl text-lg sm:text-[22px] leading-relaxed text-pencil">
-            Learn what works on TikTok and YouTube. Study the top creators in your niche, find this
-            week&apos;s topics, and turn your own notes into a 120-second script.
+            {t("Learn what works on TikTok and YouTube. Study the top creators in your niche, find this week's topics, and write your own scripts with the Creator Engine, from 15 seconds to 30 minutes.")}
           </p>
 
           <div className="mt-12 flex flex-col sm:flex-row items-center gap-5">
             <Link href="/signup" className="sk-btn px-10 py-4 text-lg">
-              Get Started
+              {t("Get Started")}
               <ArrowRight className="h-5 w-5" />
             </Link>
             <Link
               href="/signin"
               className="text-base font-medium text-ink underline underline-offset-[6px] decoration-2 decoration-line hover:decoration-ink"
             >
-              I already have an account
+              {t("I already have an account")}
             </Link>
           </div>
         </div>
@@ -139,19 +140,17 @@ export default function HomePage() {
       <section id="features" className="px-4 sm:px-8 py-24 sm:py-28">
         <div className="mx-auto max-w-6xl">
           <h2 className="text-center text-4xl sm:text-5xl mb-16 sm:mb-20">
-            The <Highlight color="yellow">Toolkit</Highlight>
+            {lang === "fr" ? "La " : "The "}<Highlight color="yellow">{t("Toolkit")}</Highlight>
           </h2>
           <div className="grid gap-10 md:grid-cols-3">
-            <SketchCard title="Curated Creators" icon={<Users className="h-6 w-6" />}>
-              9 TikTok and 9 YouTube creators in every niche, hand-picked by our curators against
-              written criteria.
+            <SketchCard title={t("Curated Creators")} icon={<Users className="h-6 w-6" />}>
+              {t("9 TikTok and 9 YouTube creators in every niche, hand-picked by our curators against written criteria.")}
             </SketchCard>
-            <SketchCard title="Fresh Topics" icon={<Search className="h-6 w-6" />} delay={0.08}>
-              Search any topic and get up to 10 results from the last 7 days, most recent first.
+            <SketchCard title={t("Fresh Topics")} icon={<Search className="h-6 w-6" />} delay={0.08}>
+              {t("Search any topic and get up to 10 results from the last 7 days, most recent first.")}
             </SketchCard>
-            <SketchCard title="Ready Scripts" icon={<FileText className="h-6 w-6" />} delay={0.16}>
-              Paste your notes and get a script of up to 120 seconds, built from our written
-              training rules.
+            <SketchCard title={t("Ready Scripts")} icon={<FileText className="h-6 w-6" />} delay={0.16}>
+              {t("Ask the Creator Engine for a script of any length, from 15 seconds to 30 minutes, built from our written training rules.")}
             </SketchCard>
           </div>
         </div>
@@ -160,54 +159,54 @@ export default function HomePage() {
       {/* ── 3. Sticky note ──────────────────────────────────── */}
       <section className="bg-paper px-4 sm:px-8 py-24 sm:py-28">
         <StickyNote
-          quote="Your research notes are sent to Gemini for one request and then discarded. We never store them."
-          author="Our privacy promise"
-          role="Cameroon Law No. 2024/017"
+          quote={t("Your Creator Engine chats are private to you. Delete any chat at any time; they are never used to improve CreatorLab without your permission.")}
+          author={t("Our privacy promise")}
+          role={t("Cameroon Law No. 2024/017")}
         />
       </section>
 
       {/* ── 4. Checklist + tape ─────────────────────────────── */}
       <section id="how-it-works" className="pt-20 sm:pt-24">
         <ul className="mx-auto max-w-3xl px-4 sm:px-8 mb-24">
-          <HandCheckItem>Pick your niches: 3 live today, more coming soon</HandCheckItem>
-          <HandCheckItem>Study the top creators on TikTok and YouTube</HandCheckItem>
-          <HandCheckItem>See why a video worked, from its public numbers</HandCheckItem>
-          <HandCheckItem>Write and edit your own 120-second script</HandCheckItem>
+          <HandCheckItem>{t("Pick your niches: 3 live today, more coming soon")}</HandCheckItem>
+          <HandCheckItem>{t("Study the top creators on TikTok and YouTube")}</HandCheckItem>
+          <HandCheckItem>{t("See why a video worked, with the evidence behind each reason")}</HandCheckItem>
+          <HandCheckItem>{t("Write and edit your own scripts, from 15 seconds to 30 minutes")}</HandCheckItem>
         </ul>
-        <TapeBanner items={ALLOWED_NICHES.map((n) => n.name)} />
+        <TapeBanner items={ALLOWED_NICHES.map((n) => tx(n.name))} />
       </section>
 
       {/* ── 5. Image cards ──────────────────────────────────── */}
       <section className="px-4 sm:px-8 py-24 sm:py-28">
         <div className="mx-auto max-w-6xl">
           <h2 className="text-center text-4xl sm:text-6xl mb-16 sm:mb-20">
-            See <Highlight color="pink">why it worked.</Highlight>
+            {t("See")} <Highlight color="pink">{t("why it worked.")}</Highlight>
           </h2>
           <div className="grid gap-12 md:grid-cols-2">
             <FrameCard
-              title="Why this worked"
-              body="Open any curated video and get a short breakdown of its hook, pacing and audience trigger."
+              title={t("Why this worked")}
+              body={t("Open any curated video and get a short breakdown of its hook, pacing and audience trigger.")}
             >
               <div className="w-full max-w-sm space-y-3 text-left">
                 <div className="flex items-center justify-between rounded-md border-2 border-ink bg-white px-4 py-3">
-                  <span className="font-bold">Branding &amp; Marketing</span>
-                  <span className="hl-mint text-sm font-bold">10.4x outlier</span>
+                  <span className="font-bold">{tx("Branding & Marketing")}</span>
+                  <span className="hl-mint text-sm font-bold">{t("10.4x outlier")}</span>
                 </div>
                 <div className="rounded-md border-2 border-ink bg-white px-4 py-3 text-sm leading-relaxed">
-                  <p className="font-bold mb-1">Why this worked</p>
-                  <p className="text-pencil">A clear promise in the first 3 seconds, then one idea per cut.</p>
+                  <p className="font-bold mb-1">{t("Why this worked")}</p>
+                  <p className="text-pencil">{t("A clear promise in the first 3 seconds, then one idea per cut.")}</p>
                 </div>
               </div>
             </FrameCard>
             <FrameCard
-              title="Your script"
-              body="Timed beats you can edit right in the app, then copy straight into your shoot notes."
+              title={t("Your script")}
+              body={t("Timed beats you can edit right in the app, then copy straight into your shoot notes.")}
             >
               <div className="w-full max-w-sm rounded-md border-2 border-ink bg-white px-5 py-4 text-left text-sm leading-7">
-                <p><span className="font-bold">[0:00 – 0:03] HOOK:</span> <span className="text-pencil">Most brands in Douala…</span></p>
-                <p><span className="font-bold">[0:03 – 0:25] CONTEXT:</span> <span className="text-pencil">Here&apos;s what changed…</span></p>
-                <p><span className="font-bold">[0:25 – 1:45] STORY:</span> <span className="text-pencil">Three steps…</span></p>
-                <p><span className="font-bold">[1:45 – 2:00] CTA:</span> <span className="text-pencil">Follow for part 2.</span></p>
+                <p><span className="font-bold">[0:00 – 0:03] HOOK:</span> <span className="text-pencil">{t("Most brands in Douala…")}</span></p>
+                <p><span className="font-bold">[0:03 – 0:25] CONTEXT:</span> <span className="text-pencil">{t("Here's what changed…")}</span></p>
+                <p><span className="font-bold">[0:25 – 1:45] STORY:</span> <span className="text-pencil">{t("Three steps…")}</span></p>
+                <p><span className="font-bold">[1:45 – 2:00] CTA:</span> <span className="text-pencil">{t("Follow for part 2.")}</span></p>
               </div>
             </FrameCard>
           </div>
@@ -256,7 +255,15 @@ export default function HomePage() {
       <section id="faq" className="px-4 sm:px-8 py-24 sm:py-28">
         <div className="mx-auto max-w-4xl">
           <h2 className="text-center text-4xl sm:text-5xl mb-16 sm:mb-20">
-            The <Highlight color="peach">Scribbled</Highlight> FAQ.
+            {lang === "fr" ? (
+              <>
+                La FAQ <Highlight color="peach">griffonnée</Highlight>.
+              </>
+            ) : (
+              <>
+                The <Highlight color="peach">Scribbled</Highlight> FAQ.
+              </>
+            )}
           </h2>
           <div className="space-y-8">
             {FAQ.map((item, idx) => {
@@ -269,10 +276,10 @@ export default function HomePage() {
                     aria-expanded={open}
                     className="flex w-full items-center justify-between gap-6 px-8 py-8 text-left"
                   >
-                    <span className="text-xl sm:text-2xl font-bold">{item.q}</span>
+                    <span className="text-xl sm:text-2xl font-bold">{t(item.q)}</span>
                     {open ? <Minus className="h-6 w-6 shrink-0" /> : <Plus className="h-6 w-6 shrink-0" />}
                   </button>
-                  {open && <p className="px-8 pb-8 -mt-2 text-lg leading-relaxed text-pencil">{item.a}</p>}
+                  {open && <p className="px-8 pb-8 -mt-2 text-lg leading-relaxed text-pencil">{t(item.a)}</p>}
                 </div>
               );
             })}
@@ -285,14 +292,14 @@ export default function HomePage() {
         <div className="sk-card mx-auto flex max-w-4xl flex-col items-start gap-6 p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
           <div>
             <h2 className="text-3xl sm:text-4xl">
-              Know short-form? <span className="hl-sky">Curate with us.</span>
+              {t("Know short-form?")} <span className="hl-sky">{t("Curate with us.")}</span>
             </h2>
             <p className="mt-3 max-w-xl text-lg text-pencil">
-              Curators pick the creators and videos our users learn from. See what we look for and how to apply.
+              {t("Curators pick the creators and videos our users learn from. See what we look for and how to apply.")}
             </p>
           </div>
           <Link href="/become-a-curator" className="sk-btn shrink-0 px-8 py-4 text-base">
-            Curator criteria
+            {t("Curator criteria")}
             <ArrowRight className="h-5 w-5" />
           </Link>
         </div>
@@ -302,28 +309,28 @@ export default function HomePage() {
       <section className="px-4 sm:px-8 pt-8 pb-28">
         <div className="mx-auto max-w-6xl">
           <h2 className="text-center text-4xl sm:text-5xl mb-6">
-            Your <Highlight color="sky">Niches.</Highlight>
+            {t("Your")} <Highlight color="sky">{t("Niches.")}</Highlight>
           </h2>
           <p className="text-center text-lg text-pencil mb-16 max-w-xl mx-auto">
-            Curated African creators and tailored training rules in each one.
+            {t("Curated African creators and tailored training rules in each one.")}
           </p>
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
             {ALLOWED_NICHES.map((niche) => (
               <button
                 key={niche.id}
                 type="button"
-                onClick={() => triggerAuthGate(`explore ${niche.name}`)}
+                onClick={() => triggerAuthGate(t("explore {niche}", { niche: tx(niche.name) }))}
                 className="sk-card group flex flex-col gap-4 p-8 text-left"
               >
                 <span className="flex items-center justify-between gap-3">
-                  <span className="text-xl font-bold">{niche.name}</span>
+                  <span className="text-xl font-bold">{tx(niche.name)}</span>
                   {niche.status === "live" ? (
-                    <span className="hl-yellow text-xs font-bold uppercase">Live</span>
+                    <span className="hl-yellow text-xs font-bold uppercase">{t("Live")}</span>
                   ) : (
-                    <span className="rounded border border-line px-1.5 py-0.5 text-xs font-bold uppercase text-pencil">Coming soon</span>
+                    <span className="rounded border border-line px-1.5 py-0.5 text-xs font-bold uppercase text-pencil">{t("Coming soon")}</span>
                   )}
                 </span>
-                <span className="text-base leading-relaxed text-pencil flex-1">{niche.description}</span>
+                <span className="text-base leading-relaxed text-pencil flex-1">{tx(niche.description)}</span>
                 <span className="flex items-center justify-between pt-2 text-sm font-semibold">
                   9 TikTok &middot; 9 YouTube
                   <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
