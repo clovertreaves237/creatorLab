@@ -23,6 +23,22 @@ Newest entries at the top of each section.
 
 ## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
 
+### 2026-12-03: catch-up migration, code checks, phone-width sweep
+- **Migration 15** `supabase/migrations/20261208000001_catch_up_atomic_limit_analysis_cache.sql` (not yet applied):
+  the function part of the never-applied migration 7 (atomic daily script limit: `reserve_script_slot`,
+  `release_script_slot`, index, `payments.checkout_url`) and all of migration 9 (`video_analyses` cache). Deliberately
+  leaves out migration 7's removal of public video/creator reads (the outlier feed needs them while
+  `SUPABASE_SERVICE_ROLE_KEY` is unset). The cache only fills once the service key is set; until then nothing changes.
+  The app already calls these functions and does not double-record requests (`recordRequestIfNeeded`).
+- **ESLint configured** (`eslint.config.mjs`, Next.js core-web-vitals + TypeScript rules; `npm run lint` = `eslint .`,
+  since `next lint` is deprecated). 0 errors; about 100 warnings left (mostly unused imports, hook dependency hints),
+  to clean up gradually. Fixed: an expression-statement in the creators card (`mainVideo && ...` -> `if`); the
+  plain `<a>` in `global-error.tsx` is intentional (the router may be what failed) and marked.
+- **Phone-width sweep** (headless Chrome at 360 px, every public page x 3 themes, custom accent): no sideways scroll,
+  no page errors, accent applied in all themes. Fixed: the "?" of "How can we help?" (Studio Clay) and of the Creator
+  Engine greeting could wrap onto its own line. Signed-in pages still need a manual phone check (no test account
+  in the automated run).
+
 ### 2026-12-03: the 6 old failing tests fixed
 - They described the first "Why this worked" design (the browser sent title, description and stats; a fixed
   "Interpretation based on public data..." note). Since `5e9116d` the feature works differently and better:

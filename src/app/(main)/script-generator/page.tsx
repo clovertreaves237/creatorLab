@@ -607,7 +607,7 @@ function ScriptGeneratorContent() {
             ) : storageMissing ? null : messages.length === 0 ? (
               <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center py-6 text-center">
                 <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">
-                  {firstName ? `${firstName}, what` : "What"} are we making in <span className="hl-yellow">{niche.name}</span>?
+                  {firstName ? `${firstName}, what` : "What"} are we making in <span className="whitespace-nowrap"><span className="hl-yellow">{niche.name}</span>?</span>
                 </h1>
                 <p className="mt-3 max-w-md text-sm text-pencil sm:text-base">
                   Ask for a script, ideas or advice. I remember everything in this chat, so you can build on it: &ldquo;make it shorter&rdquo;, &ldquo;new hook&rdquo;, &ldquo;in French&rdquo;.

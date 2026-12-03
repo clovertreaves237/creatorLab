@@ -34,6 +34,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
               Try again
             </button>
             {/* Plain link: the app router may be what failed */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/" className="sk-btn">
               Home
             </a>

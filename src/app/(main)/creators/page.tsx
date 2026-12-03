@@ -820,7 +820,7 @@ function CreatorsContent() {
                 <button
                   onClick={() => {
                     if (activePlatform === "tiktok") {
-                      mainVideo && handleVideoAction(mainVideo, creator.display_name, creator.profile_url);
+                      if (mainVideo) handleVideoAction(mainVideo, creator.display_name, creator.profile_url);
                     } else if (mainVideo) {
                       // Toggle auto-fit player right inside the same thumbnail frame
                       setInlinePlayingId(inlinePlayingId === mainVideo.id ? null : mainVideo.id);

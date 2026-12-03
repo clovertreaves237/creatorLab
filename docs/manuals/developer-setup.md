@@ -37,7 +37,7 @@ Read first: [System overview](system-overview.md) (how it fits together) and [Pr
 | `npm run build` / `npm start` | production build / serve it |
 | `npm test` | Node test runner over `tests/*.test.mjs` (TypeScript imported directly) |
 | `npx tsc --noEmit` | type-check |
-| `npm run lint` | **not set up**: ESLint was never configured; the command opens a setup prompt |
+| `npm run lint` | ESLint (`eslint.config.mjs`): must show 0 errors; warnings are being cleaned up gradually |
 
 Known test state (Phase 5, 2026-12-02): 194 / 200 pass; 6 video-analysis tests fail since checkpoint `5e9116d`
 (they describe an older analysis feature; see Project history, Open items). Tests are mostly source checks plus pure

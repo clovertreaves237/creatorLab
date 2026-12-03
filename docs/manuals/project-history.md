@@ -68,7 +68,6 @@ Full requirement status for analysts: [Analyst guide](analyst-guide.md#requireme
 |---|---|---|
 | Migration `20261130000001` (atomic script limit) not on live | Two scripts sent at the very same moment could both pass the daily limit | Apply only its function part, not the part that removes public video reads (the outlier feed needs those reads while `SUPABASE_SERVICE_ROLE_KEY` is unset) |
 | Migration `20261202000001` ("Why this worked" cache) not on live | Every analysis is generated fresh (more Gemini calls, slower) | Apply it (additive) |
-| ESLint not configured | `npm run lint` only opens a setup prompt | Add an ESLint config (owner decision) |
 | `SUPABASE_SERVICE_ROLE_KEY` not set locally | Some server reads fall back to the user's own access; payments need it when re-enabled | Set it on Vercel before re-enabling payments |
 | Old `README.md` / unused landing components with old copy | Confusing for newcomers | Root README rewritten (2026-12-02); `FaqSection.tsx` / `TestimonialsSection.tsx` still unused |
 | Thumbs choice not shown again after reopening a chat | Cosmetic (it is saved) | Load ratings with the chat |

@@ -130,7 +130,9 @@ export function HelpCenter() {
       </span>
       <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
         {name ? `${name}, how can we ` : "How can we "}
-        <span className="hl-yellow">help</span>?
+        <span className="whitespace-nowrap">
+          <span className="hl-yellow">help</span>?
+        </span>
       </h1>
 
       <label className="relative mt-6 block">
