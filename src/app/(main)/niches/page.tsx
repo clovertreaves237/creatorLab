@@ -80,6 +80,7 @@ export default function NichesPage() {
     }
 
     loadUserPreferences();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the Supabase browser client is a stable singleton
   }, []);
 
   // FR-9 & FR-12: Toggle saved niche preference

@@ -27,6 +27,6 @@ export function ThumbImage({ src, alt, sizes, priority = false, className = "" }
   if (optimizable(src)) {
     return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={`object-cover ${className}`} />;
   }
-  // eslint-disable-next-line @next/next/no-img-element
+   
   return <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} decoding="async" className={`h-full w-full object-cover ${className}`} />;
 }

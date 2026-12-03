@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Globe, Menu, X, User, LogOut, Settings, ChevronDown, CheckCircle2, Bookmark, ClipboardList, ShieldCheck, CreditCard, MessageSquarePlus, Megaphone } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
@@ -14,7 +14,6 @@ import { PreviewBadge } from "@/components/layout/PreviewBadge";
 import { openFeedback } from "@/components/feedback/FeedbackDialog";
 
 export function Header() {
-  const router = useRouter();
   const pathname = usePathname();
   const supabase = createClient();
 
@@ -99,6 +98,7 @@ export function Header() {
       authListener?.subscription?.unsubscribe();
       document.removeEventListener("mousedown", handleClickOutside);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the Supabase browser client is a stable singleton
   }, []);
 
   const handleSignOut = async () => {

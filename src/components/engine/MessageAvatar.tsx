@@ -15,7 +15,7 @@ export function UserAvatar({ name, avatarUrl, size = 32 }: { name: string | null
   const style = { width: size, height: size };
   if (avatarUrl && !broken) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
+       
       <img
         src={avatarUrl}
         alt=""

@@ -181,7 +181,7 @@ function synthesizeVideoAnalysis(args: {
   likes: number | null;
   comments: number | null;
 }): VideoAnalysisResult {
-  const { videoId, title, summarizedDescription, durationSeconds, views, likes, comments } = args;
+  const { videoId, title, durationSeconds, likes, comments } = args;
 
   const summary = `The video leverages a high-tension question framework focused on "${title}", structured over a concise ${Math.floor(
     durationSeconds / 60

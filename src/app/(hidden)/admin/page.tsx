@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { RefreshCw, Users, AlertTriangle, CheckCircle2, GitBranch, Lock, Clock, Key, PenLine, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -13,8 +12,6 @@ import { AnnouncementsPanel } from "@/components/admin/AnnouncementsPanel";
 import { LogoMark } from "@/components/brand/Logo";
 
 export default function AdminDashboardPage() {
-  const supabase = createClient();
-
   // Active sub-section
   const [activeTab, setActiveTab] = useState<
     "overview" | "users" | "curators" | "announce" | "learning" | "feedback" | "settings" | "refresh" | "audit" | "governance" | "gemini"
@@ -53,10 +50,6 @@ export default function AdminDashboardPage() {
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [roleChangeSuccess, setRoleChangeSuccess] = useState<string | null>(null);
 
-  // Audit Log State (FR-50, FR-51)
-  const [auditLogs, setAuditLogs] = useState<any[]>([]);
-  const [loadingLogs, setLoadingLogs] = useState(false);
-
   // General Notification
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -76,28 +69,13 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // Load Audit Logs (FR-50, FR-51)
-  const fetchAuditLogs = async () => {
-    setLoadingLogs(true);
-    try {
-      const res = await fetch("/api/admin/audit-log");
-      const data = await res.json();
-      if (res.ok) {
-        setAuditLogs(data.logs || []);
-      }
-    } catch (err) {
-      console.warn("Failed to fetch audit logs:", err);
-    } finally {
-      setLoadingLogs(false);
-    }
-  };
-
   useEffect(() => {
     // Messages belong to the tab they came from
     setErrorMsg(null);
     setRoleChangeSuccess(null);
     if (activeTab === "users") fetchUsers();
     if (activeTab === "gemini") fetchGeminiConfig();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the tab changes; fetchUsers reads the current search box on purpose
   }, [activeTab]);
 
   const fetchGeminiConfig = async () => {

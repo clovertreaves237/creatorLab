@@ -12,6 +12,9 @@ const config = [
     rules: {
       // The codebase uses `any` at API boundaries on purpose (JSON from the database and Gemini)
       "@typescript-eslint/no-explicit-any": "off",
+      // Thumbnails and photos come from YouTube, TikTok and Supabase storage (and local previews of a picked file);
+      // next/image would need every host configured and adds nothing for those
+      "@next/next/no-img-element": "off",
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
     },
   },

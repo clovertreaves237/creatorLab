@@ -87,8 +87,6 @@ export default function ProfilePage() {
   const [deleteScheduled, setDeleteScheduled] = useState(false);
   const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
 
-  // Script copy state
-  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Load Profile & Analytics Data
   useEffect(() => {
@@ -236,12 +234,6 @@ export default function ProfilePage() {
     await supabase.auth.signOut();
     router.push("/");
     router.refresh();
-  };
-
-  const handleCopyScript = (scriptText: string, id: string) => {
-    navigator.clipboard.writeText(scriptText);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
   };
 
   if (loading) {

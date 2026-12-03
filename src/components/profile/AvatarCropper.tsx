@@ -113,7 +113,7 @@ export function AvatarCropper({ file, onCancel, onDone }: { file: File; onCancel
           }}
         >
           {src && img ? (
-            // eslint-disable-next-line @next/next/no-img-element
+             
             <img
               src={src}
               alt=""

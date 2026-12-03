@@ -838,7 +838,7 @@ function synthesizeRuleScript(args: {
   repeatCount?: number;
   attempt?: number;
 }): ScriptGenerationResult {
-  const { rules, topic, notes, pastHooks = [], targetDuration = 120, repeatCount = 0, attempt = 1 } = args;
+  const { rules, topic, notes, targetDuration = 120, repeatCount = 0, attempt = 1 } = args; // pastHooks: only used by the Gemini writer
   const nicheId = rules.nicheId;
 
   const intent = detectUserIntent(topic, notes);

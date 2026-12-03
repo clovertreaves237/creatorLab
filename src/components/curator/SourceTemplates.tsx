@@ -197,7 +197,7 @@ export function SourceTemplates({
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
             <div className="flex items-center gap-3">
               {g.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
+                 
                 <img src={g.avatarUrl} alt="" className="h-11 w-11 rounded-full border-2 border-ink object-cover" />
               ) : (
                 <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink bg-paper-deep text-sm font-bold">
@@ -233,7 +233,7 @@ export function SourceTemplates({
             {g.videos.map((v) => (
               <li key={v.videoId} className="flex flex-wrap items-center gap-4 py-3">
                 {v.thumbnailUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
+                   
                   <img src={v.thumbnailUrl} alt="" className="aspect-video w-28 rounded-md border border-line object-cover" />
                 ) : (
                   <span className="flex aspect-[9/16] w-12 items-center justify-center rounded-md border border-dashed border-ink text-[10px] text-pencil">

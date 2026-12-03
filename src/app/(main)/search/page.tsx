@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useState, useEffect, useCallback } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ALLOWED_NICHES, getNicheById } from "@/lib/constants/niches";
 import { SearchResultItem, SourceGroup, SourceType } from "@/lib/types/search";
 import { Search, Calendar, ExternalLink, PenLine, Filter, ArrowRight, ShieldCheck, FileText, Radio, BookOpen, Film, Mail, Loader2, Copy, Check } from "lucide-react";
@@ -11,7 +11,6 @@ import { track } from "@/lib/activity/track";
 import { useMyNiches } from "@/lib/personalization/useMyNiches";
 
 function SearchContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const initialQuery = searchParams.get("topic") || searchParams.get("q") || "";
@@ -67,6 +66,7 @@ function SearchContent() {
 
   useEffect(() => {
     fetchResults(query, selectedNiche, selectedType);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- typing does not search; the query runs on submit or when filters change
   }, [fetchResults, selectedNiche, selectedType]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {

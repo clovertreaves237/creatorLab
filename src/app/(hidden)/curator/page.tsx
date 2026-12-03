@@ -240,11 +240,10 @@ export default function CuratorPortalPage() {
 
   useEffect(() => {
     loadCreators();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load once when the niche changes
   }, [selectedNiche]);
 
-  // Edit / remove existing creators (soft delete through the curator API, recorded in the audit log)
-  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
-  const [listMessage, setListMessage] = useState<string | null>(null);
+  // Edit an existing creator (removing and restoring happens in the creator list, CreatorList.tsx)
 
   const handleEditExistingCreator = (c: any) => {
     setCreatorId(c.id);
@@ -257,21 +256,6 @@ export default function CuratorPortalPage() {
     setCuratedBy(c.curated_by || activeCuratorProfile);
     setCuratedOn(c.curated_on || new Date().toISOString().split("T")[0]);
     setActiveTab("add-creator");
-  };
-
-  const handleRemoveCreator = async (id: string) => {
-    setListMessage(null);
-    try {
-      const res = await fetch(`/api/curator/creators?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || "Could not remove this creator.");
-      setListMessage("Creator removed.");
-      await loadCreators();
-    } catch (e: any) {
-      setListMessage(e.message);
-    } finally {
-      setConfirmRemoveId(null);
-    }
   };
 
   // Toggle criteria checkbox
@@ -852,7 +836,7 @@ export default function CuratorPortalPage() {
               {/* Preview of what users will see on the card */}
               {thumbnailUrl && (
                 <div className="flex items-start gap-4 pt-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  { }
                   <img
                     src={thumbnailUrl}
                     alt="Card thumbnail preview"

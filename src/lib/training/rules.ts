@@ -49,7 +49,7 @@ async function loadNicheTrainingPack(safeNicheId: NicheId): Promise<NicheTrainin
     if (fs.existsSync(coreStructPath)) {
       coreStructure = fs.readFileSync(coreStructPath, "utf-8");
     }
-  } catch (e) {
+  } catch {
     // fallback
   }
 
@@ -59,7 +59,7 @@ async function loadNicheTrainingPack(safeNicheId: NicheId): Promise<NicheTrainin
     if (fs.existsSync(hooksPath)) {
       hookFrameworks = fs.readFileSync(hooksPath, "utf-8");
     }
-  } catch (e) {
+  } catch {
     // fallback
   }
 
@@ -70,7 +70,7 @@ async function loadNicheTrainingPack(safeNicheId: NicheId): Promise<NicheTrainin
     if (fs.existsSync(ctaPath)) {
       ctaRules = fs.readFileSync(ctaPath, "utf-8");
     }
-  } catch (e) {
+  } catch {
     // fallback
   }
 
@@ -83,7 +83,7 @@ async function loadNicheTrainingPack(safeNicheId: NicheId): Promise<NicheTrainin
     } else if (fs.existsSync(nicheConnPath)) {
       connectorRules = fs.readFileSync(nicheConnPath, "utf-8");
     }
-  } catch (e) {
+  } catch {
     // fallback
   }
 

@@ -69,4 +69,3 @@ Full requirement status for analysts: [Analyst guide](analyst-guide.md#requireme
 |---|---|---|
 | `SUPABASE_SERVICE_ROLE_KEY` not set locally | Some server reads fall back to the user's own access; the "Why this worked" cache stays empty; payments need it when re-enabled | Set it on Vercel before re-enabling payments |
 | Old `README.md` / unused landing components with old copy | Confusing for newcomers | Root README rewritten (2026-12-02); `FaqSection.tsx` / `TestimonialsSection.tsx` still unused |
-| Thumbs choice not shown again after reopening a chat | Cosmetic (it is saved) | Load ratings with the chat |

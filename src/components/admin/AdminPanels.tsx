@@ -235,6 +235,7 @@ export function UserDetail({
       window.removeEventListener("focus", onFocus);
       clearInterval(timer);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load once per user; refreshed by the timer and focus handlers
   }, [userId]);
 
   const act = async (action: Parameters<typeof onUpdateRole>[1], invitationId?: string) => {
@@ -591,6 +592,7 @@ export function SettingsPanel() {
   };
   useEffect(() => {
     load();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load settings once when the panel opens
   }, []);
 
   const saveLimit = async () => {

@@ -15,6 +15,8 @@ export interface ScriptMeta {
   sections?: Array<{ timingMark: string; sectionName: string; content: string }>;
   hint?: string | null;
   script_id?: string | null;
+  /** The user's saved thumbs (added when a chat is loaded) */
+  rating?: number | null;
 }
 
 /**
@@ -28,7 +30,7 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
   const [copied, setCopied] = useState(false);
   const sections = meta.sections || [];
   // Phase 4 signals: thumbs up / down and "copied" (only on the user's own saved script)
-  const [rating, setRating] = useState<0 | 1 | -1>(0);
+  const [rating, setRating] = useState<0 | 1 | -1>(meta.rating === 1 ? 1 : meta.rating === -1 ? -1 : 0);
   const sendFeedback = (body: { rating?: 0 | 1 | -1; copied?: true }) => {
     if (!meta.script_id) return;
     fetch("/api/scripts/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ script_id: meta.script_id, ...body }) }).catch(() => {});

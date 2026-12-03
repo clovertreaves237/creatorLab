@@ -9,7 +9,7 @@ import * as THREE from 'three';
 function SketchyShape({ position, rotation, type }: { position: [number, number, number], rotation: [number, number, number], type: 'box' | 'cone' | 'sphere' }) {
     const meshRef = useRef<THREE.Mesh>(null);
 
-    useFrame((state) => {
+    useFrame((_state) => {
         if (!meshRef.current) return;
         // Jittery animation to simulate "boiling" lines in hand-drawn animation
         meshRef.current.rotation.x += 0.01;

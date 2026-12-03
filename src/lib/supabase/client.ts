@@ -73,7 +73,7 @@ export function createClient() {
         };
       },
 
-      async signInWithPassword({ email, password }: any) {
+      async signInWithPassword({ email }: any) {
         if (typeof window !== "undefined") {
           const existing = JSON.parse(localStorage.getItem("creatorlab_users") || "[]");
           const found = existing.find((u: any) => u.email === email);

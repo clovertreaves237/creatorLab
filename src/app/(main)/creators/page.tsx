@@ -74,7 +74,7 @@ function CreatorsContent() {
   
   // Dynamic Curated Creators loaded from Curator Portal (FR-44 & FR-45)
   // Custom mock cards are flagged out; only curators' entries appear
-  const [curatedList, setCuratedList] = useState<CreatorData[]>([]);
+  const [, setCuratedList] = useState<CreatorData[]>([]);
   const [loadingCurated, setLoadingCurated] = useState<boolean>(true);
   const supabase = createClient();
 
@@ -96,6 +96,7 @@ function CreatorsContent() {
       setSavedLoaded(true);
     }
     loadSaved();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the Supabase browser client is a stable singleton
   }, []);
 
   // Personalisation: only the niches the user picked. Opening another niche sends them to their first one.
@@ -282,7 +283,7 @@ function CreatorsContent() {
   // Video Click Behavior:
   // TikTok: Click thumbnail opens creator's TikTok video/page directly in new tab.
   // YouTube: Click thumbnail pulls the video directly into the on-page embedded VideoModal frame (and supports inline frame playback).
-  const handleVideoAction = (video: VideoData, creatorName: string, creatorProfileUrl: string) => {
+  const handleVideoAction = (video: VideoData, creatorName: string, _creatorProfileUrl: string) => {
     track("video_played", { nicheId: currentNicheId, target: video.title, metadata: { creator: creatorName, platform: activePlatform } });
     // Both platforms play on the page; the TikTok link under the thumbnail still opens TikTok itself
     setSelectedVideo({ video, creatorName });

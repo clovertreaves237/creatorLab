@@ -27,7 +27,17 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     console.error("[chats] messages:", mErr.message);
     return NextResponse.json({ error: "Could not load this chat." }, { status: 500 });
   }
-  return NextResponse.json({ chat: { ...chat, usage: usageOf(chat) }, messages: messages || [] });
+  return NextResponse.json({ chat: { ...chat, usage: usageOf(chat) }, messages: await withRatings(db, messages || []) });
+}
+
+/** Adds the user's saved thumbs (script_feedback.rating) to each script message, so reopened chats show them. */
+async function withRatings(db: Awaited<ReturnType<typeof createClient>>, messages: any[]) {
+  const ids = messages.map((m) => m?.meta?.script_id).filter((v): v is string => typeof v === "string" && isUuid(v));
+  if (!ids.length) return messages;
+  const { data, error } = await db.from("script_feedback").select("script_id, rating").in("script_id", ids);
+  if (error || !data?.length) return messages; // table missing or no ratings: show as before
+  const rating = new Map((data as Array<{ script_id: string; rating: number | null }>).map((r) => [r.script_id, r.rating]));
+  return messages.map((m) => (m?.meta?.script_id && rating.has(m.meta.script_id) ? { ...m, meta: { ...m.meta, rating: rating.get(m.meta.script_id) ?? 0 } } : m));
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {

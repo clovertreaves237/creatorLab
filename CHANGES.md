@@ -23,6 +23,18 @@ Newest entries at the top of each section.
 
 ## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
 
+### 2026-12-03: thumbs shown again in reopened chats; code checks fully clean
+- **Thumbs up/down are shown again** when a chat is reopened: `GET /api/chats/:id` adds each script's saved rating
+  (`script_feedback`) to the message, and the buttons start from it (`ScriptMessage.tsx`). Nothing changes when the
+  table is missing or nothing was rated.
+- **Account Settings** (menu, privacy policy, terms) now opens Profile > **Settings** directly (it used to land on
+  the profile overview); `/account` is a server redirect instead of a page that only redirected.
+- **Lint: 0 errors, 0 warnings.** Removed dead code: the admin page's old audit-log loader (the Audit tab uses
+  `AuditLogTable`), the curator page's old remove handlers (removing/restoring is in `CreatorList`), the profile's
+  unused copy handler, unused routers and variables. Intentional cases are marked with a reason (hooks that load
+  once; plain `<img>` for YouTube/TikTok/Supabase pictures, rule off in `eslint.config.mjs`).
+- `npm test` 210 / 210.
+
 ### 2026-12-03: stale error messages in the admin portal
 - Admin > Curator Activity: after one failed load, the red error stayed even when a later reload worked. Now cleared
   on every reload.

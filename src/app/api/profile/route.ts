@@ -6,7 +6,7 @@ import { getPlan } from "@/lib/payments/server";
 import { OPEN_PLAN, paymentsEnabled } from "@/lib/payments/flag";
 import { getUserGeneratedScripts, getOperationsAnalytics } from "@/lib/scripts/storage";
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -174,7 +174,7 @@ export async function POST(request: NextRequest) {
     const { firstName, lastName, displayName } = body;
 
     // Update Supabase Auth user metadata
-    const { data: updatedUser, error: updateError } = await supabase.auth.updateUser({
+    const { error: updateError } = await supabase.auth.updateUser({
       data: {
         first_name: firstName,
         last_name: lastName,
@@ -201,7 +201,7 @@ export async function POST(request: NextRequest) {
           updated_at: new Date().toISOString(),
         })
         .eq("id", user.id);
-    } catch (e) {
+    } catch {
       // ignore
     }
 

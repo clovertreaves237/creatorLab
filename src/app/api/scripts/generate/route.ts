@@ -336,7 +336,7 @@ export async function GET(request: NextRequest) {
       hasHistory: history.length > 0,
       filter,
     });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json({ history: [], hasHistory: false });
   }
 }
