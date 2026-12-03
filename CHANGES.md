@@ -24,7 +24,7 @@ Newest entries at the top of each section.
 ## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
 
 ### 2026-12-03: managed FAQ (owner request: "the landing page displays what's true about this site")
-**Database step:** apply `supabase/migrations/20261209000001_faqs.sql` (migration 16; CHECK row both `true`).
+**Database:** `supabase/migrations/20261209000001_faqs.sql` (migration 16) applied on live 2026-12-03 (CHECK row both `true`); the site now reads the FAQ from the database.
 - **What it is:** the frequently asked questions on the landing page and in the Help Center now come from the
   database and are managed by admins in a new **Admin portal > FAQ** tab: add, edit (English required, French
   optional in pairs), choose where it shows (landing, Help Center or both), reorder, hide/show, delete, and
