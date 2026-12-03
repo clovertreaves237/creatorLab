@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CONTACT_EMAIL, LEGAL_LAST_UPDATED } from "@/lib/constants/legal";
+import { getLang } from "@/lib/i18n/server";
 
 export interface LegalSection {
   id: string;
@@ -8,7 +9,7 @@ export interface LegalSection {
 }
 
 /** Shared layout for /privacy and /terms: title, review note, contents list, numbered sections. */
-export function LegalPage({
+export async function LegalPage({
   eyebrow,
   title,
   highlight,
@@ -23,6 +24,7 @@ export function LegalPage({
   sections: LegalSection[];
   otherPage: { href: string; label: string };
 }) {
+  const lang = await getLang();
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
       <span className="sk-pill">{eyebrow}</span>
@@ -30,6 +32,13 @@ export function LegalPage({
         {title} <span className="hl-yellow">{highlight}</span>
       </h1>
       <p className="mt-4 text-sm text-pencil">Last updated: {LEGAL_LAST_UPDATED}</p>
+      {lang === "fr" && (
+        <p lang="fr" className="mt-6 rounded-xl border-2 border-ink bg-white px-4 py-3 text-sm text-ink">
+          <span className="font-bold">Version française en préparation.</span> Ce texte juridique est pour l&apos;instant
+          disponible en anglais uniquement. La traduction sera relue avant publication pour qu&apos;elle ait exactement la même
+          valeur. Une question ? Utilisez « Envoyer un avis » dans le menu.
+        </p>
+      )}
 
       <div className="mt-8 rounded-xl border-2 border-dashed border-ink bg-paper-deep px-4 py-3 text-sm text-ink">
         <span className="font-bold">Draft.</span> This text is written in plain language and must be reviewed by a lawyer before
