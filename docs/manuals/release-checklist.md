@@ -97,6 +97,16 @@ Before testing: apply `supabase/migrations/20261206000001_help_feedback.sql`.
       the user gets a bell notification and sees the reply under Help -> Your feedback
 - [ ] Nothing overlaps at 360 px: feedback window, tour, Help page
 
+## Language switch (English / French)
+- [ ] Header EN / FR (phones: menu > Language): the page switches at once; reload keeps it
+- [ ] A phone set to French opens the site in French on the first visit; a phone set to English opens it in English
+- [ ] In French: landing, sign in / up, Niches, Creators, video windows, Creator Engine, Profile (every tab), Help,
+      What's new; nothing overlaps at 360 px (French is longer)
+- [ ] Creator Engine in French: ask for ideas, then a 1 minute script: both come back in French; write in English
+      and the reply is in English
+- [ ] Notifications: "Welcome to CreatorLab" shows in French; an admin announcement shows as written
+- [ ] Privacy / Terms show the French notice
+
 ## Phase 6: announcements, phone notifications, accent colours
 Before testing: apply `supabase/migrations/20261207000001_announcements_push.sql`.
 - [ ] Admin -> Announcements: fill title, description, link `/script-generator`; the preview matches; Publish -> confirm

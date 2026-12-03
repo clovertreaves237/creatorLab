@@ -26,6 +26,7 @@ worked**, and helps creators **write their own scripts** with an AI assistant.
 | **Learns safely** | Thumbs up/down; optional "Help improve CreatorLab" | Good scripts (anonymized, approved by the team) guide future scripts; nothing trains an AI |
 | **Help and feedback** | Help Center, a short welcome tour, "Send feedback", "Was this helpful?" | Fewer stuck users; the team hears problems and ideas directly and replies |
 | **Announcements** | "What's new" messages from the team under the bell and on a What's new page; optional phone notifications | Bring users back to try new features without spamming (only when the team publishes) |
+| **English or French** | One tap switches the whole site; French phones open in French; the assistant answers in the chosen language | Most of Cameroon reads French first |
 | **Your colours** | Pick an accent colour from a palette (or any colour) next to the theme | Personal look; colours stay readable |
 
 ## Decisions taken (by the owner)

@@ -23,6 +23,37 @@ Newest entries at the top of each section.
 
 ## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
 
+### 2026-12-03: English / French language switch (owner request: "make this site respond to language change")
+- **How it works:** `EN / FR` in the header (phones: menu > Language) switches the whole site at once. The choice is a
+  cookie (`creatorlab-lang`, one year) read on the server, so pages arrive in the right language with no flash;
+  `<html lang>` follows. First visit with no cookie: the phone/browser language decides (French phone -> French).
+- **Code:** `src/lib/i18n/config.ts` (languages, Accept-Language), `translate.ts` (`translate`, `plural`,
+  `translateText` for database text), `fr.ts` (about 930 French entries keyed by the English sentence, plus patterns
+  such as "New creators in {niche}"), `server.ts` (`getLang` / `getT` for server components),
+  `src/components/i18n/LanguageProvider.tsx` (`useLanguage()` -> `t`, `tx`, `plural`, `lang`, `setLang`).
+  English stays the source text in the code; a sentence with no French entry shows in English (never an error).
+- **Translated:** header, menus, footer, theme and colour settings, notifications (system notifications too; admin
+  announcements stay as written), feedback window, first-time tour, What's new and phone notifications, sign in /
+  sign up / verify email, landing page, Niches, Creators, video player and "Why this worked" window, onboarding,
+  topic search, Creator Engine (every label, starter prompts, progress, errors, sound offer), Profile (all tabs and
+  cards), Help Center with every help article and FAQ, Become a curator, error / not-found / loading screens.
+- **AI replies follow the language:** the Creator Engine is told the site language (reply and write scripts in it,
+  unless the user writes in another language or asks for one); fixed clarifying questions are saved translated.
+- **Not translated (on purpose, for now):** the admin and curator portals (staff only); Privacy Policy and Terms
+  (a French notice explains that the legal text is English until a reviewed translation exists); paused payment
+  screens; the TEST badge; "Why this worked" analysis text, which Gemini writes once per video and is cached
+  (one language per video; a per-language cache is a possible follow-up).
+- **Copy corrected while translating** (CLAUDE.md "real facts only"): the landing page, sign-up prompt, profile
+  and video player still said scripts are "120 seconds" (they are 15 s to 30 min); the landing privacy note said
+  notes are never stored (chats are stored, privately, deletable); the FAQ said "Why this worked" does not watch
+  the video (YouTube videos are analysed from the video itself).
+- **Checked:** server renders French with the cookie or a French phone, English otherwise, and the cookie wins over
+  the phone; tapping the switch changes the page at once and survives a reload (headless Chrome); every public page
+  at 360 px in French x 3 themes: no sideways scroll, no page errors.
+- **Tests:** `tests/i18n.test.mjs` (7) including "every sentence passed to t() has a French translation" and "every
+  French entry keeps the same {placeholders}", so new screens cannot ship half-translated. Existing tests updated to
+  accept translated labels. `npm test` 217 / 217; lint 0 / 0.
+
 ### 2026-12-03: thumbs shown again in reopened chats; code checks fully clean
 - **Thumbs up/down are shown again** when a chat is reopened: `GET /api/chats/:id` adds each script's saved rating
   (`script_feedback`) to the message, and the buttons start from it (`ScriptMessage.tsx`). Nothing changes when the

@@ -60,6 +60,7 @@ Key folders: `src/app` (pages + API), `src/components` (UI), `src/lib` (logic), 
 | Notifications (bell) | header | `src/app/api/notifications` | Live; announcements added (Phase 6) |
 | **What's new + announcements** | /whats-new, bell; Admin > Announcements | `src/app/api/announcements`, `src/app/api/admin/announcements`, `src/components/notifications/WhatsNew.tsx` | **New (Phase 6)** |
 | **Phone notifications (web push)** | What's new, Profile > Settings | `public/sw.js`, `src/app/api/push`, `src/lib/push/server.ts` | **New (Phase 6)**, opt-in per device |
+| **Language: English / French** | header EN / FR (phones: menu > Language) | `src/lib/i18n/*`, `src/components/i18n/LanguageProvider.tsx` | **New**; admin/curator portals and legal text stay English |
 | Themes (Sketchbook, Studio Clay, Signal Grid) + accent colour palette | header settings | `src/lib/theme` (`accent.ts`), `src/app/themes.css`, `src/components/layout/ThemeSettings.tsx` | Live; **accent palette new** |
 | Admin portal (secret path) | Admin Portal link (admins only) | `src/app/(hidden)/admin`, `src/components/admin/*` | Live + Learning and Feedback tabs |
 | Curator workspace | Profile > Curator Workspace | `src/app/(hidden)/curator`, `src/app/api/curator/*` | Live |
