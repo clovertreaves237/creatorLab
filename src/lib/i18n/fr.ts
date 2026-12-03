@@ -1074,4 +1074,30 @@ export const FR: Record<string, string> = {
   "On your first visit, CreatorLab follows your phone's language.": "Lors de votre première visite, CreatorLab suit la langue de votre téléphone.",
   "The Creator Engine replies and writes scripts in the site language, unless you write to it in another language or ask for one.": "Le Moteur Créateur répond et écrit les scripts dans la langue du site, sauf si vous lui écrivez dans une autre langue ou en demandez une.",
   "Announcements are shown as the team wrote them.": "Les annonces sont affichées telles que l'équipe les a écrites.",
+
+  // ---- Buttons with icons
+  "Added": "Ajouté",
+  "Drafting an original idea from this video…": "Rédaction d'une idée originale à partir de cette vidéo…",
+  "Limit reached (5,000 characters max). Shorten your message or remove a note.": "Limite atteinte (5 000 caractères maximum). Raccourcissez votre message ou retirez une note.",
+  "Verdict": "Verdict",
+  "Writing the summary…": "Rédaction du résumé…",
+  "Rename": "Renommer",
+  "Switch": "Changer",
+  "Generated Script": "Script rédigé",
+  "How to bring it to life": "Comment lui donner vie",
+  "Take the tour": "Faire la visite",
+  "Help improve CreatorLab": "Aidez à améliorer CreatorLab",
+  "Your personalization": "Votre personnalisation",
+  "Clear my personalization": "Effacer ma personnalisation",
+  "Every script you write is kept here. Only you can see it.": "Chaque script que vous écrivez est gardé ici. Vous seul pouvez le voir.",
+  "Download": "Télécharger",
+  "Watch": "Regarder",
+
+  // ---- Loading and small labels
+  "Loading CreatorLab...": "Chargement de CreatorLab...",
+  "Preparing African creator intelligence workspace": "Préparation de votre espace créateur",
+  "Synchronizing curated intelligence": "Synchronisation des analyses",
+  "No chats in {niche} yet. Start one with New chat.": "Aucune discussion dans {niche} pour l'instant. Commencez-en une avec Nouvelle discussion.",
+  "who you make videos for": "pour qui vous faites des vidéos",
+  "tone, language mix, format": "ton, mélange de langues, format",
 };

@@ -478,7 +478,7 @@ function CreatorsContent() {
                 <span className="text-sm font-bold uppercase tracking-wide text-pencil">Creator #{card.rank}</span>
                 <span className="max-w-[16rem] text-base font-semibold text-ink">{t("Subscribe to unlock every creator and their top videos")}</span>
                 <span className="mt-1 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-ink px-6 text-base font-extrabold text-white">
-                  Subscribe <ChevronRight className="h-4 w-4" />
+                  {t("Subscribe")} <ChevronRight className="h-4 w-4" />
                 </span>
               </button>
             );
@@ -757,7 +757,7 @@ function CreatorsContent() {
                               href={`/profile?tab=curator&editVideo=${encodeURIComponent(mainVideo.id)}&from=${encodeURIComponent(`/creators?niche=${currentNicheId}`)}`}
                               className="sk-btn flex-1 justify-center px-2.5 py-1 text-xs"
                             >
-                              <Pencil className="w-3 h-3" /> Edit
+                              <Pencil className="w-3 h-3" /> {t("Edit")}
                             </Link>
                             <button
                               type="button"
@@ -767,7 +767,7 @@ function CreatorsContent() {
                               }}
                               className="sk-btn flex-1 justify-center px-2.5 py-1 text-xs text-red-700"
                             >
-                              <Trash2 className="w-3 h-3" /> Delete
+                              <Trash2 className="w-3 h-3" /> {t("Delete")}
                             </button>
                           </div>
                         )}

@@ -96,7 +96,7 @@ export function VideoAnalysisModal({ video, creatorName, nicheId, onClose }: Vid
               {tx(error)}
             </p>
             <button type="button" onClick={() => run()} className="sk-btn-ink min-h-[44px] px-5 text-sm">
-              <RotateCcw className="h-4 w-4" /> Try again
+              <RotateCcw className="h-4 w-4" /> {t("Try again")}
             </button>
           </div>
         )}
@@ -186,7 +186,7 @@ export function VideoAnalysisModal({ video, creatorName, nicheId, onClose }: Vid
             {insight.verdict && (
               <div className="space-y-1 rounded-2xl border border-accent/50 bg-paper-deep p-4">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent">
-                  <Award className="h-4 w-4 text-score" /> Verdict
+                  <Award className="h-4 w-4 text-score" /> {t("Verdict")}
                 </div>
                 <p className="text-sm font-semibold text-ink">&ldquo;{insight.verdict}&rdquo;</p>
               </div>

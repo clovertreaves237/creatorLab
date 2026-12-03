@@ -47,7 +47,7 @@ export function ConsentCard() {
   return (
     <section className="sk-card p-5 sm:p-6" aria-labelledby="consent-title">
       <h2 id="consent-title" className="flex items-center gap-2 text-xl font-extrabold text-ink">
-        <ShieldCheck className="h-5 w-5" aria-hidden="true" /> Help improve CreatorLab
+        <ShieldCheck className="h-5 w-5" aria-hidden="true" /> {t("Help improve CreatorLab")}
       </h2>
       <p className="mt-1 text-sm text-pencil">{t("Optional, and off unless you turn it on.")}</p>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink">

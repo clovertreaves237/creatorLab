@@ -735,7 +735,7 @@ function ScriptGeneratorContent() {
                       >
                         {attachments.some((a) => a.id === `ctx_${art.id}`) ? (
                           <span className="flex items-center gap-1">
-                            <Check className="h-3 w-3" /> Added
+                            <Check className="h-3 w-3" /> {t("Added")}
                           </span>
                         ) : (
                           "+ Add to my message"
@@ -780,7 +780,7 @@ function ScriptGeneratorContent() {
                       </>
                     ) : (
                       <span className="flex items-center gap-2 text-xs font-semibold text-pencil">
-                        <Loader2 className="h-4 w-4 animate-spin" /> Drafting an original idea from this video…
+                        <Loader2 className="h-4 w-4 animate-spin" /> {t("Drafting an original idea from this video…")}
                       </span>
                     )}
                   </div>
@@ -870,7 +870,7 @@ function ScriptGeneratorContent() {
                 </div>
                 {isOverLimit && (
                   <p className="mt-2 flex items-center gap-1.5 rounded-lg border border-red-300 bg-red-50 p-2 text-xs text-red-700">
-                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Limit reached (5,000 characters max). Shorten your message or remove a note.
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> {t("Limit reached (5,000 characters max). Shorten your message or remove a note.")}
                   </p>
                 )}
               </div>

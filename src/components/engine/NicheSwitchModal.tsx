@@ -138,7 +138,7 @@ export function NicheSwitchModal({
               >
                 {busy ? "Switching…" : (
                   <span className="flex items-center justify-center gap-1.5">
-                    <Check className="h-4 w-4" /> Switch
+                    <Check className="h-4 w-4" /> {t("Switch")}
                   </span>
                 )}
               </button>

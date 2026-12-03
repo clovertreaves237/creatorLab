@@ -107,7 +107,7 @@ export function ScriptHistory({ onCountChange }: { onCountChange?: (n: number) =
         <div>
           <h3 className="text-sm font-bold text-ink">{t("Your script history")}</h3>
           <p className="flex items-center gap-1.5 text-xs text-pencil">
-            <Lock className="h-3 w-3" /> Every script you write is kept here. Only you can see it.
+            <Lock className="h-3 w-3" /> {t("Every script you write is kept here. Only you can see it.")}
           </p>
         </div>
         {scripts && scripts.length > 0 && (
@@ -185,10 +185,10 @@ export function ScriptHistory({ onCountChange }: { onCountChange?: (n: number) =
                             {copied === s.id ? "Copied" : "Copy"}
                           </button>
                           <button type="button" onClick={() => { setEditing(s.id); setDraft(s.script); }} className="sk-btn text-xs">
-                            <Pencil className="h-3.5 w-3.5" /> Edit
+                            <Pencil className="h-3.5 w-3.5" /> {t("Edit")}
                           </button>
                           <button type="button" onClick={() => download(s)} className="sk-btn text-xs">
-                            <Download className="h-3.5 w-3.5" /> Download
+                            <Download className="h-3.5 w-3.5" /> {t("Download")}
                           </button>
                           <Link href={`/script-generator?topic=${encodeURIComponent(s.topic)}&niche=${s.niche_id}`} className="sk-btn text-xs">
                             {t("Write a new version")}
@@ -201,7 +201,7 @@ export function ScriptHistory({ onCountChange }: { onCountChange?: (n: number) =
                             </span>
                           ) : (
                             <button type="button" onClick={() => setConfirmDelete(s.id)} className="sk-btn-ghost ml-auto text-xs text-red-700">
-                              <Trash2 className="h-3.5 w-3.5" /> Delete
+                              <Trash2 className="h-3.5 w-3.5" /> {t("Delete")}
                             </button>
                           )}
                         </>

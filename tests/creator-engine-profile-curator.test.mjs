@@ -144,7 +144,7 @@ test("Creator Engine & 14-Day Deduplication: Script storage and history conditio
   assert.match(uiContent, /Creator Engine/, "UI must display 'Creator Engine'");
   assert.match(
     uiContent,
-    /chats\.length === 0 \? \(\s*<p[^>]*>No chats in/,
+    /chats\.length === 0 \? \(\s*<p[^>]*>(\{t\(")?No chats in/,
     "Phase 2: chat history per niche; an empty niche shows a New chat prompt instead of a list"
   );
   assert.match(

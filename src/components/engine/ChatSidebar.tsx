@@ -86,11 +86,11 @@ export function ChatSidebar(props: Props) {
         >
           <span className="truncate">{nicheName}</span>
           <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-pencil">
-            Switch <ChevronDown className="h-4 w-4" />
+            {t("Switch")} <ChevronDown className="h-4 w-4" />
           </span>
         </button>
         <button type="button" onClick={onNewChat} className="sk-btn-ink mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 text-sm">
-          <Plus className="h-4 w-4" /> New chat
+          <Plus className="h-4 w-4" /> {t("New chat")}
         </button>
       </div>
 
@@ -103,7 +103,7 @@ export function ChatSidebar(props: Props) {
             ))}
           </div>
         ) : chats.length === 0 ? (
-          <p className="px-2 py-3 text-sm text-pencil">No chats in {nicheName} yet. Start one with New chat.</p>
+          <p className="px-2 py-3 text-sm text-pencil">{t("No chats in {niche} yet. Start one with New chat.", { niche: tx(nicheName) })}</p>
         ) : (
           <ul className="space-y-0.5">
             {chats.map((c) => {
@@ -196,7 +196,7 @@ export function ChatSidebar(props: Props) {
                         }}
                         className="flex min-h-[40px] w-full items-center gap-2 rounded-md px-2 text-ink hover:bg-paper-deep"
                       >
-                        <Pencil className="h-4 w-4" /> Rename
+                        <Pencil className="h-4 w-4" /> {t("Rename")}
                       </button>
                       <button
                         type="button"
@@ -207,7 +207,7 @@ export function ChatSidebar(props: Props) {
                         }}
                         className="flex min-h-[40px] w-full items-center gap-2 rounded-md px-2 text-red-700 hover:bg-paper-deep"
                       >
-                        <Trash2 className="h-4 w-4" /> Delete
+                        <Trash2 className="h-4 w-4" /> {t("Delete")}
                       </button>
                     </div>
                   )}

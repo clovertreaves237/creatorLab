@@ -815,7 +815,7 @@ export default function ProfilePage() {
                   </div>
                   <div className="mt-4 flex gap-2">
                     <a href={rec.url} target="_blank" rel="noopener noreferrer" className="sk-btn flex-1 justify-center text-xs">
-                      Watch <ExternalLink className="h-3 w-3" />
+                      {t("Watch")} <ExternalLink className="h-3 w-3" />
                     </a>
                     <Link
                       href={`/script-generator?topic=${encodeURIComponent(rec.title)}&niche=${rec.niche}`}

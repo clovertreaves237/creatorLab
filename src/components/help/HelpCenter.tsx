@@ -154,10 +154,10 @@ export function HelpCenter() {
 
       <div className="mt-6 flex flex-wrap gap-2">
         <button type="button" onClick={openTour} className="sk-btn-ink flex min-h-[44px] items-center gap-2 px-4 text-sm">
-          <PlayCircle className="h-4 w-4" /> Take the tour
+          <PlayCircle className="h-4 w-4" /> {t("Take the tour")}
         </button>
         <button type="button" onClick={() => openFeedback()} className="sk-btn flex min-h-[44px] items-center gap-2 px-4 text-sm">
-          <MessageSquarePlus className="h-4 w-4" /> Send feedback
+          <MessageSquarePlus className="h-4 w-4" /> {t("Send feedback")}
         </button>
         <Link href="/script-generator" className="sk-btn flex min-h-[44px] items-center px-4 text-sm">
           {t("Open the Creator Engine")}

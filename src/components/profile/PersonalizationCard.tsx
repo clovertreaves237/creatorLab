@@ -105,7 +105,7 @@ export function PersonalizationCard() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="personalization-title" className="flex items-center gap-2 text-xl font-extrabold text-ink">
-            <SlidersHorizontal className="h-5 w-5" aria-hidden="true" /> Your personalization
+            <SlidersHorizontal className="h-5 w-5" aria-hidden="true" /> {t("Your personalization")}
           </h2>
           <p className="mt-1 max-w-xl text-sm text-pencil">
             The Creator Engine reads this on every message, so its ideas and scripts fit you. Everything is optional; empty fields are not used.
@@ -173,7 +173,7 @@ export function PersonalizationCard() {
             autoCorrect="on"
             autoCapitalize="sentences"
           />
-          <span className="text-xs font-normal text-pencil">{form.audience.length}/300 · who you make videos for</span>
+          <span className="text-xs font-normal text-pencil">{form.audience.length}/300 · {t("who you make videos for")}</span>
         </label>
 
         <label className="block text-sm font-bold text-ink sm:col-span-2">
@@ -190,7 +190,7 @@ export function PersonalizationCard() {
             autoCorrect="on"
             autoCapitalize="sentences"
           />
-          <span className="text-xs font-normal text-pencil">{form.content_style.length}/300 · tone, language mix, format</span>
+          <span className="text-xs font-normal text-pencil">{form.content_style.length}/300 · {t("tone, language mix, format")}</span>
         </label>
         {!extended && (
           <p className="rounded-lg bg-paper-deep p-2 text-xs text-ink sm:col-span-2">{t("Audience and content style switch on after an admin applies the latest database update.")}</p>
@@ -231,7 +231,7 @@ export function PersonalizationCard() {
             </span>
           ) : (
             <button type="button" onClick={() => setConfirmClear(true)} className="sk-btn-ghost flex min-h-[44px] items-center gap-1.5 text-sm text-red-700">
-              <Trash2 className="h-4 w-4" /> Clear my personalization
+              <Trash2 className="h-4 w-4" /> {t("Clear my personalization")}
             </button>
           )}
           <button type="submit" disabled={saving} className="sk-btn-ink flex min-h-[44px] items-center gap-1.5 px-5 text-sm">

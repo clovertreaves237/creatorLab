@@ -88,7 +88,7 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
       <div className="flex flex-col gap-2 border-b border-line pb-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-ink">
-            <PenLine className="h-3.5 w-3.5 text-score" /> Generated Script
+            <PenLine className="h-3.5 w-3.5 text-score" /> {t("Generated Script")}
           </span>
           {runtime > 0 && (
             <span className="rounded-full border border-score/30 bg-score/10 px-2 py-0.5 text-[11px] font-bold tabular-nums text-score">
@@ -222,7 +222,7 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
       {meta.hint && (
         <div className="rounded-xl border-2 border-ink bg-hl-mint/60 p-3">
           <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-ink">
-            <Clapperboard className="h-4 w-4" /> How to bring it to life
+            <Clapperboard className="h-4 w-4" /> {t("How to bring it to life")}
           </p>
           <ul className="mt-1.5 space-y-1 text-sm text-ink">
             {meta.hint.split("\n").filter(Boolean).map((line, i) => {
