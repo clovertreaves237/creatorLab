@@ -12,8 +12,7 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
  * Styled matching Obsidian Depth with Electric Bioluminescence.
  */
 function VerifyEmailContent() {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { t, tx, plural, lang } = useLanguage();
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const email = searchParams.get("email") || t("your email address");
 
@@ -61,8 +60,7 @@ function VerifyEmailContent() {
 }
 
 export default function VerifyEmailPage() {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { t, tx, plural, lang } = useLanguage();
+  const { t } = useLanguage();
   return (
     <Suspense
       fallback={

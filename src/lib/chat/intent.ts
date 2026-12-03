@@ -124,7 +124,7 @@ intent:
 
 topic: for "script", a short title of what the script is about (from the message and the chat), else null.
 duration_seconds: only if the latest message states a length (e.g. "5 minute script" = 300), else null.
-question: for "clarify", ONE short, friendly question that gets the missing fact (max 25 words), else null.`;
+question: for "clarify", ONE short, friendly question that gets the missing fact (max 25 words), in the same language as the user's message, else null.`;
 
 export function fromAiJson(j: any, message: string): IntentResult | null {
   if (!j || !["script", "chat", "clarify"].includes(j.intent)) return null;

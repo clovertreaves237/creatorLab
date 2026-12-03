@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, MessageSquare, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import type { Lang } from "@/lib/i18n/config";
+import { translate } from "@/lib/i18n/translate";
 
 export interface ChatSummary {
   id: string;
@@ -26,13 +29,13 @@ interface Props {
   onSwitchNiche: () => void;
 }
 
-function when(iso: string): string {
+function when(iso: string, lang: Lang): string {
   const d = new Date(iso);
   const days = Math.floor((Date.now() - d.getTime()) / 86_400_000);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} days ago`;
-  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  if (days <= 0) return translate(lang, "Today");
+  if (days === 1) return translate(lang, "Yesterday");
+  if (days < 7) return translate(lang, "{n} days ago", { n: days });
+  return d.toLocaleDateString(lang === "fr" ? "fr-FR" : undefined, { day: "numeric", month: "short" });
 }
 
 /**
@@ -40,6 +43,7 @@ function when(iso: string): string {
  * then this niche's past chats (auto-titled, renamable, deletable). On phones it slides in as a drawer.
  */
 export function ChatSidebar(props: Props) {
+  const { t, tx, lang } = useLanguage();
   const { nicheName, chats, activeId, loading, open, onClose, onNewChat, onOpenChat, onRename, onDelete, onSwitchNiche } = props;
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -69,8 +73,8 @@ export function ChatSidebar(props: Props) {
       {/* 1. Choose Niche (FR-29): the current niche at the top, tap to switch */}
       <div className="border-b border-line p-3">
         <div className="mb-1 flex items-center justify-between">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-pencil">Your niche</span>
-          <button ref={closeRef} type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-lg text-ink hover:bg-paper-deep lg:hidden" aria-label="Close chats">
+          <span className="text-[11px] font-bold uppercase tracking-wide text-pencil">{t("Your niche")}</span>
+          <button ref={closeRef} type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-lg text-ink hover:bg-paper-deep lg:hidden" aria-label={t("Close chats")}>
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -78,7 +82,7 @@ export function ChatSidebar(props: Props) {
           type="button"
           onClick={onSwitchNiche}
           className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border-2 border-ink bg-white px-3 text-left text-sm font-extrabold text-ink hover:bg-paper-deep"
-          aria-label={`Current niche: ${nicheName}. Switch niche`}
+          aria-label={t("Current niche: {niche}. Switch niche", { niche: tx(nicheName) })}
         >
           <span className="truncate">{nicheName}</span>
           <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-pencil">
@@ -91,7 +95,7 @@ export function ChatSidebar(props: Props) {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2" aria-label={`Chats in ${nicheName}`}>
-        <p className="px-2 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wide text-pencil">Chats</p>
+        <p className="px-2 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wide text-pencil">{t("Chats")}</p>
         {loading ? (
           <div className="space-y-2 p-2" aria-hidden="true">
             {[0, 1, 2].map((i) => (
@@ -121,18 +125,18 @@ export function ChatSidebar(props: Props) {
                         onChange={(e) => setDraft(e.target.value)}
                         onKeyDown={(e) => e.key === "Escape" && setEditing(null)}
                         className="sk-input min-h-[40px] flex-1 py-1 text-sm"
-                        aria-label="Chat name"
+                        aria-label={t("Chat name")}
                         autoCapitalize="sentences"
                         spellCheck
                       />
-                      <button type="submit" disabled={busy} className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-white" aria-label="Save name">
+                      <button type="submit" disabled={busy} className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-white" aria-label={t("Save name")}>
                         <Check className="h-4 w-4" />
                       </button>
                     </form>
                   ) : confirmDelete === c.id ? (
                     <div className="rounded-lg border-2 border-ink bg-white p-2 text-sm">
-                      <p className="font-semibold text-ink">Delete this chat?</p>
-                      <p className="mt-0.5 text-xs text-pencil">Its messages are removed for good. Scripts stay in your script history.</p>
+                      <p className="font-semibold text-ink">{t("Delete this chat?")}</p>
+                      <p className="mt-0.5 text-xs text-pencil">{t("Its messages are removed for good. Scripts stay in your script history.")}</p>
                       <div className="mt-2 flex gap-2">
                         <button
                           type="button"
@@ -145,10 +149,10 @@ export function ChatSidebar(props: Props) {
                           }}
                           className="min-h-[40px] flex-1 rounded-lg bg-red-700 px-3 text-xs font-bold text-white"
                         >
-                          Delete
+                          {t("Delete")}
                         </button>
                         <button type="button" onClick={() => setConfirmDelete(null)} className="sk-btn min-h-[40px] flex-1 px-3 text-xs">
-                          Cancel
+                          {t("Cancel")}
                         </button>
                       </div>
                     </div>
@@ -164,7 +168,7 @@ export function ChatSidebar(props: Props) {
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold">{c.title}</span>
                           <span className={`block text-[11px] ${active ? "text-white/70" : "text-pencil"}`}>
-                            {when(c.updated_at)}
+                            {when(c.updated_at, lang)}
                             {c.status === "complete" ? " · complete" : ""}
                           </span>
                         </span>
@@ -173,7 +177,7 @@ export function ChatSidebar(props: Props) {
                         type="button"
                         onClick={() => setMenuFor(menuFor === c.id ? null : c.id)}
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${active ? "hover:bg-white/10" : "hover:bg-white"}`}
-                        aria-label={`Options for ${c.title}`}
+                        aria-label={t("Options for {name}", { name: c.title })}
                         aria-expanded={menuFor === c.id}
                       >
                         <MoreHorizontal className="h-4 w-4" />
@@ -226,7 +230,7 @@ export function ChatSidebar(props: Props) {
         <aside
           role="dialog"
           aria-modal="true"
-          aria-label="Your chats"
+          aria-label={t("Your chats")}
           className={`absolute inset-y-0 left-0 flex w-[86%] max-w-xs flex-col border-r-2 border-ink bg-white transition-transform duration-200 ${open ? "translate-x-0" : "-translate-x-full"}`}
         >
           {open && panel}

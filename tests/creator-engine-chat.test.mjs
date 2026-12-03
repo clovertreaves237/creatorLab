@@ -142,7 +142,7 @@ test("Creator Engine chat (Phase 2)", async (t) => {
     assert.match(ui, /Delete this chat\?/);
     assert.match(ui, /translate-x-0" : "-translate-x-full"/, "mobile slide-in drawer");
     assert.match(ui, /Where should it switch\?/);
-    assert.match(ui, /Add \{chosen\.name\} to my niches/);
+    assert.match(ui, /Add (\{chosen\.name\}|\{niche\}) to my niches/);
     assert.match(read("src/app/api/chats/route.ts"), /\.eq\("niche_id", niche\)/, "each niche keeps its own chats");
     assert.match(read("src/app/api/my-niches/route.ts"), /isLiveNiche\(niche\)/);
     // No default niche: the Creators page follows the user's remembered or first saved niche
@@ -162,7 +162,7 @@ test("Creator Engine chat (Phase 2)", async (t) => {
   await t.test("10. Message identity: profile photo or initials for the user, logo for CreatorLab, sender labels", () => {
     const ui = readEngineSource();
     assert.match(ui, /<UserAvatar name=\{me\.name\} avatarUrl=\{me\.avatarUrl\} \/> : <AssistantAvatar \/>/);
-    assert.match(ui, /\{m\.role === "user" \? "You" : "CreatorLab"\}/);
+    assert.match(ui, /\{m\.role === "user" \? (t\()?"You"\)? : "CreatorLab"\}/);
     assert.match(read("src/components/engine/MessageAvatar.tsx"), /export function initialsOf/);
     assert.match(read("src/app/api/me/route.ts"), /avatarUrl: await avatarPromise/);
   });

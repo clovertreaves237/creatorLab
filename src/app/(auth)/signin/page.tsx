@@ -15,8 +15,7 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
  * Styled with Obsidian Void & Carbon Glass matching high-end design
  */
 function SignInContent() {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { t, tx, plural, lang } = useLanguage();
+  const { t, tx } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   // Only redirect inside CreatorLab ("/path"), never to another site ("https://…" or "//host")
@@ -273,8 +272,7 @@ function SignInContent() {
 }
 
 export default function SignInPage() {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { t, tx, plural, lang } = useLanguage();
+  const { t } = useLanguage();
   return (
     <Suspense
       fallback={

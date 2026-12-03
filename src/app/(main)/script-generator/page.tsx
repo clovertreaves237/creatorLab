@@ -19,6 +19,7 @@ import { AssistantAvatar, UserAvatar } from "@/components/engine/MessageAvatar";
 import { useEngineBilling } from "@/components/engine/useEngineBilling";
 import { DURATION, formatDuration } from "@/lib/chat/config";
 import { GENERIC_STARTERS, STARTERS, matchSuggestions, readActiveNiche, readNdjson, writeActiveNiche } from "@/lib/chat/client";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 /**
  * Creator Engine (Phase 2): a chat per niche. Every message is answered with the earlier messages in that chat,
@@ -54,6 +55,7 @@ const lastChatKey = (niche: string) => `creatorlab:lastChat:${niche}`;
 const isTouch = () => typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
 function ScriptGeneratorContent() {
+  const { t, tx, plural, lang } = useLanguage();
   const searchParams = useSearchParams();
   const myNiches = useMyNiches();
   const billingUi = useEngineBilling(searchParams);
@@ -287,7 +289,7 @@ function ScriptGeneratorContent() {
       if (!res.ok || !data.text) throw new Error(data.error || "The idea could not be drafted right now.");
       setInput(data.text);
       setSourceVideo(data.video);
-      if (data.evidence === "metadata") setDraftNote({ tone: "info", text: "No transcript is available for this video, so this idea is based on its title, caption and stats." });
+      if (data.evidence === "metadata") setDraftNote({ tone: "info", text: t("No transcript is available for this video, so this idea is based on its title, caption and stats.") });
     } catch (err: any) {
       setDraftNote({ tone: "error", text: err?.message || "The idea could not be drafted right now." });
     } finally {
@@ -315,8 +317,8 @@ function ScriptGeneratorContent() {
 
   // Typing suggestions (lightweight autocomplete): this niche's starters + this user's recent chat titles
   const suggestionPool = useMemo(
-    () => [...(STARTERS[nicheId || ""] || GENERIC_STARTERS), ...chats.slice(0, 10).map((c) => c.title).filter((t) => t && t !== "New chat")],
-    [nicheId, chats]
+    () => [...(STARTERS[nicheId || ""] || GENERIC_STARTERS).map((s) => t(s)), ...chats.slice(0, 10).map((c) => c.title).filter((x) => x && x !== "New chat")],
+    [nicheId, chats, t]
   );
   const suggestions = busy ? [] : matchSuggestions(input, suggestionPool, 3);
 
@@ -351,7 +353,7 @@ function ScriptGeneratorContent() {
     const text = (override ?? input).trim();
     if ((!text && attachments.length === 0) || busy || !nicheId) return;
     if (isOverLimit) {
-      setError(`Your message and notes can be at most ${MAX_NOTES_CHARS.toLocaleString()} characters.`);
+      setError(t("Your message and notes can be at most {max} characters.", { max: MAX_NOTES_CHARS.toLocaleString(lang === "fr" ? "fr-FR" : "en-US") }));
       return;
     }
     setError(null);
@@ -401,7 +403,7 @@ function ScriptGeneratorContent() {
      * so fetch the chat until it appears. Gives up early if the message never reached the server.
      */
     const recover = async (): Promise<boolean> => {
-      setProgress("Connection dropped. Getting your saved reply");
+      setProgress(t("Connection dropped. Getting your saved reply"));
       for (let i = 0; i < 75 && !controller.signal.aborted; i++) {
         await new Promise((r) => setTimeout(r, 4000));
         try {
@@ -457,7 +459,7 @@ function ScriptGeneratorContent() {
           streamed = ev.text;
           patchPending((m) => ({ ...m, content: streamed }));
         } else if (ev.type === "progress") {
-          setProgress(ev.stage === "plan" ? `Planned ${ev.sections} sections` : ev.stage === "section" ? `Writing section ${ev.index} of ${ev.total}` : ev.stage === "hint" ? "Adding filming tips" : null);
+          setProgress(ev.stage === "plan" ? t("Planned {n} sections", { n: ev.sections }) : ev.stage === "section" ? t("Writing section {n} of {total}", { n: ev.index, total: ev.total }) : ev.stage === "hint" ? t("Adding filming tips") : null);
         } else if (ev.type === "error") {
           settled = true;
           patchPending((m) => ({ ...m, kind: "error", content: ev.error, meta: { code: ev.code, partial: streamed } }));
@@ -473,12 +475,12 @@ function ScriptGeneratorContent() {
       });
       if (!settled && !(await recover())) {
         // The stream closed without a final event and no saved reply turned up
-        patchPending((m) => ({ ...m, kind: "error", content: "The connection dropped before the reply arrived. Please try again." }));
+        patchPending((m) => ({ ...m, kind: "error", content: t("The connection dropped before the reply arrived. Please try again.") }));
       }
     } catch (err: any) {
       if (controller.signal.aborted) {
         track("script_stopped", { nicheId });
-        patchPending((m) => ({ ...m, kind: "error", content: streamed ? `${streamed}\n\n(Stopped before the end.)` : "Stopped." }));
+        patchPending((m) => ({ ...m, kind: "error", content: streamed ? `${streamed}\n\n(${t("Stopped before the end.")})` : t("Stopped.") }));
       } else if (err instanceof TypeError && (await recover())) {
         // network error ("Load failed" on iPhone, "Failed to fetch" elsewhere): the saved reply was picked up
       } else {
@@ -486,7 +488,7 @@ function ScriptGeneratorContent() {
         patchPending((m) => ({
           ...m,
           kind: "error",
-          content: network ? "The connection dropped before the reply arrived. Please try again." : err?.message || "Something went wrong. Please try again.",
+          content: network ? t("The connection dropped before the reply arrived. Please try again.") : err?.message || t("Something went wrong. Please try again."),
         }));
       }
     } finally {
@@ -519,17 +521,17 @@ function ScriptGeneratorContent() {
   if (myNiches.loading || (!nicheId && myNiches.niches.length > 0)) {
     return (
       <div className="flex flex-1 items-center justify-center py-16">
-        <MobiusLoader variant="general" size="md" label="Loading Creator Engine..." />
+        <MobiusLoader variant="general" size="md" label={t("Loading Creator Engine...")} />
       </div>
     );
   }
   if (!niche) {
     return (
       <div className="mx-auto max-w-md flex-1 px-4 py-16 text-center">
-        <h1 className="text-2xl font-extrabold text-ink">Pick a niche first</h1>
-        <p className="mt-2 text-pencil">The Creator Engine writes for your niche. Choose at least one to start.</p>
+        <h1 className="text-2xl font-extrabold text-ink">{t("Pick a niche first")}</h1>
+        <p className="mt-2 text-pencil">{t("The Creator Engine writes for your niche. Choose at least one to start.")}</p>
         <Link href="/niches" className="sk-btn-ink mt-6 inline-flex min-h-[48px] items-center px-6">
-          Choose niches
+          {t("Choose niches")}
         </Link>
       </div>
     );
@@ -557,16 +559,16 @@ function ScriptGeneratorContent() {
         <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border-2 border-ink bg-white">
           {/* Top bar: chats drawer (phones), niche, chat title, new chat */}
           <div className="flex min-h-[52px] items-center gap-2 border-b border-line px-2 sm:px-3">
-            <button type="button" onClick={() => setDrawerOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-paper-deep lg:hidden" aria-label="Open your chats">
+            <button type="button" onClick={() => setDrawerOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-paper-deep lg:hidden" aria-label={t("Open your chats")}>
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0 flex-1">
-              <button type="button" onClick={() => setSwitchOpen(true)} className="block max-w-full truncate text-left text-[11px] font-bold uppercase tracking-wide text-pencil hover:text-ink lg:pointer-events-none" aria-label={`Niche: ${niche.name}. Switch niche`}>
+              <button type="button" onClick={() => setSwitchOpen(true)} className="block max-w-full truncate text-left text-[11px] font-bold uppercase tracking-wide text-pencil hover:text-ink lg:pointer-events-none" aria-label={t("Niche: {niche}. Switch niche", { niche: tx(niche.name) })}>
                 {niche.name}
               </button>
               <p className="truncate text-sm font-extrabold text-ink">{activeChat?.title || "New chat"}</p>
             </div>
-            <button type="button" onClick={startNewChat} className="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-ink text-ink hover:bg-paper-deep lg:hidden" aria-label="New chat">
+            <button type="button" onClick={startNewChat} className="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-ink text-ink hover:bg-paper-deep lg:hidden" aria-label={t("New chat")}>
               <Plus className="h-5 w-5" />
             </button>
           </div>
@@ -577,25 +579,25 @@ function ScriptGeneratorContent() {
               <div role="alert" className="mx-auto mb-4 max-w-3xl rounded-xl border-2 border-ink bg-hl-yellow p-4 text-sm text-ink">
                 {me.isAdmin ? (
                   <>
-                    <p className="text-base font-extrabold">Admin: switch on Creator Engine chats (one-time, about 2 minutes)</p>
-                    <p className="mt-1">The chat tables are not in the database yet, so nobody can chat. To fix it:</p>
+                    <p className="text-base font-extrabold">{t("Admin: switch on Creator Engine chats (one-time, about 2 minutes)")}</p>
+                    <p className="mt-1">{t("The chat tables are not in the database yet, so nobody can chat. To fix it:")}</p>
                     <ol className="mt-2 list-decimal space-y-1 pl-5">
-                      <li>Open your Supabase project, then <strong>SQL Editor</strong>, then <strong>New query</strong>.</li>
+                      <li>Open your Supabase project, then <strong>{t("SQL Editor")}</strong>, then <strong>{t("New query")}</strong>.</li>
                       <li>
-                        Paste the whole file <code className="rounded bg-white px-1">supabase/migrations/20261203000001_creator_engine_chats.sql</code> from the
+                        Paste the whole file <code className="rounded bg-white px-1">{t("supabase/migrations/20261203000001_creator_engine_chats.sql")}</code> from the
                         CreatorLab code.
                       </li>
                       <li>
-                        Click <strong>Run</strong>. The last result row should show three <code className="rounded bg-white px-1">true</code> values.
+                        Click <strong>{t("Run")}</strong>. The last result row should show three <code className="rounded bg-white px-1">{t("true")}</code> values.
                       </li>
-                      <li>Reload this page.</li>
+                      <li>{t("Reload this page.")}</li>
                     </ol>
-                    <p className="mt-2 text-xs">It only adds new tables; nothing existing is changed. Users see a short &ldquo;being set up&rdquo; note until then.</p>
+                    <p className="mt-2 text-xs">{t("It only adds new tables; nothing existing is changed. Users see a short “being set up” note until then.")}</p>
                   </>
                 ) : (
                   <>
-                    <p className="text-base font-extrabold">The Creator Engine chat is being set up</p>
-                    <p className="mt-1">Please check back a little later. Your niches, saved creators and scripts are safe.</p>
+                    <p className="text-base font-extrabold">{t("The Creator Engine chat is being set up")}</p>
+                    <p className="mt-1">{t("Please check back a little later. Your niches, saved creators and scripts are safe.")}</p>
                   </>
                 )}
               </div>
@@ -614,12 +616,12 @@ function ScriptGeneratorContent() {
                 </p>
                 {activeChat?.seed_summary && (
                   <details className="mt-5 w-full rounded-xl border border-line bg-paper-deep p-3 text-left">
-                    <summary className="cursor-pointer text-sm font-bold text-ink">Continued from your previous chat</summary>
+                    <summary className="cursor-pointer text-sm font-bold text-ink">{t("Continued from your previous chat")}</summary>
                     <p className="mt-2 whitespace-pre-wrap text-sm text-ink">{activeChat.seed_summary}</p>
                   </details>
                 )}
                 <div className="mt-6 grid w-full grid-cols-1 gap-2 text-left sm:grid-cols-2">
-                  {(STARTERS[niche.id] || GENERIC_STARTERS).slice(0, 4).map((s) => (
+                  {(STARTERS[niche.id] || GENERIC_STARTERS).slice(0, 4).map((s) => t(s)).map((s) => (
                     <button key={s} type="button" onClick={() => { setInput(s); inputRef.current?.focus(); }} className="min-h-[48px] rounded-xl border-2 border-ink bg-white p-3 text-sm text-ink hover:bg-paper-deep">
                       {s}
                     </button>
@@ -631,7 +633,7 @@ function ScriptGeneratorContent() {
                 {activeChat?.seed_summary && (
                   <li>
                     <details className="rounded-xl border border-line bg-paper-deep p-3">
-                      <summary className="cursor-pointer text-sm font-bold text-ink">Continued from your previous chat</summary>
+                      <summary className="cursor-pointer text-sm font-bold text-ink">{t("Continued from your previous chat")}</summary>
                       <p className="mt-2 whitespace-pre-wrap text-sm text-ink">{activeChat.seed_summary}</p>
                     </details>
                   </li>
@@ -641,15 +643,15 @@ function ScriptGeneratorContent() {
                     {m.role === "user" ? <UserAvatar name={me.name} avatarUrl={me.avatarUrl} /> : <AssistantAvatar />}
                     <div className="min-w-0 flex-1">
                       <p className="mb-1 text-xs font-extrabold text-ink">
-                        {m.role === "user" ? "You" : "CreatorLab"}
-                        {m.kind === "clarify" && <span className="sk-pill ml-2 align-middle">Quick question</span>}
+                        {m.role === "user" ? t("You") : "CreatorLab"}
+                        {m.kind === "clarify" && <span className="sk-pill ml-2 align-middle">{t("Quick question")}</span>}
                       </p>
                       {m.role === "user" ? (
                         <div className="rounded-2xl rounded-tl-sm bg-paper-deep px-4 py-3">
                           <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink">{m.content}</p>
                           {Array.isArray(m.meta?.attachments) && m.meta!.attachments.length > 0 && (
                             <p className="mt-2 flex items-center gap-1 text-xs text-pencil">
-                              <Paperclip className="h-3 w-3" /> {m.meta!.attachments.length} attached note{m.meta!.attachments.length === 1 ? "" : "s"}
+                              <Paperclip className="h-3 w-3" /> {plural(m.meta!.attachments.length, "{count} attached note", "{count} attached notes")}
                             </p>
                           )}
                         </div>
@@ -659,8 +661,8 @@ function ScriptGeneratorContent() {
                         ) : (
                           <p className="text-[15px] text-pencil">
                             {m.meta?.intent === "script"
-                              ? `${m.meta?.revision ? "Revising" : "Writing"} your ${formatDuration(m.meta?.durationSeconds || duration)} script with the ${niche.name} rules`
-                              : "Thinking"}
+                              ? t(m.meta?.revision ? "Revising your {length} script with the {niche} rules" : "Writing your {length} script with the {niche} rules", { length: formatDuration(m.meta?.durationSeconds || duration), niche: tx(niche.name) })
+                              : t("Thinking")}
                             {progress ? ` · ${progress}` : ""}
                             <span className="sk-caret" aria-hidden="true" />
                           </p>
@@ -669,10 +671,10 @@ function ScriptGeneratorContent() {
                         <ScriptMessage script={m.content} meta={(m.meta || {}) as ScriptMeta} nicheId={niche.id} isLatest={m.id === lastScriptId} />
                       ) : m.kind === "error" ? (
                         <div className="space-y-2">
-                          <p className="whitespace-pre-wrap text-[15px] text-red-700">{m.content}</p>
+                          <p className="whitespace-pre-wrap text-[15px] text-red-700">{tx(m.content)}</p>
                           {messages[i - 1]?.role === "user" && (
                             <button type="button" onClick={() => setInput(messages[i - 1].content)} className="sk-btn-ghost -ml-3 flex min-h-[40px] items-center gap-1.5 text-xs">
-                              <RotateCcw className="h-3.5 w-3.5" /> Put my message back in the box
+                              <RotateCcw className="h-3.5 w-3.5" /> {t("Put my message back in the box")}
                             </button>
                           )}
                         </div>
@@ -693,16 +695,16 @@ function ScriptGeneratorContent() {
                 <span className="flex items-center gap-1.5">
                   <Radio className="h-3.5 w-3.5 text-score" /> Web sources from the last 7 days ({web.results.length})
                 </span>
-                <button type="button" onClick={() => setWeb((w) => ({ ...w, open: false }))} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-paper-deep" aria-label="Close web sources">
+                <button type="button" onClick={() => setWeb((w) => ({ ...w, open: false }))} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-paper-deep" aria-label={t("Close web sources")}>
                   <X className="h-4 w-4" />
                 </button>
               </div>
               {web.loading ? (
                 <div className="flex justify-center py-4">
-                  <MobiusLoader size="sm" label="Searching the last 7 days..." />
+                  <MobiusLoader size="sm" label={t("Searching the last 7 days...")} />
                 </div>
               ) : web.results.length === 0 ? (
-                <p className="py-2 text-center text-xs text-pencil">No recent articles for this. Type a topic in the box, then search again.</p>
+                <p className="py-2 text-center text-xs text-pencil">{t("No recent articles for this. Type a topic in the box, then search again.")}</p>
               ) : (
                 <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {web.results.map((art: any) => (
@@ -743,9 +745,9 @@ function ScriptGeneratorContent() {
             {activeChat && !chatFull && activeChat.usage?.state === "warn" && <ChatLimitWarning messages={activeChat.usage.messages} onStartNew={() => prepareContinue(activeChat.id)} />}
             {storageMissing ? null : chatFull && activeChat ? (
               <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink bg-paper-deep p-3 text-sm text-ink">
-                <span className="font-semibold">This chat is complete.</span>
+                <span className="font-semibold">{t("This chat is complete.")}</span>
                 <button type="button" onClick={() => prepareContinue(activeChat.id)} className="sk-btn-ink min-h-[44px] px-4 text-sm">
-                  Continue in new chat
+                  {t("Continue in new chat")}
                 </button>
               </div>
             ) : (
@@ -758,12 +760,12 @@ function ScriptGeneratorContent() {
                           {sourceVideo.thumbnailUrl && <ThumbImage src={sourceVideo.thumbnailUrl} alt="" sizes="64px" />}
                         </span>
                         <span className="min-w-0 flex-1 text-xs text-ink">
-                          <span className="block font-bold">Inspired by</span>
+                          <span className="block font-bold">{t("Inspired by")}</span>
                           <span className="block truncate text-pencil">
                             {sourceVideo.title} · {sourceVideo.channel}
                           </span>
                         </span>
-                        <button type="button" onClick={() => setSourceVideo(null)} className="flex h-9 w-9 items-center justify-center rounded-lg text-pencil hover:bg-paper-deep" aria-label="Remove source video">
+                        <button type="button" onClick={() => setSourceVideo(null)} className="flex h-9 w-9 items-center justify-center rounded-lg text-pencil hover:bg-paper-deep" aria-label={t("Remove source video")}>
                           <X className="h-4 w-4" />
                         </button>
                       </>
@@ -775,7 +777,7 @@ function ScriptGeneratorContent() {
                   </div>
                 )}
                 {draftNote && (
-                  <p className={`mb-2 rounded-lg px-3 py-2 text-xs ${draftNote.tone === "error" ? "border border-red-300 bg-red-50 text-red-700" : "bg-paper-deep text-ink"}`}>{draftNote.text}</p>
+                  <p className={`mb-2 rounded-lg px-3 py-2 text-xs ${draftNote.tone === "error" ? "border border-red-300 bg-red-50 text-red-700" : "bg-paper-deep text-ink"}`}>{tx(draftNote.text)}</p>
                 )}
                 {attachments.length > 0 && (
                   <div className="mb-2 flex max-h-20 flex-wrap gap-1.5 overflow-y-auto border-b border-line pb-2">
@@ -783,7 +785,7 @@ function ScriptGeneratorContent() {
                       <span key={a.id} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-paper-deep px-2 py-1 text-[11px] text-ink">
                         <Paperclip className="h-3 w-3" />
                         <span className="max-w-[150px] truncate font-semibold">{a.title}</span>
-                        <button type="button" onClick={() => setAttachments((list) => list.filter((x) => x.id !== a.id))} className="flex h-7 w-7 items-center justify-center text-pencil hover:text-red-700" aria-label={`Remove ${a.title}`}>
+                        <button type="button" onClick={() => setAttachments((list) => list.filter((x) => x.id !== a.id))} className="flex h-7 w-7 items-center justify-center text-pencil hover:text-red-700" aria-label={t("Remove {name}", { name: a.title })}>
                           <Trash2 className="h-3 w-3" />
                         </button>
                       </span>
@@ -792,7 +794,7 @@ function ScriptGeneratorContent() {
                 )}
 
                 {suggestions.length > 0 && (
-                  <div className="mb-1.5 flex gap-1.5 overflow-x-auto pb-1" aria-label="Suggestions">
+                  <div className="mb-1.5 flex gap-1.5 overflow-x-auto pb-1" aria-label={t("Suggestions")}>
                     {suggestions.map((s) => (
                       <button key={s} type="button" onClick={() => { setInput(s); inputRef.current?.focus(); }} className="min-h-[36px] shrink-0 rounded-full border border-line bg-paper-deep px-3 text-xs text-ink hover:border-ink">
                         {s}
@@ -802,7 +804,7 @@ function ScriptGeneratorContent() {
                 )}
 
                 <label htmlFor="engine-message" className="sr-only">
-                  Message the Creator Engine
+                  {t("Message the Creator Engine")}
                 </label>
                 <textarea
                   id="engine-message"
@@ -820,7 +822,7 @@ function ScriptGeneratorContent() {
                   autoComplete="on"
                   inputMode="text"
                   enterKeyHint={isTouch() ? "enter" : "send"}
-                  placeholder={drafting ? "Drafting…" : `Ask for a script, ideas or advice for ${niche.name}`}
+                  placeholder={drafting ? t("Drafting…") : t("Ask for a script, ideas or advice for {niche}", { niche: tx(niche.name) })}
                   className="max-h-[200px] min-h-[44px] w-full resize-none border-0 bg-transparent text-base leading-relaxed text-ink placeholder:text-pencil-light focus:outline-none"
                 />
 
@@ -831,8 +833,8 @@ function ScriptGeneratorContent() {
                       type="button"
                       onClick={() => (web.open ? setWeb((w) => ({ ...w, open: false })) : searchWeb())}
                       className={`flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink ${web.open ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
-                      title="Search web sources from the last 7 days"
-                      aria-label="Search web sources from the last 7 days"
+                      title={t("Search web sources from the last 7 days")}
+                      aria-label={t("Search web sources from the last 7 days")}
                     >
                       {web.loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                     </button>
@@ -840,7 +842,7 @@ function ScriptGeneratorContent() {
                       {charCount.toLocaleString()} / {MAX_NOTES_CHARS.toLocaleString()}
                     </span>
                     {busy ? (
-                      <button type="button" onClick={stop} className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white" title="Stop" aria-label="Stop writing">
+                      <button type="button" onClick={stop} className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white" title={t("Stop")} aria-label={t("Stop writing")}>
                         <Square className="h-4 w-4 fill-current" />
                       </button>
                     ) : (
@@ -849,8 +851,8 @@ function ScriptGeneratorContent() {
                         onClick={() => send()}
                         disabled={(!input.trim() && attachments.length === 0) || isOverLimit || Boolean(billingUi.blockedNow)}
                         className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white disabled:opacity-30"
-                        title="Send"
-                        aria-label="Send message"
+                        title={t("Send")}
+                        aria-label={t("Send message")}
                       >
                         <ArrowUp className="h-5 w-5" />
                       </button>
@@ -866,7 +868,7 @@ function ScriptGeneratorContent() {
             )}
             {error && (
               <p role="alert" className="mx-auto mt-2 max-w-3xl rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
-                {error}
+                {tx(error)}
               </p>
             )}
           </div>
@@ -888,11 +890,12 @@ function ScriptGeneratorContent() {
 }
 
 export default function ScriptGeneratorPage() {
+  const { t } = useLanguage();
   return (
     <Suspense
       fallback={
         <div className="mx-auto max-w-6xl flex-1 px-4 py-16 text-center">
-          <MobiusLoader variant="general" size="md" label="Loading Creator Engine..." />
+          <MobiusLoader variant="general" size="md" label={t("Loading Creator Engine...")} />
         </div>
       }
     >

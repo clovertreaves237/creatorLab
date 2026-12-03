@@ -65,7 +65,7 @@ How to answer:
 - Do NOT write a full timed script here. If they seem to want one, give the angle in a line and offer: "Want me to write it? Tell me the length."
 - Give concrete, practical advice for their niche and platforms. Never invent statistics, prices or facts about CreatorLab.
 - Plain text. No markdown headings, no bold, no emoji.
-- Reply in the language the user writes in.`;
+- Reply in the language the user writes in; if unclear, use the CreatorLab language given above.`;
 }
 
 /** 2 to 3 short lines on delivery, visuals or filming for THIS script. */

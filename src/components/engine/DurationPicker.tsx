@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { DURATION, formatDuration, parseDurationInput, wordBudget } from "@/lib/chat/config";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 /**
  * Script length: quick presets (each shown once) + a custom field that takes seconds or minutes
@@ -11,6 +12,7 @@ import { DURATION, formatDuration, parseDurationInput, wordBudget } from "@/lib/
  * Wider screens: the presets inline.
  */
 export function DurationPicker({ value, onChange }: { value: number; onChange: (seconds: number) => void }) {
+  const { t } = useLanguage();
   const isPreset = (DURATION.presets as readonly number[]).includes(value);
   const [custom, setCustom] = useState(isPreset ? "" : formatDuration(value));
   const [invalid, setInvalid] = useState(false);
@@ -67,7 +69,7 @@ export function DurationPicker({ value, onChange }: { value: number; onChange: (
     ));
   const customField = (
     <label className="flex items-center gap-1">
-      <span className="sr-only">Custom length in seconds or minutes, for example 45, 3m or 15 min</span>
+      <span className="sr-only">{t("Custom length in seconds or minutes, for example 45, 3m or 15 min")}</span>
       <input
         type="text"
         inputMode="text"
@@ -75,7 +77,7 @@ export function DurationPicker({ value, onChange }: { value: number; onChange: (
         autoComplete="off"
         spellCheck={false}
         value={custom}
-        placeholder="Custom: 3m"
+        placeholder={t("Custom: 3m")}
         onChange={(e) => {
           setCustom(e.target.value);
           setInvalid(false);
@@ -96,12 +98,12 @@ export function DurationPicker({ value, onChange }: { value: number; onChange: (
   );
   const info = (
     <span className="text-[11px] tabular-nums text-pencil" aria-live="polite">
-      {invalid ? <span className="text-red-700">Use 15s to 30 min, e.g. 45, 3m, 1:30</span> : <>~{formatDuration(value)} runtime · {words.min}–{words.max} words</>}
+      {invalid ? <span className="text-red-700">{t("Use 15s to 30 min, e.g. 45, 3m, 1:30")}</span> : <>~{formatDuration(value)} runtime · {words.min}–{words.max} words</>}
     </span>
   );
 
   return (
-    <div ref={boxRef} className="relative min-w-0" role="group" aria-label="Script length">
+    <div ref={boxRef} className="relative min-w-0" role="group" aria-label={t("Script length")}>
       {/* Phones: one compact button; the choices open above the box */}
       <button
         type="button"
@@ -109,12 +111,12 @@ export function DurationPicker({ value, onChange }: { value: number; onChange: (
         aria-expanded={open}
         className="flex min-h-[44px] items-center gap-1 rounded-full border-2 border-ink bg-white px-3 text-xs font-bold tabular-nums text-ink sm:hidden"
       >
-        <span className="font-semibold text-pencil">Length</span> {formatDuration(value)}
+        <span className="font-semibold text-pencil">{t("Length")}</span> {formatDuration(value)}
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(20rem,calc(100vw-2.5rem))] rounded-xl border-2 border-ink bg-white p-3 sm:hidden">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-pencil">Script length</p>
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-pencil">{t("Script length")}</p>
           <div className="flex flex-wrap gap-1.5">{presetButtons(() => setOpen(false))}</div>
           <div className="mt-2 flex items-center gap-2">
             {customField}
@@ -125,7 +127,7 @@ export function DurationPicker({ value, onChange }: { value: number; onChange: (
 
       {/* Wider screens: inline */}
       <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-pencil">Length</span>
+        <span className="text-[11px] font-bold uppercase tracking-wide text-pencil">{t("Length")}</span>
         {presetButtons()}
         {customField}
         {info}

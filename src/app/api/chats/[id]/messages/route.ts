@@ -15,6 +15,8 @@ import { loadCreatorProfile, profileForPrompt } from "@/lib/chat/profile";
 import { approvedExamples, examplesForPrompt, recentOwnTopics } from "@/lib/chat/examples";
 import { addMessage, bumpChat, getChat, getMessages, isMissingTable, storageMissingResponse, usageOf, type ChatRow } from "@/lib/chat/store";
 import { DURATION, MAX_MESSAGE_CHARS, chatLimitState, clampDuration, runtimeSeconds, spokenWordCount } from "@/lib/chat/config";
+import { getLang } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/translate";
 
 export const dynamic = "force-dynamic";
 // Long scripts are written section by section; give them time (Vercel caps this at the plan's maximum).
@@ -36,6 +38,8 @@ const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireRole("user");
   if ("response" in gate) return gate.response;
+  // The site language guides the reply language (read here, inside the request)
+  const siteLang = await getLang();
   const { account } = gate;
   const { id } = await params;
   if (!isUuid(id)) return NextResponse.json({ error: "Chat not found." }, { status: 404 });
@@ -114,7 +118,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         if (!geminiKey()) throw new LlmError("The AI service is not configured on the server.");
 
         const profile = await loadCreatorProfile(db, account.userId);
-        const profileText = profileForPrompt(profile, niche.name);
+        const profileText = `${profileForPrompt(profile, niche.name)}
+CreatorLab is set to ${siteLang === "fr" ? "French" : "English"}: reply and write scripts in ${siteLang === "fr" ? "French" : "English"} unless the user writes in another language or asks for one.`;
         const lastReply = [...history].reverse().find((m) => m.role === "assistant" && m.kind !== "error");
         const lastWasScript = lastReply?.kind === "script";
         const latest: StoredMessage = { role: "user", kind: "message", content: userText, meta: context ? { context } : null };
@@ -139,7 +144,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
         // 2a. Clarify: one short question
         if (intent.intent === "clarify") {
-          replyText = intent.question || "Could you tell me a bit more about what you want to make?";
+          replyText = translate(siteLang, intent.question || "Could you tell me a bit more about what you want to make?");
           send({ type: "delta", text: replyText });
           await finish("clarify", replyText, { intent_source: intent.source }, autoTitle(userText, null));
           return;

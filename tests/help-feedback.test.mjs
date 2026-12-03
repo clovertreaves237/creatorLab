@@ -62,7 +62,7 @@ test("Help Center and feedback (Phase 5)", async (t) => {
   });
 
   await t.test("7. Was this helpful? on help topics, and What went wrong? after a thumbs-down", () => {
-    assert.match(read("src/components/help/HelpCenter.tsx"), /aria-label="Yes, helpful"/);
+    assert.match(read("src/components/help/HelpCenter.tsx"), /aria-label=(\{t\()?"Yes, helpful"/);
     const sm = read("src/components/engine/ScriptMessage.tsx");
     assert.match(sm, /What went wrong\?/);
     assert.match(sm, /kind: "script", script_id: meta\.script_id, reasons/);

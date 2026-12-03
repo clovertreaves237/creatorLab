@@ -3,17 +3,19 @@
 import { useEffect, useRef } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { CHAT_LIMITS } from "@/lib/chat/config";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 /** Shown once a chat passes 80% of its length. */
 export function ChatLimitWarning({ messages, onStartNew }: { messages: number; onStartNew: () => void }) {
+  const { t } = useLanguage();
   const left = Math.max(0, CHAT_LIMITS.maxMessages - messages);
   return (
     <div role="status" className="mx-auto mb-2 flex max-w-4xl flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink bg-hl-yellow px-3 py-2 text-sm text-ink">
       <span>
-        This chat is almost full{left > 0 ? ` (about ${Math.ceil(left / 2)} more exchanges)` : ""}. When it ends, everything carries over to a new chat.
+        {left > 0 ? t("This chat is almost full (about {n} more exchanges). When it ends, everything carries over to a new chat.", { n: Math.ceil(left / 2) }) : t("This chat is almost full. When it ends, everything carries over to a new chat.")}
       </span>
       <button type="button" onClick={onStartNew} className="min-h-[40px] rounded-lg border-2 border-ink bg-white px-3 text-xs font-bold hover:bg-paper-deep">
-        Continue in a new chat now
+        {t("Continue in a new chat now")}
       </button>
     </div>
   );
@@ -40,6 +42,7 @@ export function ChatCompleteModal({
   onRetry: () => void;
   onClose: () => void;
 }) {
+  const { t, tx } = useLanguage();
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (open && !preparing) btn.current?.focus();
@@ -51,7 +54,7 @@ export function ChatCompleteModal({
         <div className="flex items-center gap-2">
           <CheckCircle2 className="h-6 w-6 text-score" />
           <h2 id="chat-complete-title" className="text-xl font-extrabold text-ink">
-            This chat is complete.
+            {t("This chat is complete.")}
           </h2>
         </div>
         <p className="mt-2 text-sm text-pencil">
@@ -62,25 +65,25 @@ export function ChatCompleteModal({
             <Loader2 className="h-4 w-4 animate-spin" /> Writing the summary…
           </p>
         ) : error ? (
-          <p className="mt-4 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700">{error}</p>
+          <p className="mt-4 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700">{tx(error)}</p>
         ) : summary ? (
           <div className="mt-4 rounded-xl border border-line bg-paper-deep p-3">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-pencil">Carried over</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-pencil">{t("Carried over")}</p>
             <p className="mt-1 whitespace-pre-wrap text-sm text-ink">{summary}</p>
           </div>
         ) : null}
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           {error ? (
             <button ref={btn} type="button" onClick={onRetry} className="sk-btn-ink min-h-[48px] flex-1">
-              Try again
+              {t("Try again")}
             </button>
           ) : (
             <button ref={btn} type="button" disabled={preparing || !summary} onClick={onContinue} className="sk-btn-ink min-h-[48px] flex-1 disabled:opacity-50">
-              Continue in new chat
+              {t("Continue in new chat")}
             </button>
           )}
           <button type="button" onClick={onClose} className="sk-btn min-h-[48px] flex-1">
-            Stay and read this chat
+            {t("Stay and read this chat")}
           </button>
         </div>
       </div>

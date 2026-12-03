@@ -51,8 +51,8 @@ test("Learning from usage (Phase 4)", async (t) => {
   await t.test("6. Signals: thumbs up / down and copied, only on the user's own scripts", () => {
     assert.match(sql, /s\.id = script_id and s\.user_id = auth\.uid\(\)/);
     const ui = read("src/components/engine/ScriptMessage.tsx");
-    assert.match(ui, /aria-label="Good script"/);
-    assert.match(ui, /aria-label="Not good"/);
+    assert.match(ui, /aria-label=(\{t\()?"Good script"/);
+    assert.match(ui, /aria-label=(\{t\()?"Not good"/);
     assert.match(ui, /sendFeedback\(\{ copied: true \}\)/);
     assert.match(read("src/app/api/scripts/feedback/route.ts"), /requireRole\("user"\)/);
   });

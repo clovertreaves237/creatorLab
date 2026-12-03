@@ -6,6 +6,7 @@ import { ScriptText } from "./ScriptText";
 import { SoundOffer } from "@/components/sound/SoundOffer";
 import { track } from "@/lib/activity/track";
 import { formatDuration } from "@/lib/chat/config";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 export interface ScriptMeta {
   topic?: string;
@@ -25,6 +26,7 @@ export interface ScriptMeta {
  * Produced only from rules & user input (FR-37).
  */
 export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: string; meta: ScriptMeta; nicheId: string; isLatest: boolean }) {
+  const { t } = useLanguage();
   const [generatedScript, setGeneratedScript] = useState(script);
   const [mode, setMode] = useState<"chat" | "editor" | "breakdown">("chat");
   const [copied, setCopied] = useState(false);
@@ -99,7 +101,7 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
             {sections.length ? ` · ${sections.length} sections` : ""}
           </span>
         </div>
-        <div className="sk-tabs flex items-center gap-1 self-start rounded-xl border border-line bg-white p-1" role="tablist" aria-label="Script view">
+        <div className="sk-tabs flex items-center gap-1 self-start rounded-xl border border-line bg-white p-1" role="tablist" aria-label={t("Script view")}>
           {(
             [
               ["chat", "Read"],
@@ -119,7 +121,7 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
               }}
               className={`sk-tab min-h-[36px] rounded-lg px-3 text-xs font-semibold ${mode === v ? "bg-ink text-white" : "text-pencil hover:text-ink"}`}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
@@ -135,7 +137,7 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
           spellCheck
           autoCorrect="on"
           autoCapitalize="sentences"
-          aria-label="Edit the script"
+          aria-label={t("Edit the script")}
           className="sk-input w-full resize-y text-sm leading-relaxed"
         />
       ) : (
@@ -155,22 +157,22 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={handleCopyScript} className="sk-btn-ink flex min-h-[40px] items-center gap-1.5 px-3 text-xs">
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? "Copied" : "Copy script"}
+          {copied ? t("Copied") : t("Copy script")}
         </button>
         <button type="button" onClick={() => setMode(mode === "editor" ? "chat" : "editor")} className="sk-btn flex min-h-[40px] items-center gap-1.5 px-3 text-xs">
           <Edit3 className="h-3.5 w-3.5" /> {mode === "editor" ? "Done editing" : "Edit"}
         </button>
-        <button type="button" onClick={handleDownloadScript} className="sk-btn flex min-h-[40px] items-center gap-1.5 px-3 text-xs" title="Download as .txt">
+        <button type="button" onClick={handleDownloadScript} className="sk-btn flex min-h-[40px] items-center gap-1.5 px-3 text-xs" title={t("Download as .txt")}>
           <Download className="h-3.5 w-3.5" /> .txt
         </button>
         {meta.script_id && (
-          <span className="ml-auto flex items-center gap-1" role="group" aria-label="Rate this script">
+          <span className="ml-auto flex items-center gap-1" role="group" aria-label={t("Rate this script")}>
             <button
               type="button"
               onClick={() => rate(1)}
               aria-pressed={rating === 1}
-              title="Good script"
-              aria-label="Good script"
+              title={t("Good script")}
+              aria-label={t("Good script")}
               className={`flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink ${rating === 1 ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
             >
               <ThumbsUp className="h-4 w-4" />
@@ -179,8 +181,8 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
               type="button"
               onClick={() => rate(-1)}
               aria-pressed={rating === -1}
-              title="Not good"
-              aria-label="Not good"
+              title={t("Not good")}
+              aria-label={t("Not good")}
               className={`flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink ${rating === -1 ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
             >
               <ThumbsDown className="h-4 w-4" />
@@ -190,12 +192,12 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
       </div>
 
       {rating === -1 && meta.script_id && (
-        <div className="rounded-xl border-2 border-ink bg-white p-3" role="group" aria-label="What went wrong?">
+        <div className="rounded-xl border-2 border-ink bg-white p-3" role="group" aria-label={t("What went wrong?")}>
           {reasonsSent ? (
-            <p className="text-sm text-ink">Thanks. Tell the chat what to change (for example &ldquo;make it shorter&rdquo;) and it will rewrite it.</p>
+            <p className="text-sm text-ink">{t("Thanks. Tell the chat what to change (for example “make it shorter”) and it will rewrite it.")}</p>
           ) : (
             <>
-              <p className="text-sm font-bold text-ink">What went wrong?</p>
+              <p className="text-sm font-bold text-ink">{t("What went wrong?")}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {REASONS.map(([id, label]) => (
                   <button
@@ -205,12 +207,12 @@ export function ScriptMessage({ script, meta, nicheId, isLatest }: { script: str
                     onClick={() => setReasons((r) => (r.includes(id) ? r.filter((x) => x !== id) : [...r, id]))}
                     className={`min-h-[36px] rounded-full border-2 border-ink px-3 text-xs font-semibold ${reasons.includes(id) ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
                   >
-                    {label}
+                    {t(label)}
                   </button>
                 ))}
               </div>
               <button type="button" onClick={sendReasons} disabled={!reasons.length} className="sk-btn-ink mt-2 min-h-[40px] px-4 text-xs disabled:opacity-40">
-                Send
+                {t("Send")}
               </button>
             </>
           )}

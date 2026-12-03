@@ -21,8 +21,7 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
  * - FR-55: Data collection disclosure (Cameroon Law No. 2024/017)
  */
 export function SignUpForm() {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { t, tx, plural, lang } = useLanguage();
+  const { t, tx } = useLanguage();
   const router = useRouter();
   const supabase = createClient();
 

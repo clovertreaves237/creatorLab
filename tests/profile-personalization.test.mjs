@@ -15,7 +15,7 @@ test("Profile and personalization (Phase 3)", async (t) => {
     assert.match(crop, /export const AVATAR_SIZE = 512;/);
     assert.match(crop, /toBlob\("image\/webp"\)[\s\S]*toBlob\("image\/jpeg"\)/, "WebP with a JPEG fallback (older iPhones)");
     assert.match(crop, /onPointerDown[\s\S]*onPointerMove/, "drag to position");
-    assert.match(crop, /aria-label="Zoom"/);
+    assert.match(crop, /aria-label=(\{t\()?"Zoom"/);
     assert.match(crop, /ArrowLeft/, "keyboard nudging");
   });
 

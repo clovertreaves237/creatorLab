@@ -21,8 +21,7 @@ export function AuthGateModal({
   onClose,
   actionTitle = "access this feature",
 }: AuthGateModalProps) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { t, tx, plural, lang } = useLanguage();
+  const { t, tx } = useLanguage();
   if (!isOpen) return null;
 
   return (
