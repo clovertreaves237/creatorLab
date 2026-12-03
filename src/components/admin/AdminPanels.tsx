@@ -220,6 +220,7 @@ export function UserDetail({
         const json = await r.json();
         if (!r.ok) throw new Error(json.error || "Could not load this user.");
         setData(json);
+        setError(null); // a later refresh worked: drop an old error
       })
       .catch((e) => setError(e.message));
 
@@ -366,6 +367,7 @@ export function CuratorsPanel() {
 
   const load = () => {
     setRows(null);
+    setError(null);
     fetch(`/api/admin/curators?from=${from}&to=${to}`, { cache: "no-store" })
       .then(async (r) => {
         const json = await r.json();
@@ -374,6 +376,8 @@ export function CuratorsPanel() {
       })
       .catch((e) => setError(e.message));
   };
+  // Loads once on open; after changing the dates the admin presses the button (no request per date keystroke)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(load, []);
 
   const total = (k: string) => (rows || []).reduce((s, r) => s + (r.work?.[k] || 0), 0);

@@ -23,6 +23,14 @@ Newest entries at the top of each section.
 
 ## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
 
+### 2026-12-03: stale error messages in the admin portal
+- Admin > Curator Activity: after one failed load, the red error stayed even when a later reload worked. Now cleared
+  on every reload.
+- Admin > Users > a user's details (refreshes every 10 s): one network blip left a permanent error message although
+  the data kept updating. Now cleared when a refresh works.
+- Reviewed the React hook hints: the others are intentional (load once on open; search runs on submit; Curator
+  Activity reloads on its button). Lint: 0 errors, 41 warnings.
+
 ### 2026-12-03: unused imports removed
 - 57 unused imports removed in 21 files (from ESLint's report; no behaviour change). Lint: 0 errors, 43 warnings
   left (28 unused variables or arguments, 10 React hook dependency hints, 4 plain `<img>` for user photos). Those
