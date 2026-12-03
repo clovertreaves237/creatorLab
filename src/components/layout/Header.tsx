@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { Globe, Menu, X, User, LogOut, Settings, ChevronDown, CheckCircle2, Bookmark, ClipboardList, ShieldCheck, CreditCard, MessageSquarePlus, Megaphone } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { ThemeSettings } from "@/components/layout/ThemeSettings";
+import { HeaderSheet, useHeaderPanel } from "@/components/layout/HeaderSheet";
 import { createClient } from "@/lib/supabase/client";
 import { paymentsEnabled } from "@/lib/payments/flag";
 import { UserAvatar } from "@/components/engine/MessageAvatar";
@@ -19,9 +20,17 @@ export function Header() {
   const supabase = createClient();
 
   const { lang, setLang, t } = useLanguage();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  // Phone menu and account menu are header panels (HeaderSheet): X button, tap outside, Escape, swipe down, page change
+  const mobileMenu = useHeaderPanel();
+  const mobileMenuOpen = mobileMenu.open;
+  const setMobileMenuOpen = mobileMenu.setOpen;
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), [setMobileMenuOpen]);
+  const accountMenu = useHeaderPanel();
+  const userDropdownOpen = accountMenu.open;
+  const setUserDropdownOpen = accountMenu.setOpen;
+  const closeAccountMenu = useCallback(() => setUserDropdownOpen(false), [setUserDropdownOpen]);
+  const dropdownRef = useRef<HTMLButtonElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   // Authenticated user state
   const [user, setUser] = useState<{
@@ -88,16 +97,8 @@ export function Header() {
       }
     );
 
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setUserDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-
     return () => {
       authListener?.subscription?.unsubscribe();
-      document.removeEventListener("mousedown", handleClickOutside);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the Supabase browser client is a stable singleton
   }, []);
@@ -198,19 +199,25 @@ export function Header() {
             </Link>
           )}
           {user ? (
-            <div className="relative" ref={dropdownRef}>
+            <>
               <button
-                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                className="flex items-center gap-2 text-left"
+                ref={dropdownRef}
+                type="button"
+                data-header-panel-trigger
+                onClick={accountMenu.toggle}
+                className="flex min-h-[44px] items-center gap-2 text-left"
+                aria-label={t("Account menu")}
+                aria-haspopup="dialog"
                 aria-expanded={userDropdownOpen}
+                aria-controls={userDropdownOpen ? accountMenu.id : undefined}
               >
                 <UserAvatar name={shownName} avatarUrl={avatarUrl} size={36} />
                 <span className="text-sm font-semibold text-ink max-w-[120px] truncate">{shownName}</span>
                 <ChevronDown className="w-4 h-4 text-pencil" />
               </button>
 
-              {userDropdownOpen && (
-                <div className="sk-card absolute right-0 mt-3 w-60 p-2 z-50 text-sm">
+              <HeaderSheet id={accountMenu.id} open={userDropdownOpen} onClose={closeAccountMenu} anchorRef={dropdownRef} title={t("Account menu")} closeLabel={t("Close account menu")}>
+                <div className="p-2 text-sm">
                   <div className="px-3 py-2.5 border-b border-line mb-1">
                     <p className="font-bold text-ink truncate">{shownName}</p>
                     <p className="text-xs text-pencil truncate mt-0.5">{user.email}</p>
@@ -260,8 +267,8 @@ export function Header() {
                     <span>{t("Sign Out")}</span>
                   </button>
                 </div>
-              )}
-            </div>
+              </HeaderSheet>
+            </>
           ) : (
             <>
               <Link href="/signin" className="text-[15px] font-medium text-ink hover:underline underline-offset-[6px] decoration-2">
@@ -283,18 +290,23 @@ export function Header() {
             </Link>
           )}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-ink"
+            ref={menuButtonRef}
+            type="button"
+            data-header-panel-trigger
+            onClick={mobileMenu.toggle}
+            className="flex h-11 w-11 items-center justify-center text-ink"
             aria-label={t("Toggle menu")}
+            aria-haspopup="dialog"
             aria-expanded={mobileMenuOpen}
+            aria-controls={mobileMenuOpen ? mobileMenu.id : undefined}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </div>
 
-      {mobileMenuOpen && (
-        <div className="md:hidden px-4 pb-6 pt-2 bg-paper border-b-2 border-ink flex flex-col gap-1">
+      <HeaderSheet id={mobileMenu.id} open={mobileMenuOpen} onClose={closeMobileMenu} anchorRef={menuButtonRef} title={t("Menu")} closeLabel={t("Close menu")}>
+        <div className="flex flex-col gap-1 px-4 pb-4 pt-1">
           {navLinks.map((l) => (
             <Link
               key={l.href}
@@ -373,7 +385,7 @@ export function Header() {
             </div>
           )}
         </div>
-      )}
+      </HeaderSheet>
     </header>
   );
 }

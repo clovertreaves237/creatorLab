@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { HeaderSheet, useHeaderPanel } from "@/components/layout/HeaderSheet";
 import { Bell } from "lucide-react";
 import { NotificationList, type AppNotification } from "./NotificationList";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
@@ -9,10 +10,11 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
 /** Header bell: unread badge + dropdown. Refreshes every 60 seconds and when the tab regains focus. */
 export function NotificationBell() {
   const { t, plural } = useLanguage();
-  const [open, setOpen] = useState(false);
+  const { id: panelId, open, setOpen, toggle } = useHeaderPanel();
+  const close = useCallback(() => setOpen(false), [setOpen]);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLButtonElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -37,14 +39,6 @@ export function NotificationBell() {
     };
   }, [load]);
 
-  useEffect(() => {
-    const close = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
-
   const markAllRead = async () => {
     await fetch("/api/notifications", {
       method: "PATCH",
@@ -55,16 +49,20 @@ export function NotificationBell() {
   };
 
   return (
-    <div className="relative" ref={ref}>
+    <>
       <button
+        ref={ref}
         type="button"
+        data-header-panel-trigger
         onClick={() => {
-          setOpen(!open);
+          toggle();
           if (!open) load();
         }}
         className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-ink/[0.05]"
         aria-label={unread ? plural(unread, "Notifications, {count} unread", "Notifications, {count} unread") : t("Notifications")}
+        aria-haspopup="dialog"
         aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
       >
         <Bell className="h-5 w-5" />
         {unread > 0 && (
@@ -74,28 +72,30 @@ export function NotificationBell() {
         )}
       </button>
 
-      {open && (
-        <div className="sk-card fixed inset-x-4 top-20 z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:max-h-none sm:w-[22rem] sm:overflow-visible">
-          <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
-            <span className="text-sm font-bold text-ink">{t("Notifications")}</span>
-            {unread > 0 && (
-              <button type="button" onClick={markAllRead} className="text-xs font-semibold text-accent hover:underline">
-                {t("Mark all read")}
-              </button>
-            )}
-          </div>
-          <div className="max-h-[26rem] overflow-y-auto">
-            <NotificationList items={items} onChanged={load} onNavigate={() => setOpen(false)} compact />
-          </div>
-          <Link
-            href="/profile?tab=notifications"
-            onClick={() => setOpen(false)}
-            className="block border-t border-line px-3 py-2.5 text-center text-sm font-semibold text-ink hover:bg-ink/[0.04]"
-          >
-            {t("See all notifications")}
-          </Link>
-        </div>
-      )}
-    </div>
+      <HeaderSheet
+        id={panelId}
+        open={open}
+        onClose={close}
+        anchorRef={ref}
+        title={t("Notifications")}
+        closeLabel={t("Close notifications")}
+        actions={
+          unread > 0 && (
+            <button type="button" onClick={markAllRead} className="min-h-[44px] px-2 text-xs font-semibold text-accent hover:underline">
+              {t("Mark all read")}
+            </button>
+          )
+        }
+      >
+        <NotificationList items={items} onChanged={load} onNavigate={close} compact />
+        <Link
+          href="/profile?tab=notifications"
+          onClick={close}
+          className="block border-t border-line px-3 py-3 text-center text-sm font-semibold text-ink hover:bg-ink/[0.04]"
+        >
+          {t("See all notifications")}
+        </Link>
+      </HeaderSheet>
+    </>
   );
 }

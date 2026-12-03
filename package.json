@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --test tests/**/*.test.mjs"
+    "test": "node --test tests/**/*.test.mjs",
+    "check:panels": "node scripts/check-header-panels.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -40,6 +41,7 @@
     "autoprefixer": "^10.7.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "15.5",
+    "playwright": "^1.57.0",
     "postcss": "^8.5.2",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3"

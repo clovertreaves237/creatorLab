@@ -36,6 +36,12 @@ export const FR: Record<string, string> = {
   "Get Started": "Commencer",
   "Your profile": "Votre profil",
   "Toggle menu": "Ouvrir ou fermer le menu",
+  Menu: "Menu",
+  "Close menu": "Fermer le menu",
+  "Account menu": "Menu du compte",
+  "Close account menu": "Fermer le menu du compte",
+  "Close notifications": "Fermer les notifications",
+  "Close colour palette": "Fermer la palette de couleurs",
   Language: "Langue",
 
   // ---- Footer

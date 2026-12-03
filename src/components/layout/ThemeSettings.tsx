@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { HeaderSheet, useHeaderPanel } from "@/components/layout/HeaderSheet";
 import { Settings2, Check } from "lucide-react";
 import { THEMES, THEME_STORAGE_KEY, DEFAULT_THEME, isThemeId, type ThemeId } from "@/lib/theme/themes";
 import { ACCENTS, ACCENT_STORAGE_KEY, applyAccent, isHexColor, readableAccent } from "@/lib/theme/accent";
@@ -26,7 +27,8 @@ function applyTheme(id: ThemeId, origin?: { x: number; y: number }) {
  * Saved on this device and, when signed in, on the account.
  */
 export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
-  const [open, setOpen] = useState(false);
+  const { id: panelId, open, setOpen, toggle } = useHeaderPanel();
+  const close = useCallback(() => setOpen(false), [setOpen]);
   const t = useT();
   // Personal accent colour: null = the theme's own colour
   const [accent, setAccentState] = useState<string | null>(null);
@@ -34,7 +36,6 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
   const accentTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [current, setCurrent] = useState<ThemeId>(DEFAULT_THEME);
   const [saved, setSaved] = useState<string | null>(null);
-  const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
   // Current theme from the page; a signed-in user on a new device gets the theme saved on their account
@@ -72,21 +73,6 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
         .catch(() => {});
     }
   }, [signedIn]);
-
-  // Close on outside click / Escape
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
 
   const choose = (id: ThemeId) => {
     const r = button.current?.getBoundingClientRect();
@@ -130,13 +116,15 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
   };
 
   return (
-    <div className="relative" ref={wrap}>
+    <>
       <button
         ref={button}
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        data-header-panel-trigger
+        onClick={toggle}
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
         aria-label={t("Settings: site theme")}
         title={t("Settings")}
         className="flex h-9 w-9 items-center justify-center rounded-full text-pencil transition-colors hover:bg-ink/[0.06] hover:text-ink"
@@ -144,12 +132,8 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
         <Settings2 className="h-[18px] w-[18px]" />
       </button>
 
-      {open && (
-        <div
-          role="dialog"
-          aria-label={t("Site theme and colours")}
-          className="fixed inset-x-4 top-20 z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-none sm:w-[22rem] sm:overflow-visible border-2 border-ink bg-white p-4 text-left shadow-note"
-        >
+      <HeaderSheet id={panelId} open={open} onClose={close} anchorRef={button} title={t("Site theme and colours")} closeLabel={t("Close colour palette")}>
+        <div className="p-4">
           <p className="text-sm font-bold text-ink">{t("Site theme")}</p>
           <p className="mb-3 text-xs text-pencil">{t("Changes the look of the whole site. Everything else stays where it is.")}</p>
           <div className="space-y-2" role="radiogroup" aria-label={t("Choose a theme")}>
@@ -245,7 +229,7 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
           {accentNote && <p className="mt-2 text-[11px] text-ink">{t(accentNote)}</p>}
           {saved && <p className="mt-3 text-[11px] text-pencil">{t(saved)}</p>}
         </div>
-      )}
-    </div>
+      </HeaderSheet>
+    </>
   );
 }

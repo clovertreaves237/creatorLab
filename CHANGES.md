@@ -23,6 +23,32 @@ Newest entries at the top of each section.
 
 ## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
 
+### 2026-12-03: header panels close in every expected way (urgent, user report; branch `fix/header-panels`)
+**Report:** a user could open the bell (notifications) and the colour palette, but the only way to close them was
+tapping the same icon again.
+**Audit:** bell: no X, no Escape, outside-close used `mousedown` (iPhones do not send it for taps on plain page
+areas), stayed open on page change. Colour palette: no X, same `mousedown` problem (Escape worked). Phone menu
+(hamburger): no Escape, no outside tap, stayed open on page change (its icon turned into an X). Account menu
+(desktop): no X, no Escape. No filters icon in the header.
+**Fix:** one shared panel, `src/components/layout/HeaderSheet.tsx`, used by all four:
+- X button in the panel header (44x44, labelled: "Close notifications", "Close colour palette", "Close menu",
+  "Close account menu"; French added).
+- Tap or click outside closes (phones: tinted backdrop; tablets/desktops: page-wide pointer listener, so the page
+  stays usable). Escape closes. Phones: bottom sheet with a grab bar, swipe down closes (a short drag snaps back).
+- Page change closes. Only one header panel open at a time; tapping another header icon switches in one tap.
+- Focus moves to the X on open, stays inside (Tab / Shift+Tab), returns to the icon on close. `role="dialog"`,
+  `aria-labelledby`, `aria-modal` on phones, `aria-expanded` / `aria-controls` / `aria-haspopup` on the icons.
+- Phones: page behind locked while open, previous scroll settings restored on close (no stuck scroll, also on the
+  Creator Engine page, which locks its own scroll).
+- Short slide/fade animation (`globals.css`, `sk-sheet-*`, `sk-pop-*`); instant with reduced motion.
+- Safe areas: the sheet pads for the home bar and side insets; at most 85% of the screen tall, so the X is never
+  under the notch or the browser's bottom bar.
+- Unchanged: what the panels contain, the bell badge count, read/unread and "Mark all read".
+**Tested:** `npm run check:panels` (new, `scripts/check-header-panels.mjs`, Playwright, signed-in state simulated
+with a demo user and demo notifications, nothing touches the database): 189 / 189 checks at 390x844, 360x800,
+820x1180 and 1440x900, touch and keyboard, plus reduced motion and signed-out pages. `tests/header-panels.test.mjs`
+(6). `npm test` 237 / 237; lint 0 / 0; build OK. Playwright added as a dev dependency.
+
 ### 2026-12-03: AI address and models managed in the admin portal (owner request: "we may want to change the model or update the api link")
 **Database:** `supabase/migrations/20261210000001_ai_settings.sql` (migration 17) applied on live 2026-12-03 (CHECK `true`; `ai_settings()` answers, no values stored yet = defaults).
 Until then everything keeps using today's address and models.
