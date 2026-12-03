@@ -26,6 +26,7 @@ that need it work). Re-check with the CHECK query at the end of each file.
 | `20261204000001_profile_personalization.sql` | profiles.audience, content_style, personalization_updated_at (Phase 3) | ✓ 2026-12-02 |
 | `20261205000001_learning_loop.sql` | consent, script_feedback, curated_examples, anonymizer, collector, review, overview, weekly job (Phase 4) | ✓ 2026-12-02 (pg_cron job on) |
 | `20261206000001_help_feedback.sql` | profiles.tour_completed_at, feedback, respond_feedback (Phase 5) | ✓ 2026-12-02 |
+| `20261210000001_ai_settings.sql` | `ai_settings()` (read the AI address and models), trigger: only the super admin may set `ai_base_url` | pending |
 | `20261209000001_faqs.sql` | `faqs` (managed FAQ, English + French, placement, check date) + audit trigger; 15 starting answers | ✓ 2026-12-03 |
 | `20261208000001_catch_up_atomic_limit_analysis_cache.sql` | catch-up: atomic script limit functions (from 7) + `video_analyses` cache (9); not 7's read lock | ✓ 2026-12-03 |
 | `20261207000001_announcements_push.sql` | announcements, push_subscriptions, publish/stats/push functions, profiles.ui_accent (Phase 6) | ✓ 2026-12-03 |

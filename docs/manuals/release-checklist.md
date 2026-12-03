@@ -97,6 +97,15 @@ Before testing: apply `supabase/migrations/20261206000001_help_feedback.sql`.
       the user gets a bell notification and sees the reply under Help -> Your feedback
 - [ ] Nothing overlaps at 360 px: feedback window, tour, Help page
 
+## AI address and models
+Before testing: apply `supabase/migrations/20261210000001_ai_settings.sql`.
+- [ ] Admin > AI model & key shows the address and the three models, marked "(default)"
+- [ ] Test connection: every model answers; the model list fills in
+- [ ] Change the backup model to another listed model, Test and save: saved; the Creator Engine still answers
+- [ ] Type a model name that does not exist, Test and save: "Not saved", nothing changes
+- [ ] A normal admin cannot edit the address; the super admin can (and sees the key warning)
+- [ ] Reset to defaults; the Audit Log Viewer shows ai_settings_changed / ai_settings_reset
+
 ## Managed FAQ
 Before testing: apply `supabase/migrations/20261209000001_faqs.sql`.
 - [ ] Landing page FAQ lists the starting answers and "Answers checked by the CreatorLab team on <date>"; in French it

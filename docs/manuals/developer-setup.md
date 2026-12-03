@@ -37,6 +37,7 @@ Read first: [System overview](system-overview.md) (how it fits together) and [Pr
 | `npm run build` / `npm start` | production build / serve it |
 | `npm test` | Node test runner over `tests/*.test.mjs` (TypeScript imported directly) |
 | `npx tsc --noEmit` | type-check |
+| (AI calls) | Never write an AI address or model name in code: use `getAiSettings()` + `modelUrl()` / `textModels()` from `src/lib/ai/config.ts` (tests fail otherwise). |
 | (language) | Every visible sentence goes through `t("English text")` (`useLanguage()` in client components, `await getT()` in server components) and needs a French entry in `src/lib/i18n/fr.ts`; `tests/i18n.test.mjs` fails otherwise. Text from the database: `tx(text)`. |
 | `npm run lint` | ESLint (`eslint.config.mjs`): must show 0 errors and 0 warnings (also runs during `npm run build`) |
 

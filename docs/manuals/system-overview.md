@@ -122,7 +122,7 @@ pages of 12 per platform → the browser caches per niche.
 | Chat messages per user per hour | 120 | `src/app/api/chats/[id]/messages/route.ts` |
 | Feedback per user per hour | 30 | `src/app/api/feedback/route.ts` |
 | Sounds per user per hour (while free) | 20 | `src/app/api/sound/compose/route.ts` |
-| AI models | `gemini-3.5-flash-lite`, fallback `gemini-flash-lite-latest` | `src/lib/scripts/gemini.ts`, `src/lib/chat/llm.ts` |
+| AI address and models | default `https://generativelanguage.googleapis.com/v1beta`; main `gemini-3.5-flash-lite`, backup `gemini-flash-lite-latest`, "Why this worked" `gemini-flash-latest` | Admin > AI model & key (`app_settings` keys `ai_*`; defaults in `src/lib/ai/settings.ts`; address: super admin only) |
 | Example collection | weekly, last 8 days | migration 12 (pg_cron job `creatorlab-collect-examples`) |
 
 ## 7. External services and accounts

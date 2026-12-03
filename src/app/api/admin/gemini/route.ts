@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 import fs from "fs";
 import path from "path";
+import { getAiSettings, modelUrl, textModels } from "@/lib/ai/config";
 
 /**
  * Admin Gemini API Management Route
@@ -26,7 +27,7 @@ export async function GET() {
       configured: isConfigured,
       maskedKey,
       quotaTier: "Free Tier (RPM: 15, RPD: 1,500)",
-      recommendedModels: ["gemini-flash-latest", "gemini-3.8-flash", "gemini-pro-latest"],
+      recommendedModels: textModels(await getAiSettings()), // the models in use (AI model panel)
     });
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || "Failed to load Gemini config" }, { status: 500 });
@@ -51,6 +52,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const ai = await getAiSettings();
     const startTime = Date.now();
     let listModelsStatus = 0;
     let listModelsData: any = null;
@@ -60,16 +62,14 @@ export async function POST(request: NextRequest) {
 
     // 1. Test ListModels endpoint
     try {
-      const listRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models?key=${testKey}`
-      );
+      const listRes = await fetch(`${ai.baseUrl}/models?key=${encodeURIComponent(testKey)}`);
       listModelsStatus = listRes.status;
       listModelsData = await listRes.json();
-    } catch (e: any) {
+    } catch {
       return NextResponse.json({
         success: false,
         status: "network_error",
-        message: `Network failure connecting to generativelanguage.googleapis.com: ${e?.message || String(e)}`,
+        message: `Network failure connecting to the AI address (${new URL(ai.baseUrl).host}).`,
       });
     }
 
@@ -77,12 +77,12 @@ export async function POST(request: NextRequest) {
       isWorking = true;
     }
 
-    // 2. Test Content Generation with gemini-flash-latest or gemini-3.8-flash
-    const candidateModels = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-pro-latest"];
+    // 2. Test content generation with the models in use (admin portal > AI model)
+    const candidateModels = textModels(ai);
     for (const m of candidateModels) {
       try {
         const genRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${testKey}`,
+          modelUrl(ai, m, testKey),
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },

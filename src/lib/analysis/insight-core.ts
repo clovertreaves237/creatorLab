@@ -9,7 +9,9 @@
  */
 
 export const PROMPT_VERSION = 2;
-const MODELS = ["gemini-flash-latest", "gemini-3-flash-preview", "gemini-flash-lite-latest"];
+/** Default models and address; the server passes the admin portal values (AI model tab) to generateInsight. */
+const DEFAULT_AI = { baseUrl: "https://generativelanguage.googleapis.com/v1beta", models: ["gemini-flash-latest", "gemini-3-flash-preview", "gemini-flash-lite-latest"] };
+export type InsightAi = { baseUrl: string; models: string[] };
 const VIDEO_WINDOW_SECONDS = 300;
 
 export type EvidenceType = "transcript" | "metadata" | "inference";
@@ -205,15 +207,16 @@ ${JSON_SHAPE}`;
 
 type Part = Record<string, unknown>;
 
-async function callGemini(apiKey: string, parts: Part[], opts: { video?: boolean; timeoutMs: number }): Promise<{ json: any; model: string }> {
+async function callGemini(apiKey: string, parts: Part[], opts: { video?: boolean; timeoutMs: number; ai?: InsightAi }): Promise<{ json: any; model: string }> {
+  const ai = opts.ai || DEFAULT_AI;
   let lastError = "Gemini did not answer.";
   const deadline = Date.now() + opts.timeoutMs; // total for all models and retries
-  for (const model of MODELS) {
+  for (const model of ai.models) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const remaining = deadline - Date.now();
       if (remaining < 3_000) throw new Error(`${lastError} (out of time)`);
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const res = await fetch(`${ai.baseUrl}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -263,7 +266,7 @@ async function thumbnailPart(url: string | null): Promise<Part | null> {
  * Builds the analysis from the strongest evidence available. Throws (never fakes) when nothing works.
  * Time budget (default 55 s, under the 60 s function limit): video pass + one retry if time allows, then metadata.
  */
-export async function generateInsight(v: InsightInput, apiKey: string, budgetMs = 55_000): Promise<{ insight: VideoInsight; model: string; evidenceHash: string }> {
+export async function generateInsight(v: InsightInput, apiKey: string, budgetMs = 55_000, ai: InsightAi = DEFAULT_AI): Promise<{ insight: VideoInsight; model: string; evidenceHash: string }> {
   const started = Date.now();
   const left = () => budgetMs - (Date.now() - started);
   if (v.platform === "youtube" && /^[A-Za-z0-9_-]{6,20}$/.test(v.videoId)) {
@@ -278,7 +281,7 @@ export async function generateInsight(v: InsightInput, apiKey: string, budgetMs 
     ];
     for (let attempt = 0; attempt < 2 && left() > 20_000; attempt++) {
       try {
-        const { json, model } = await callGemini(apiKey, parts, { video: true, timeoutMs: Math.min(40_000, left() - 12_000) });
+        const { json, model } = await callGemini(apiKey, parts, { video: true, timeoutMs: Math.min(40_000, left() - 12_000), ai });
         const insight = normalizeInsight(json, "video", coverage);
         return { insight, model, evidenceHash: evidenceHash(`video|${v.videoId}|${insight.transcriptSummary}`) };
       } catch (err: any) {
@@ -288,13 +291,13 @@ export async function generateInsight(v: InsightInput, apiKey: string, budgetMs 
     }
   }
   const thumb = await thumbnailPart(v.thumbnailUrl);
-  const { json, model } = await callGemini(apiKey, [...(thumb ? [thumb] : []), { text: metadataPrompt(v) }], { timeoutMs: Math.max(8_000, Math.min(25_000, left() - 2_000)) });
+  const { json, model } = await callGemini(apiKey, [...(thumb ? [thumb] : []), { text: metadataPrompt(v) }], { timeoutMs: Math.max(8_000, Math.min(25_000, left() - 2_000)), ai });
   const insight = normalizeInsight(json, "metadata", null);
   return { insight, model, evidenceHash: evidenceHash(`meta|${v.videoId}|${v.title}|${v.views}|${v.likes}|${v.comments}`) };
 }
 
 /** An ORIGINAL script idea inspired by the video's structure and lessons (never its wording). */
-export async function generateDraft(v: InsightInput, insight: VideoInsight, userNiche: string, apiKey: string): Promise<{ draft: ScriptDraft; text: string }> {
+export async function generateDraft(v: InsightInput, insight: VideoInsight, userNiche: string, apiKey: string, ai: InsightAi = DEFAULT_AI): Promise<{ draft: ScriptDraft; text: string }> {
   const prompt = `You help a creator in Cameroon/Africa write an ORIGINAL short-form video idea for the niche "${userNiche}".
 Inspiration (do NOT copy its wording, examples or claims; reuse only the structure and lessons):
 - Source: "${v.title}" by ${v.channel} (${v.platform}, ${formatDuration(v.durationSeconds)})
@@ -306,7 +309,7 @@ ${insight.hook ? `- Its hook technique (do not reuse the words): ${insight.hook.
 Write a fresh idea in your own words for an African audience. Return ONLY JSON:
 { "workingTitle": "...", "hook": "an original opening line (first 3 seconds)", "angle": "the unique angle in one sentence", "beats": ["4-6 main beats in order"], "callToAction": "one clear CTA" }
 Rules: no invented statistics; no copying phrases from the source; times as minutes:seconds if any.`;
-  const { json } = await callGemini(apiKey, [{ text: prompt }], { timeoutMs: 25_000 });
+  const { json } = await callGemini(apiKey, [{ text: prompt }], { timeoutMs: 25_000, ai });
   const draft: ScriptDraft = {
     workingTitle: str(json?.workingTitle, 120),
     hook: str(json?.hook, 240),

@@ -1,10 +1,11 @@
 import "server-only";
+import { getAiSettings, modelUrl, textModels } from "@/lib/ai/config";
 
 /**
  * Small Gemini client for the Creator Engine chat (replies, intent, summaries, long-script sections).
- * Same models and fall-back order as the script writer (src/lib/scripts/gemini.ts). Key from the server only.
+ * Address and models come from the admin portal (AI model tab; src/lib/ai/config.ts), same as the script writer.
+ * Key from the server only.
  */
-export const CHAT_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
 const FIRST_TOKEN_TIMEOUT_MS = 20_000;
 const STALL_MS = 25_000;
 
@@ -67,13 +68,14 @@ async function completeOnce(
   let last = "";
   let rateLimited = false;
   let retryAfter = 0;
-  for (const model of CHAT_MODELS) {
+  const ai = await getAiSettings();
+  for (const model of textModels(ai)) {
     const controller = new AbortController();
     const onAbort = () => controller.abort();
     opts.signal?.addEventListener("abort", onAbort);
     const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 30_000);
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+      const res = await fetch(modelUrl(ai, model, key), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: body(system, turns, opts),
@@ -120,14 +122,15 @@ export async function* stream(
   let written = "";
   let last = "";
   let rateLimited = false;
-  for (const model of CHAT_MODELS) {
+  const ai = await getAiSettings();
+  for (const model of textModels(ai)) {
     const controller = new AbortController();
     const onAbort = () => controller.abort();
     opts.signal?.addEventListener("abort", onAbort);
     let timer = setTimeout(() => controller.abort(), FIRST_TOKEN_TIMEOUT_MS);
     let finish = "";
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${key}`, {
+      const res = await fetch(modelUrl(ai, model, key, true), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: body(system, turns, opts),

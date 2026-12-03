@@ -23,6 +23,31 @@ Newest entries at the top of each section.
 
 ## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
 
+### 2026-12-03: AI address and models managed in the admin portal (owner request: "we may want to change the model or update the api link")
+**Database step:** apply `supabase/migrations/20261210000001_ai_settings.sql` (migration 17; CHECK row `true`).
+Until then everything keeps using today's address and models.
+- **Admin portal > AI model & key** (the former "Gemini API & Quotas" tab) now starts with **AI address and
+  models**: the API address, the main model (chat, scripts, sounds, topic search), the backup model (used when the
+  main one is busy or fails) and the "Why this worked" model (must read YouTube videos). **Test connection** tries
+  each model live and lists the models the address offers (pick from the list while typing). **Test and save**
+  saves only if every new value answered; the whole site switches within a minute. **Reset to defaults**.
+- **Security:** the address decides where the server sends its secret API key, so only the **super admin** can test
+  or change it: checked in the API and enforced by a database trigger (`guard_ai_base_url`). It must be https on a
+  real domain (no IP, localhost, password or query string). The key itself stays a server secret (GEMINI_API_KEY);
+  only a masked hint is shown, and provider errors are shown with the key blanked out. Every change is audited
+  (`ai_settings_changed`, `ai_settings_reset`).
+- **Limits (said in the panel):** the address must speak the Gemini API (generateContent). Moving to a different kind
+  of provider (for example OpenAI) needs a code change; a provider that needs a different key needs GEMINI_API_KEY
+  changed in the hosting settings first.
+- **Code:** `src/lib/ai/settings.ts` (defaults, validation, URL builder; no server imports), `src/lib/ai/config.ts`
+  (reads `ai_settings()` with a plain anon client, 60 s cache), `src/app/api/admin/ai/route.ts`,
+  `src/components/admin/AiModelPanel.tsx`. Every AI call now uses the settings: `src/lib/chat/llm.ts`,
+  `src/lib/scripts/gemini.ts`, `src/lib/sound/compose.ts`, `src/lib/search/engine.ts`, "Why this worked"
+  (`insight-server.ts` passes them to `insight-core.ts`, which stays import-free), the pen-icon draft
+  (`src/app/api/video-draft`), and the key test in `src/app/api/admin/gemini`. (Only the unused old analysis engine
+  `src/lib/analysis/engine.ts` still names a model; nothing calls it.)
+- `tests/ai-settings.test.mjs` (5). `npm test` 230 / 230; lint 0 / 0.
+
 ### 2026-12-03: managed FAQ (owner request: "the landing page displays what's true about this site")
 **Database:** `supabase/migrations/20261209000001_faqs.sql` (migration 16) applied on live 2026-12-03 (CHECK row both `true`); the site now reads the FAQ from the database.
 - **What it is:** the frequently asked questions on the landing page and in the Help Center now come from the

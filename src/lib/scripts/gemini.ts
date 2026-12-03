@@ -1,4 +1,5 @@
 import { NicheTrainingPack } from "@/lib/training/rules";
+import { getAiSettings, modelUrl, textModels } from "@/lib/ai/config";
 
 export interface ScriptGenerationResult {
   script: string;
@@ -551,7 +552,7 @@ LENGTH: the whole spoken script must be between ${wordMin} and ${wordLimit} word
 }
 
 // Fastest model first (~2-4s to first words). The second is the backup when Google is overloaded (503/429).
-const SCRIPT_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
+// Models and address: admin portal > AI model (src/lib/ai/config.ts)
 // If a model has not produced its first words within this time, switch to the next one.
 const FIRST_TOKEN_TIMEOUT_MS = 20000;
 // If Gemini goes silent mid-script for this long, treat the stream as dropped and continue it.
@@ -588,10 +589,11 @@ async function callGeminiApi(args: PromptArgs & { apiKey: string }): Promise<{ s
   const prompt = buildScriptPrompt(args);
   let lastErrorText = "";
 
-  for (const model of SCRIPT_MODELS) {
+  const ai = await getAiSettings();
+  for (const model of textModels(ai)) {
     try {
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${args.apiKey}`,
+        modelUrl(ai, model, args.apiKey),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -669,6 +671,8 @@ export async function* streamScriptFromGemini(
   let lastError = "";
   let modelIndex = 0;
 
+  const ai = await getAiSettings();
+  const SCRIPT_MODELS = textModels(ai);
   while (modelIndex < SCRIPT_MODELS.length) {
     const model = SCRIPT_MODELS[modelIndex];
     const resuming = written.length > 0;
@@ -755,7 +759,7 @@ export async function* streamScriptFromGemini(
 
     try {
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${args.apiKey}`,
+        modelUrl(ai, model, args.apiKey, true),
         { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: controller.signal }
       );
       if (!res.ok || !res.body) {

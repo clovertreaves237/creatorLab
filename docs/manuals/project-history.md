@@ -40,6 +40,7 @@ branch, tested through a private preview link, and has not been deployed yet.
 | 2026-12-03 | Migration 15 applied (atomic daily script limit; "Why this worked" cache, which fills once the service key is set); ESLint set up; phone-width sweep | `CHANGES.md` ongoing development |
 | 2026-12-03 | **English / French language switch** across the user site (about 930 sentences), AI replies in the chosen language; outdated "120 seconds" and privacy copy corrected | `CHANGES.md` |
 | 2026-12-03 | **Managed FAQ**: landing page and Help Center answers managed in Admin > FAQ (English/French, check dates), migration 16 | `CHANGES.md` |
+| 2026-12-03 | **AI address and models** changeable in Admin > AI model & key (tested before saving; address super admin only), migration 17 | `CHANGES.md` |
 | later | Push the branch, deploy, re-enable payments when the owner decides | Deployment runbook, `PAYMENTS_README.md` |
 
 ## Key decisions (and why)

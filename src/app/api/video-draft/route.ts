@@ -6,6 +6,7 @@ import { paymentsEnabled } from "@/lib/payments/flag";
 import { getNicheById } from "@/lib/constants/niches";
 import { canUseVideo, getOrCreateInsight, loadVideoFacts } from "@/lib/analysis/insight-server";
 import { generateDraft } from "@/lib/analysis/insight-core";
+import { getAiSettings, textModels } from "@/lib/ai/config";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -41,7 +42,8 @@ export async function GET(request: NextRequest) {
 
   try {
     const { insight, cached } = await getOrCreateInsight(facts, { budgetMs: 32_000 });
-    const { draft, text } = await generateDraft(facts, insight, nicheName, apiKey);
+    const ai = await getAiSettings();
+    const { draft, text } = await generateDraft(facts, insight, nicheName, apiKey, { baseUrl: ai.baseUrl, models: textModels(ai) });
     return NextResponse.json({
       text,
       draft,

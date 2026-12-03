@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { isValidNiche } from "@/lib/constants/niches";
 import { sanitizePlan, SoundPlan, DRUM_KITS, BASS_PRESETS, PAD_PRESETS, LEAD_PRESETS, SCALES, LAYERS } from "./plan";
+import { getAiSettings, modelUrl, textModels } from "@/lib/ai/config";
 
 /**
  * Sound composer (server only). Gemini receives:
@@ -11,7 +12,7 @@ import { sanitizePlan, SoundPlan, DRUM_KITS, BASS_PRESETS, PAD_PRESETS, LEAD_PRE
  * Niche isolation is enforced here: no other niche's sound file is ever read for a request.
  */
 
-const SOUND_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
+// Models and address: admin portal > AI model (src/lib/ai/config.ts)
 const RECIPES_SENT = 30;
 const REQUEST_TIMEOUT_MS = 30000;
 
@@ -252,11 +253,12 @@ export async function composeSoundPlan(args: {
   ].join("\n");
 
   let lastError = "";
-  for (const model of SOUND_MODELS) {
+  const ai = await getAiSettings();
+  for (const model of textModels(ai)) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+      const res = await fetch(modelUrl(ai, model, apiKey), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,

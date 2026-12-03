@@ -11,6 +11,7 @@ import { FeedbackPanel } from "@/components/admin/FeedbackPanel";
 import { AnnouncementsPanel } from "@/components/admin/AnnouncementsPanel";
 import { LogoMark } from "@/components/brand/Logo";
 import { FaqPanel } from "@/components/admin/FaqPanel";
+import { AiModelPanel } from "@/components/admin/AiModelPanel";
 
 export default function AdminDashboardPage() {
   // Active sub-section
@@ -314,7 +315,7 @@ export default function AdminDashboardPage() {
           }`}
         >
           <Key className="w-4 h-4 text-accent" />
-          <span>Gemini API & Quotas</span>
+          <span>AI model & key</span>
         </button>
       </div>
 
@@ -660,6 +661,11 @@ export default function AdminDashboardPage() {
       {/* ============================================================== */}
       {/* SECTION 5: GEMINI API KEY & QUOTA MANAGEMENT                   */}
       {/* ============================================================== */}
+      {activeTab === "gemini" && (
+        <div className="mb-6">
+          <AiModelPanel />
+        </div>
+      )}
       {activeTab === "gemini" && (
         <div className="rounded-2xl bg-white border-2 border-ink p-6 sm:p-8 space-y-6">
           <div className="border-b border-ink pb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">

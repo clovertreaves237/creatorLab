@@ -1,5 +1,6 @@
 import { SearchResultItem, SourceGroup, SourceType } from "@/lib/types/search";
 import { youtubeKey } from "@/lib/youtube";
+import { getAiSettings, modelUrl } from "@/lib/ai/config";
 
 /**
  * Topic search: REAL results only, from the last 7 days. No invented articles.
@@ -91,8 +92,9 @@ async function searchWeb(q: string, apiKey: string): Promise<TopicSeed[]> {
     `Use Google Search to find up to 8 articles, blog posts or newsletter issues published in the last 7 days about: ${q}. ` +
     `Answer ONLY with a JSON array: [{"title":"...","source":"publication name","url":"https://...","published":"YYYY-MM-DD","summary":"one or two sentences"}]. ` +
     `Use only pages you actually found in the search results. Never invent a link.`;
+  const ai = await getAiSettings();
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+    modelUrl(ai, ai.primaryModel, apiKey),
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },

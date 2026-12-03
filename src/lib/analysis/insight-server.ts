@@ -8,6 +8,7 @@ import { mapCreatorRows, FREE_OUTLIERS_PER_VIEW } from "@/lib/outliers/shape";
 import { paymentsEnabled } from "@/lib/payments/flag";
 import { summarizeDescription } from "@/lib/analysis/engine";
 import { PROMPT_VERSION, generateInsight, insightSimilarity, type InsightInput, type VideoInsight } from "./insight-core";
+import { analysisModels, getAiSettings } from "@/lib/ai/config";
 
 async function db(): Promise<SupabaseClient> {
   try {
@@ -109,7 +110,8 @@ export async function getOrCreateInsight(facts: VideoFacts, opts: { regenerate?:
   }
   if (!apiKey) throw new Error("The analysis service is not configured.");
 
-  const { insight, model, evidenceHash } = await generateInsight(facts, apiKey, opts.budgetMs);
+  const ai = await getAiSettings();
+  const { insight, model, evidenceHash } = await generateInsight(facts, apiKey, opts.budgetMs, { baseUrl: ai.baseUrl, models: analysisModels(ai) });
   const now = new Date().toISOString();
 
   if (store) {
