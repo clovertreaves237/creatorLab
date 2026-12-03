@@ -58,6 +58,7 @@ Key folders: `src/app` (pages + API), `src/components` (UI), `src/lib` (logic), 
 | Feedback (send, was this helpful, what went wrong) | menu, /help, script cards | `src/app/api/feedback`, `src/components/feedback/*` | **New (Phase 5)** |
 | Admin feedback inbox | Admin > Feedback | `src/app/api/admin/feedback` | **New (Phase 5)** |
 | Notifications (bell) | header | `src/app/api/notifications` | Live; announcements added (Phase 6) |
+| **Managed FAQ** | landing page, Help Center; Admin > FAQ | `src/app/api/faqs`, `src/app/api/admin/faqs`, `src/lib/faq/shared.ts`, `src/components/admin/FaqPanel.tsx` | **New**; built-in copy if the table is unavailable |
 | **What's new + announcements** | /whats-new, bell; Admin > Announcements | `src/app/api/announcements`, `src/app/api/admin/announcements`, `src/components/notifications/WhatsNew.tsx` | **New (Phase 6)** |
 | **Phone notifications (web push)** | What's new, Profile > Settings | `public/sw.js`, `src/app/api/push`, `src/lib/push/server.ts` | **New (Phase 6)**, opt-in per device |
 | **Language: English / French** | header EN / FR (phones: menu > Language) | `src/lib/i18n/*`, `src/components/i18n/LanguageProvider.tsx` | **New**; admin/curator portals and legal text stay English |

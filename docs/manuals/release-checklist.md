@@ -97,6 +97,16 @@ Before testing: apply `supabase/migrations/20261206000001_help_feedback.sql`.
       the user gets a bell notification and sees the reply under Help -> Your feedback
 - [ ] Nothing overlaps at 360 px: feedback window, tour, Help page
 
+## Managed FAQ
+Before testing: apply `supabase/migrations/20261209000001_faqs.sql`.
+- [ ] Landing page FAQ lists the starting answers and "Answers checked by the CreatorLab team on <date>"; in French it
+      shows the French answers
+- [ ] Admin > FAQ: edit an answer, Save: the landing page shows the new text within a minute (cache 60 s)
+- [ ] Add a question for "Help Center only": it shows in Help, not on the landing page
+- [ ] Hide one: it disappears from the site; Show brings it back; Move up/down changes the order
+- [ ] "Still true" updates "Checked today"; the Audit Log Viewer shows faq_updated
+- [ ] Before every release: read every answer against the release notes and fix what changed
+
 ## Language switch (English / French)
 - [ ] Header EN / FR (phones: menu > Language): the page switches at once; reload keeps it
 - [ ] A phone set to French opens the site in French on the first visit; a phone set to English opens it in English

@@ -11,6 +11,7 @@ from, what it means, how to get it, what to watch out for, and how each original
 | Feedback counts by status, average 1-5 rating, thumbs-down reasons, least helpful help topics | Admin portal → **Feedback** | `feedback` |
 | Users, roles, sign-ups, deletion requests, live activity | Admin portal → **Overview**, **Users & Roles** | `profiles`, `activity_events` |
 | Announcement reach and read rate, push sent/failed | Admin portal → **Announcements** (history) | `announcements`, `notifications` (function `announcement_stats`) |
+| FAQ freshness (answers not checked for 90 days), helpful votes per FAQ | Admin portal → **FAQ** ("Needs a check"), **Feedback** (least helpful topics) | `faqs.reviewed_at`, `feedback` (kind `article`, ids `faq-<slug>`) |
 | Curator work per person | Admin portal → **Curator Activity** | `creators`, `videos`, `audit_log` |
 | Who changed what (staff) | Admin portal → **Audit Log Viewer** | `audit_log` |
 | Anything else | Supabase → SQL Editor (read-only queries below) | all tables, see [Database reference](database-reference.md) |

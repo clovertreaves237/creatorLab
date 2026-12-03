@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, LifeBuoy, MessageSquarePlus, PlayCircle, Search, ThumbsDown, ThumbsUp } from "lucide-react";
-import { HELP_ARTICLES, HELP_CATEGORIES, HELP_FAQS, startSuggestions, type HelpArticle } from "@/lib/help/articles";
+import { HELP_ARTICLES, HELP_CATEGORIES, startSuggestions, type HelpArticle } from "@/lib/help/articles";
 import { useMyNiches } from "@/lib/personalization/useMyNiches";
 import { openFeedback } from "@/components/feedback/FeedbackDialog";
 import { openTour } from "@/components/help/FirstRunTour";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { useFaqs } from "@/components/faq/useFaqs";
 
 /** "Was this helpful?" on a help topic or FAQ (signed-in users; stored as feedback kind "article"). */
 function Helpful({ id }: { id: string }) {
@@ -91,6 +92,7 @@ type MyFeedback = { id: string; kind: string; message: string | null; status: st
 export function HelpCenter() {
   const { t, tx, lang } = useLanguage();
   const myNiches = useMyNiches();
+  const { faqs: helpFaqs } = useFaqs("help");
   const [signedIn, setSignedIn] = useState(false);
   const [name, setName] = useState<string | null>(null);
   const [goals, setGoals] = useState<string[]>([]);
@@ -125,7 +127,7 @@ export function HelpCenter() {
   const q = query.trim().toLowerCase();
   const matches = (text: string) => !q || q.split(/\s+/).every((w) => text.toLowerCase().includes(w));
   const articles = HELP_ARTICLES.filter((a) => matches([a.title, a.summary, ...(a.steps || []), ...(a.points || [])].map((x) => `${x} ${t(x)}`).join(" ")));
-  const faqs = HELP_FAQS.filter((f) => matches(`${f.q} ${f.a} ${t(f.q)} ${t(f.a)}`));
+  const faqs = helpFaqs.filter((f) => matches(`${f.question} ${f.answer}`));
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:py-16">
@@ -207,11 +209,11 @@ export function HelpCenter() {
           </h2>
           <ul className="mt-4 divide-y divide-line rounded-2xl border-2 border-ink bg-white">
             {faqs.map((f) => (
-              <li key={f.id} className="p-4">
+              <li key={f.slug} className="p-4">
                 <details open={Boolean(q)}>
-                  <summary className="cursor-pointer list-none text-base font-bold text-ink">{t(f.q)}</summary>
-                  <p className="mt-2 text-[15px] text-ink">{t(f.a)}</p>
-                  {signedIn && <Helpful id={f.id} />}
+                  <summary className="cursor-pointer list-none text-base font-bold text-ink">{f.question}</summary>
+                  <p className="mt-2 whitespace-pre-line text-[15px] text-ink">{f.answer}</p>
+                  {signedIn && <Helpful id={`faq-${f.slug}`} />}
                 </details>
               </li>
             ))}

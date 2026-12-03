@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Send } from "lucide-react";
 import { HELP_ARTICLES, HELP_FAQS } from "@/lib/help/articles";
+import { DEFAULT_FAQS } from "@/lib/faq/shared";
 
 type Item = {
   id: string;
@@ -28,7 +29,8 @@ const REASON_LABEL: Record<string, string> = {
   repetitive: "Repetitive",
   other: "Other",
 };
-const topicTitle = (id: string) => HELP_ARTICLES.find((a) => a.id === id)?.title || HELP_FAQS.find((f) => f.id === id)?.q || id;
+const topicTitle = (id: string) =>
+  HELP_ARTICLES.find((a) => a.id === id)?.title || HELP_FAQS.find((f) => f.id === id)?.q || DEFAULT_FAQS.find((f) => `faq-${f.slug}` === id)?.question || id;
 
 /**
  * Admin portal, "Feedback" tab (Phase 5): bugs, ideas, questions and praise from users, thumbs-down reasons on scripts,

@@ -43,6 +43,7 @@ Changing the key pair means everyone has to switch phone notifications on again.
 | Review examples | Admin portal → Learning | weekly, after the Monday collection |
 | Answer feedback | Admin portal → Feedback | a few times a week |
 | Announce new features | Admin portal → Announcements | when a feature ships (not on every deploy) |
+| Keep the FAQ true | Admin portal → FAQ: edit answers a change makes wrong; "Needs a check" filter, press "Still true" | with every release, and at least every 90 days |
 
 ## Re-enabling payments
 Follow `PAYMENTS_README.md` → "Re-enabling payments".

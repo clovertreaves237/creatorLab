@@ -20,6 +20,7 @@ import { parseBillingSettings, planCatalog, type PlanInfo } from "@/lib/payments
 import { paymentsEnabled } from "@/lib/payments/flag";
 import { Check } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { useFaqs } from "@/components/faq/useFaqs";
 
 const CheckMark = () => <Check className="mt-0.5 h-4 w-4 shrink-0 text-score" strokeWidth={3} />;
 const DEFAULT_SETTINGS = parseBillingSettings([]);
@@ -29,32 +30,6 @@ const DEFAULT_PRICING = {
   plans: planCatalog(DEFAULT_SETTINGS) as PlanInfo[],
 };
 
-const FAQ = [
-  {
-    q: "Who is CreatorLab for?",
-    a: "Beginner and intermediate short-form creators in Cameroon and across Africa who want to learn what works on TikTok and YouTube, then write their own scripts with that knowledge.",
-  },
-  {
-    q: "Do I have to connect my social media accounts?",
-    a: "No. CreatorLab only uses public performance numbers for the curated creators. You never link your own TikTok or YouTube account.",
-  },
-  {
-    q: "Where does the “Why this worked” analysis come from?",
-    a: "For YouTube videos, Gemini studies the video itself (what is said and shown) together with its public numbers. For TikTok videos it uses the caption, thumbnail and public numbers, and the breakdown says clearly that it is a limited analysis. Every reason shows the evidence it rests on.",
-  },
-  {
-    q: "How is my personal research data protected?",
-    a: "In line with Cameroon Law No. 2024/017 on personal data protection, your Creator Engine chats are private to you: only you can see them, you can delete any chat at any time, and they are never used to train AI or improve CreatorLab without your permission.",
-  },
-  {
-    q: "Why must visitors register to view creator lists?",
-    a: "Visitor access is limited to the landing page and sign-up. Creators, topic search and script generation need a free account, which keeps the service stable for registered creators.",
-  },
-  {
-    q: "Can I edit and copy my generated scripts?",
-    a: "Yes. Every script opens in an editor inside the app, and you can copy it with one click.",
-  },
-];
 
 export default function HomePage() {
   const router = useRouter();
@@ -62,6 +37,8 @@ export default function HomePage() {
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const [authGateFeature, setAuthGateFeature] = useState("access creator intelligence");
   const [faqOpenIndex, setFaqOpenIndex] = useState<number | null>(null);
+  // Managed FAQ (admin portal > FAQ): always what is true about CreatorLab today
+  const { faqs, checkedAt } = useFaqs("landing");
 
   // Pricing: defaults render immediately; live prices (admin settings) replace them when loaded.
   // Payments paused (PAYMENTS_README.md): no pricing section and no /api/plans request.
@@ -266,24 +243,34 @@ export default function HomePage() {
             )}
           </h2>
           <div className="space-y-8">
-            {FAQ.map((item, idx) => {
+            {faqs.map((item, idx) => {
               const open = faqOpenIndex === idx;
               return (
-                <div key={item.q} className="sk-card">
+                <div key={item.slug} className="sk-card">
                   <button
                     type="button"
                     onClick={() => setFaqOpenIndex(open ? null : idx)}
                     aria-expanded={open}
                     className="flex w-full items-center justify-between gap-6 px-8 py-8 text-left"
                   >
-                    <span className="text-xl sm:text-2xl font-bold">{t(item.q)}</span>
+                    <span className="text-xl sm:text-2xl font-bold">{item.question}</span>
                     {open ? <Minus className="h-6 w-6 shrink-0" /> : <Plus className="h-6 w-6 shrink-0" />}
                   </button>
-                  {open && <p className="px-8 pb-8 -mt-2 text-lg leading-relaxed text-pencil">{t(item.a)}</p>}
+                  {open && <p className="whitespace-pre-line px-8 pb-8 -mt-2 text-lg leading-relaxed text-pencil">{item.answer}</p>}
                 </div>
               );
             })}
           </div>
+          {checkedAt && (
+            <p className="mt-8 text-center text-sm text-pencil">
+              {t("Answers checked by the CreatorLab team on {date}.", {
+                date: new Date(checkedAt).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }),
+              })}{" "}
+              <Link href="/help" className="font-semibold text-accent underline underline-offset-2">
+                {t("More answers in the Help Center")}
+              </Link>
+            </p>
+          )}
         </div>
       </section>
 

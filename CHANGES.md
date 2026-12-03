@@ -23,6 +23,30 @@ Newest entries at the top of each section.
 
 ## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
 
+### 2026-12-03: managed FAQ (owner request: "the landing page displays what's true about this site")
+**Database step:** apply `supabase/migrations/20261209000001_faqs.sql` (migration 16; CHECK row both `true`).
+- **What it is:** the frequently asked questions on the landing page and in the Help Center now come from the
+  database and are managed by admins in a new **Admin portal > FAQ** tab: add, edit (English required, French
+  optional in pairs), choose where it shows (landing, Help Center or both), reorder, hide/show, delete, and
+  **"Still true"** to record that an answer was checked. Saving an edit also records the check. Answers not checked
+  for 90 days are flagged ("Needs a check" filter). Every change is in the audit log (database trigger).
+- **Visitors** see the published answers in their language; the landing page shows "Answers checked by the
+  CreatorLab team on <date>" and links to the Help Center. Signed-out visitors can read them (public API, cached
+  60 s).
+- **Starting answers (15), checked against the current facts:** who it is for, free (with the 20 scripts/day limit),
+  no social accounts, script length 15 s to 30 min (new), where "Why this worked" comes from (YouTube from the
+  video, TikTok limited), privacy, French (new), why register, edit/copy, and the 7 Help Center answers (the French
+  answer now mentions the EN / FR switch).
+- **Safe by design:** until the migration is applied, or if the database cannot be read, the pages show the
+  built-in copy of the same answers (`src/lib/faq/shared.ts`; a test keeps it identical to the seed). Re-running the
+  migration never overwrites an admin's edit.
+- **Files:** new `supabase/migrations/20261209000001_faqs.sql`, `src/lib/faq/shared.ts`, `src/app/api/faqs/route.ts`
+  (public), `src/app/api/admin/faqs/route.ts`, `src/components/faq/useFaqs.ts`, `src/components/admin/FaqPanel.tsx`,
+  `tests/faq.test.mjs` (6). Changed: `src/app/page.tsx` (hard-coded FAQ removed), `src/components/help/HelpCenter.tsx`,
+  `src/lib/help/articles.ts` (`HELP_FAQS` now derived from the built-in copy), `src/app/(hidden)/admin/page.tsx`,
+  `src/components/admin/FeedbackPanel.tsx` (FAQ titles in "least helpful topics").
+- `npm test` 224 / 224; lint 0 / 0.
+
 ### 2026-12-03: English / French language switch (owner request: "make this site respond to language change")
 - **How it works:** `EN / FR` in the header (phones: menu > Language) switches the whole site at once. The choice is a
   cookie (`creatorlab-lang`, one year) read on the server, so pages arrive in the right language with no flash;

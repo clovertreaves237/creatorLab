@@ -10,11 +10,12 @@ import { LearningPanel } from "@/components/admin/LearningPanel";
 import { FeedbackPanel } from "@/components/admin/FeedbackPanel";
 import { AnnouncementsPanel } from "@/components/admin/AnnouncementsPanel";
 import { LogoMark } from "@/components/brand/Logo";
+import { FaqPanel } from "@/components/admin/FaqPanel";
 
 export default function AdminDashboardPage() {
   // Active sub-section
   const [activeTab, setActiveTab] = useState<
-    "overview" | "users" | "curators" | "announce" | "learning" | "feedback" | "settings" | "refresh" | "audit" | "governance" | "gemini"
+    "overview" | "users" | "curators" | "announce" | "faq" | "learning" | "feedback" | "settings" | "refresh" | "audit" | "governance" | "gemini"
   >("overview");
 
   // Who is looking (role from the database): only the super admin can invite or remove admins
@@ -239,6 +240,7 @@ export default function AdminDashboardPage() {
             ["overview", "Overview"],
             ["curators", "Curator Activity"],
             ["announce", "Announcements"],
+            ["faq", "FAQ"],
             ["learning", "Learning"],
             ["feedback", "Feedback"],
             ["settings", "Settings & Invitations"],
@@ -327,6 +329,7 @@ export default function AdminDashboardPage() {
       {activeTab === "overview" && <OverviewPanel />}
       {activeTab === "curators" && <CuratorsPanel />}
       {activeTab === "announce" && <AnnouncementsPanel />}
+      {activeTab === "faq" && <FaqPanel />}
       {activeTab === "learning" && <LearningPanel />}
       {activeTab === "feedback" && <FeedbackPanel />}
       {activeTab === "settings" && <SettingsPanel />}

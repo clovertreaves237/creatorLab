@@ -1100,4 +1100,8 @@ export const FR: Record<string, string> = {
   "No chats in {niche} yet. Start one with New chat.": "Aucune discussion dans {niche} pour l'instant. Commencez-en une avec Nouvelle discussion.",
   "who you make videos for": "pour qui vous faites des vidéos",
   "tone, language mix, format": "ton, mélange de langues, format",
+
+  // ---- Managed FAQ
+  "Answers checked by the CreatorLab team on {date}.": "Réponses vérifiées par l'équipe CreatorLab le {date}.",
+  "More answers in the Help Center": "Plus de réponses dans le Centre d'aide",
 };

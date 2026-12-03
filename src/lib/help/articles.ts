@@ -1,3 +1,4 @@
+import { DEFAULT_FAQS, showsOn } from "../faq/shared.ts";
 /**
  * Help Center content (Phase 5). Plain data so it is easy to update and to search.
  * Describes CreatorLab as it is now: everything open, no payment, chats with memory. Keep it true: only features
@@ -218,16 +219,8 @@ export interface HelpFaq {
   a: string;
 }
 
-export const HELP_FAQS: HelpFaq[] = [
-  { id: "faq-free", q: "Is CreatorLab free?", a: "Yes. Every account can use every feature and see every video in every niche." },
-  { id: "faq-niche-missing", q: "Why can't I pick some niches?", a: "Only live niches can be picked. Faceless Content and Startups & Founders are coming soon." },
-  { id: "faq-no-creators", q: "The creators did not load.", a: "Check your connection and reload the page. Your niches, chats and scripts are safe." },
-  { id: "faq-email", q: "I did not get the confirmation email.", a: "Check your spam folder, then sign in again to resend it." },
-  { id: "faq-script-use", q: "Can I use the scripts I write?", a: "Yes, for your own content. You are responsible for what you publish. See the Terms of Service." },
-  { id: "faq-language", q: "Can scripts be in French or Pidgin?", a: "Yes. Ask in the chat (\"write it in French\"), or set the language you create in under Your personalization." },
-  { id: "faq-not-script", q: "I asked a question and got a script (or the other way round).", a: "Tell it directly: \"no script, just ideas\" or \"write the script now\". It follows the latest message." },
-  { id: "faq-delete", q: "How do I delete my data?", a: "Delete chats in the Creator Engine, scripts in Profile > Script History, and your account in Account Settings." },
-];
+/** The Help Center FAQ is managed in the admin portal (faqs table); this is the built-in copy, used by tests and as a fallback. */
+export const HELP_FAQS: HelpFaq[] = DEFAULT_FAQS.filter((f) => showsOn(f, "help")).map((f) => ({ id: `faq-${f.slug}`, q: f.question, a: f.answer }));
 
 /** Where to start, from the user's goals (onboarding / personalization values). */
 export function startSuggestions(
