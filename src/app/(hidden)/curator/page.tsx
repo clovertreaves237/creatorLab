@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { ALLOWED_NICHES, NicheId } from "@/lib/constants/niches";
 import { createClient } from "@/lib/supabase/client";
-import { ShieldAlert, UserCheck, Video, CheckCircle2, Calendar, PenLine, Layers, ArrowRight, Plus, Edit2, Save, Loader2, ExternalLink, Sliders, ShieldCheck } from "lucide-react";
+import { ShieldAlert, UserCheck, Video, CheckCircle2, Layers, Save, Loader2, ExternalLink, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { SourceTemplates } from "@/components/curator/SourceTemplates";
 import { recordUpload } from "@/lib/uploads/record";

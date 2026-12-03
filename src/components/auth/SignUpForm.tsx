@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { Logo, LogoBadge } from "@/components/brand/Logo";
+import { Logo } from "@/components/brand/Logo";
 import { DataNoticeModal } from "./DataNoticeModal";
 import { Eye, EyeOff, Info, Loader2, CheckCircle2 } from "lucide-react";
 

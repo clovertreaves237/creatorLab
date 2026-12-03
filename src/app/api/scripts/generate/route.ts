@@ -12,12 +12,7 @@ import { requireRole, hasRole } from "@/lib/auth/roles";
 import { getAllowance, reserveScriptSlot, settlePendingPayments } from "@/lib/payments/server";
 import { paymentsEnabled } from "@/lib/payments/flag";
 import { getOpenAllowance, releaseScriptSlot, reserveOpenSlot } from "@/lib/scripts/limits";
-import {
-  saveGeneratedScript,
-  getRecentScriptsForNiche,
-  pruneOldScripts,
-  getUserGeneratedScripts,
-} from "@/lib/scripts/storage";
+import { saveGeneratedScript, getRecentScriptsForNiche, getUserGeneratedScripts } from "@/lib/scripts/storage";
 
 /**
  * Section 3.5 Notes & Script Generation (FR-28 to FR-37)

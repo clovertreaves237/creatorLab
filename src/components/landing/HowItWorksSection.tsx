@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ArrowRight, TrendingUp, PenLine, SlidersHorizontal, Users, ShieldCheck, Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 interface HowItWorksSectionProps {
   onTriggerAuthGate: (featureName: string) => void;

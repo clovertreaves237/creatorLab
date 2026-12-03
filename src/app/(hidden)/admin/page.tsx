@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
-import { ShieldCheck, RefreshCw, Users, FileText, AlertTriangle, CheckCircle2, GitBranch, Lock, Clock, ArrowRight, ChevronRight, Database, ExternalLink, Key, PenLine, Loader2 } from "lucide-react";
+import { RefreshCw, Users, AlertTriangle, CheckCircle2, GitBranch, Lock, Clock, Key, PenLine, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { OverviewPanel, CuratorsPanel, SettingsPanel, UserDetail, RoleBadge } from "@/components/admin/AdminPanels";
 import { AuditLogTable } from "@/components/admin/AuditLogTable";

@@ -37,6 +37,7 @@ branch, tested through a private preview link, and has not been deployed yet.
 | 2026-12-02 | **Phase 6 built:** "What's new" announcements (bell, /whats-new, read/unread), optional web push, admin Announcements tab; **accent colour palette** in theme settings; migration 14 applied 2026-12-03 | `CHANGES.md` Phase 6 |
 | 2026-12-03 | **Phase 6 approved**: all six phases of the open-platform update done; owner keeps developing before release | `CHANGES.md` |
 | 2026-12-03 | The 6 old failing "Why this worked" tests rewritten for the current design: 210 / 210 pass | `CHANGES.md` ongoing development |
+| 2026-12-03 | Migration 15 applied (atomic daily script limit; "Why this worked" cache, which fills once the service key is set); ESLint set up; phone-width sweep | `CHANGES.md` ongoing development |
 | later | Push the branch, deploy, re-enable payments when the owner decides | Deployment runbook, `PAYMENTS_README.md` |
 
 ## Key decisions (and why)
@@ -66,8 +67,6 @@ Full requirement status for analysts: [Analyst guide](analyst-guide.md#requireme
 
 | Item | Impact | Suggested action |
 |---|---|---|
-| Migration `20261130000001` (atomic script limit) not on live | Two scripts sent at the very same moment could both pass the daily limit | Apply only its function part, not the part that removes public video reads (the outlier feed needs those reads while `SUPABASE_SERVICE_ROLE_KEY` is unset) |
-| Migration `20261202000001` ("Why this worked" cache) not on live | Every analysis is generated fresh (more Gemini calls, slower) | Apply it (additive) |
-| `SUPABASE_SERVICE_ROLE_KEY` not set locally | Some server reads fall back to the user's own access; payments need it when re-enabled | Set it on Vercel before re-enabling payments |
+| `SUPABASE_SERVICE_ROLE_KEY` not set locally | Some server reads fall back to the user's own access; the "Why this worked" cache stays empty; payments need it when re-enabled | Set it on Vercel before re-enabling payments |
 | Old `README.md` / unused landing components with old copy | Confusing for newcomers | Root README rewritten (2026-12-02); `FaqSection.tsx` / `TestimonialsSection.tsx` still unused |
 | Thumbs choice not shown again after reopening a chat | Cosmetic (it is saved) | Load ratings with the chat |

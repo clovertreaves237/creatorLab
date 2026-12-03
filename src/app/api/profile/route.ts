@@ -5,7 +5,6 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { getPlan } from "@/lib/payments/server";
 import { OPEN_PLAN, paymentsEnabled } from "@/lib/payments/flag";
 import { getUserGeneratedScripts, getOperationsAnalytics } from "@/lib/scripts/storage";
-import { ALLOWED_NICHES } from "@/lib/constants/niches";
 
 export async function GET(request: NextRequest) {
   try {

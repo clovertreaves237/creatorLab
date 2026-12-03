@@ -3,8 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { User, Mail, Shield, Trash2, LogOut, Loader2, CheckCircle2 } from "lucide-react";
-import Link from "next/link";
+import { Mail, Shield, Trash2, LogOut, Loader2, CheckCircle2 } from "lucide-react";
 
 /**
  * FR-4: The system shall let a user sign out.

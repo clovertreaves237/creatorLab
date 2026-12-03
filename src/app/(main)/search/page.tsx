@@ -4,7 +4,7 @@ import { Suspense, useState, useEffect, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ALLOWED_NICHES, getNicheById } from "@/lib/constants/niches";
 import { SearchResultItem, SourceGroup, SourceType } from "@/lib/types/search";
-import { Search, Calendar, ExternalLink, PenLine, Layers, Filter, ArrowRight, ShieldCheck, FileText, Radio, BookOpen, Film, Mail, Loader2, RefreshCw, Copy, Check } from "lucide-react";
+import { Search, Calendar, ExternalLink, PenLine, Filter, ArrowRight, ShieldCheck, FileText, Radio, BookOpen, Film, Mail, Loader2, Copy, Check } from "lucide-react";
 import Link from "next/link";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { track } from "@/lib/activity/track";

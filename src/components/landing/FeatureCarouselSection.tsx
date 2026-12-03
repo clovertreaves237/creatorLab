@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowLeft, ArrowRight, Search, Plus, PenLine, TrendingUp, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search, Plus, PenLine } from "lucide-react";
 
 interface FeatureCarouselSectionProps {
   onTriggerAuthGate: (featureName: string) => void;

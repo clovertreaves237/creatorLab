@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ALLOWED_NICHES, LIVE_NICHES, NicheId, isLiveNiche } from "@/lib/constants/niches";
 import { createClient } from "@/lib/supabase/client";
-import { Check, ArrowRight, Bookmark, PenLine, Layers, TrendingUp, Loader2, Video, CheckCircle2, Search } from "lucide-react";
+import { Check, ArrowRight, Bookmark, PenLine, Layers, Video, Search } from "lucide-react";
 import { LogoBadge } from "@/components/brand/Logo";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { track } from "@/lib/activity/track";

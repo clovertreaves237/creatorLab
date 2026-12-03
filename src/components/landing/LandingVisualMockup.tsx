@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Search, ChevronDown, SlidersHorizontal, TrendingUp, Eye, Heart, MessageCircle, Users, Play, PenLine, Check, Plus, ArrowRight, ExternalLink } from "lucide-react";
+import { Search, ChevronDown, TrendingUp, Eye, Heart, MessageCircle, Users, PenLine, Check, Plus, ArrowRight, ExternalLink } from "lucide-react";
 
 interface LandingVisualMockupProps {
   onTriggerAuthGate: (featureName: string) => void;

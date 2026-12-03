@@ -3,12 +3,12 @@
 import { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ALLOWED_NICHES, getNicheById, isLiveNiche } from "@/lib/constants/niches";
-import { CreatorData, VideoData, rankCreators } from "@/lib/constants/creators";
+import { CreatorData, VideoData } from "@/lib/constants/creators";
 import { createClient } from "@/lib/supabase/client";
 import { VideoModal } from "@/components/creators/VideoModal";
 import { VideoAnalysisModal } from "@/components/creators/VideoAnalysisModal";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
-import { Video, Play, TrendingUp, Bookmark, ExternalLink, ChevronRight, PenLine, Loader2, Calendar, Eye, ThumbsUp, MessageSquare, Award, Search, Heart, ShieldCheck, UserCheck, Pencil, Trash2, Lock } from "lucide-react";
+import { Play, ExternalLink, ChevronRight, PenLine, Loader2, Calendar, Eye, ThumbsUp, Award, Search, Heart, ShieldCheck, Pencil, Trash2, Lock } from "lucide-react";
 import Link from "next/link";
 import { track } from "@/lib/activity/track";
 import { useEntitlement } from "@/components/billing/useEntitlement";

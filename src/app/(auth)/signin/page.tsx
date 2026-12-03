@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { PreviewSignInNote } from "@/components/layout/PreviewBadge";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 import { Logo } from "@/components/brand/Logo";
-import { Eye, EyeOff, Loader2, ShieldCheck, PenLine, ArrowRight, ShieldAlert } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 /**
  * User sign-in with Google, GitHub, Apple or credentials

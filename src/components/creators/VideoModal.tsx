@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { VideoData } from "@/lib/constants/creators";
-import { X, PenLine, TrendingUp, Calendar, Clock, Eye, ThumbsUp, MessageSquare } from "lucide-react";
+import { X, PenLine, Calendar, Clock, Eye, ThumbsUp, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { VideoAnalysisModal } from "./VideoAnalysisModal";
 

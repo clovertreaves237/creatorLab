@@ -23,8 +23,13 @@ Newest entries at the top of each section.
 
 ## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
 
+### 2026-12-03: unused imports removed
+- 57 unused imports removed in 21 files (from ESLint's report; no behaviour change). Lint: 0 errors, 43 warnings
+  left (28 unused variables or arguments, 10 React hook dependency hints, 4 plain `<img>` for user photos). Those
+  need a case-by-case look and are next. `npm test` 210 / 210.
+
 ### 2026-12-03: catch-up migration, code checks, phone-width sweep
-- **Migration 15** `supabase/migrations/20261208000001_catch_up_atomic_limit_analysis_cache.sql` (not yet applied):
+- **Migration 15** `supabase/migrations/20261208000001_catch_up_atomic_limit_analysis_cache.sql` (applied on live 2026-12-03, CHECK all true):
   the function part of the never-applied migration 7 (atomic daily script limit: `reserve_script_slot`,
   `release_script_slot`, index, `payments.checkout_url`) and all of migration 9 (`video_analyses` cache). Deliberately
   leaves out migration 7's removal of public video/creator reads (the outlier feed needs them while

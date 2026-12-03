@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Play, X, ArrowRight, TrendingUp, Sliders, CheckCircle2 } from "lucide-react";
+import { Play, X, ArrowRight, TrendingUp } from "lucide-react";
 
 interface VideoWalkthroughSectionProps {
   onTriggerAuthGate: (featureName: string) => void;
