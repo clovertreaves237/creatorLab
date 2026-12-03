@@ -38,7 +38,7 @@ test("OWASP 2025 hardening", async (t) => {
       assert.match(src, /takeToken\(/, f);
     }
     assert.match(read("src/app/api/search/route.ts"), /\.slice\(0, 200\)/, "query length capped");
-    assert.match(read("src/app/api/video-analysis/route.ts"), /body\.title\.slice\(0, 300\)/, "input lengths capped");
+    assert.match(read("src/app/api/video-analysis/route.ts"), /body\.videoId\.slice\(0, 64\)/, "input length capped (only the video id is accepted)");
   });
 
   await t.test("A02.1 / A10 Safe errors: users never see internal error text", () => {

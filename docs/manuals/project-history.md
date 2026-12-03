@@ -35,7 +35,8 @@ branch, tested through a private preview link, and has not been deployed yet.
 | 2026-12-02 | **Phase 5 built:** Help Center, first-time tour, feedback (send, was this helpful, what went wrong), admin Feedback tab; migration 13 applied; awaiting approval | `CHANGES.md` Phase 5 |
 | 2026-12-02 | **Phase 5 approved**; documentation set for developers, analysts and stakeholders | `docs/manuals/README.md` |
 | 2026-12-02 | **Phase 6 built:** "What's new" announcements (bell, /whats-new, read/unread), optional web push, admin Announcements tab; **accent colour palette** in theme settings; migration 14 applied 2026-12-03 | `CHANGES.md` Phase 6 |
-| 2026-12-03 | **Phase 6 approved**: all six phases of the open-platform update done; release next | `CHANGES.md` |
+| 2026-12-03 | **Phase 6 approved**: all six phases of the open-platform update done; owner keeps developing before release | `CHANGES.md` |
+| 2026-12-03 | The 6 old failing "Why this worked" tests rewritten for the current design: 210 / 210 pass | `CHANGES.md` ongoing development |
 | later | Push the branch, deploy, re-enable payments when the owner decides | Deployment runbook, `PAYMENTS_README.md` |
 
 ## Key decisions (and why)
@@ -67,7 +68,6 @@ Full requirement status for analysts: [Analyst guide](analyst-guide.md#requireme
 |---|---|---|
 | Migration `20261130000001` (atomic script limit) not on live | Two scripts sent at the very same moment could both pass the daily limit | Apply only its function part, not the part that removes public video reads (the outlier feed needs those reads while `SUPABASE_SERVICE_ROLE_KEY` is unset) |
 | Migration `20261202000001` ("Why this worked" cache) not on live | Every analysis is generated fresh (more Gemini calls, slower) | Apply it (additive) |
-| 6 failing tests (video analysis, since `5e9116d`) | Tests describe an older version of the analysis feature | Update the tests to the current analysis, or finish that work |
 | ESLint not configured | `npm run lint` only opens a setup prompt | Add an ESLint config (owner decision) |
 | `SUPABASE_SERVICE_ROLE_KEY` not set locally | Some server reads fall back to the user's own access; payments need it when re-enabled | Set it on Vercel before re-enabling payments |
 | Old `README.md` / unused landing components with old copy | Confusing for newcomers | Root README rewritten (2026-12-02); `FaqSection.tsx` / `TestimonialsSection.tsx` still unused |

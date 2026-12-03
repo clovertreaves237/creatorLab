@@ -129,7 +129,7 @@ select niche_id, count(*) as users from public.user_niches group by 1 order by 2
 ## 5. Requirement status
 
 Source of requirements: `CreatorLab_SRS.docx` (v1.0) and `docs/SRS-addendum-2026-11-25.md`. Status below is from
-the code and the automated tests (`tests/`, 200 tests; 194 pass, 6 old video-analysis tests fail).
+the code and the automated tests (`tests/`, 210 tests, all pass as of 2026-12-03).
 
 | Area (SRS) | Status now | Notes |
 |---|---|---|
@@ -142,7 +142,7 @@ the code and the automated tests (`tests/`, 200 tests; 194 pass, 6 old video-ana
 | FR-32 timing marks | Met | Long scripts get exact marks from the plan |
 | FR-33 zero storage of notes | **Changed** | Chats stored for the user, deletable, opt-in for improvement (owner decision 2) |
 | FR-34 to FR-37 edit/copy, request log, retry, rules only | Met | Thumbs, copied, hint added |
-| FR-38 to FR-43 Why this worked | Works; **6 tests fail** | Tests describe an older version; cache table not applied on live |
+| FR-38 to FR-43 Why this worked | Met, **changed** | Only the video id is sent; YouTube read by public URL, others metadata-only and labeled; honest evidence note replaces the fixed FR-42 sentence; cache table not applied on live |
 | FR-44 to FR-52 curators, admin, audit | Met | Feedback replies and example reviews are audited too |
 | FR-53 to FR-55 privacy notices | Met, **updated** | Chats, opt-in and paused payments reflected |
 | FR-100 to FR-104 background sound | Met | Unchanged |

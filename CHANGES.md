@@ -21,6 +21,29 @@ Newest entries at the top of each section.
 
 ---
 
+## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
+
+### 2026-12-03: the 6 old failing tests fixed
+- They described the first "Why this worked" design (the browser sent title, description and stats; a fixed
+  "Interpretation based on public data..." note). Since `5e9116d` the feature works differently and better:
+  only the video id comes from the browser, every fact is loaded on the server, YouTube videos are read by their
+  public URL (nothing uploaded), TikTok/unavailable videos get a metadata-only analysis labeled "Limited analysis",
+  and the note says what the analysis is actually based on.
+- Rewritten tests check the current behaviour, partly by running it: `normalizeInsight` refuses incomplete answers,
+  keeps exactly 3 suggestions and at most 5 reasons, and a metadata-only analysis can never claim transcript
+  evidence, a hook, a call to action or a structure (`tests/fr38-fr55-features.test.mjs` tests 2-4,
+  `tests/security.test.mjs` A01.1: the only input is the video id, capped at 64 characters).
+- SRS impact (requirement wording changed, not the code): FR-40 inputs = video id only (facts from CreatorLab's data);
+  FR-42 fixed sentence -> honest evidence note; FR-43 "no media sent" -> no file/audio/transcript uploaded, YouTube read
+  by public URL.
+- `npm test`: **210 / 210 pass**.
+- Checked the "Load failed" screenshot (`Check_screenshot/image copy 18.png`): it is from a build before `1be9daa`;
+  since then that raw iPhone message is never shown (the saved reply is picked up, or a clear "connection dropped" message).
+- Screenshots `image copy 14-17, 19`: the Home Screen icon was added from the live site (old code: Subscribe button,
+  no TEST label, no accent palette), not from the test link.
+
+---
+
 ## Phase 6: update notifications + accent colour palette - APPROVED
 
 **Approved by the owner 2026-12-03** after testing on desktop (announcements, phone-notification switch, accent colours).

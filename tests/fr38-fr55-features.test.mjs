@@ -32,49 +32,87 @@ test("CreatorLab Requirements: Video Analysis (FR-38..43), Curator & Admin (FR-4
     // FR-38
     assert.match(creatorsPageSource, /Why this worked \(FR-38\)/, "Button 'Why this worked' must appear on video cards");
 
-    // FR-39: Only runs when user clicks the button, not automatically
+    // FR-39: nothing runs until the user clicks; the modal only fetches once it has a video (set by that click)
     assert.match(creatorsPageSource, /setAnalyzingVideo\(\{/, "Clicking sets analyzing video on-demand");
-    assert.match(modalSource, /FR-39:\s*Analysis runs ONLY when the user clicks the button/, "Enforces manual run on click");
+    assert.match(modalSource, /Runs only when opened \(FR-39\)/, "Documented: runs only when opened");
+    assert.match(modalSource, /if \(video\) run\(\);/, "The analysis starts only for a clicked video");
+    assert.match(modalSource, /if \(!video\) return null;/, "No video chosen = nothing rendered, nothing fetched");
   });
 
   // -------------------------------------------------------------
-  // Test 3: FR-40 & FR-43 - Input Constraints & Zero Video/Audio Sent
+  // Test 3: FR-40 & FR-43 (changed with the video-insights work, 5e9116d): inputs and evidence
+  // The browser sends only the video id; every fact is loaded on the server from CreatorLab's own data.
+  // YouTube: Gemini reads the public video by URL (no file is uploaded). TikTok/unavailable: metadata only, labeled limited.
   // -------------------------------------------------------------
-  await t.test("3. FR-40 & FR-43: Input limited to public metadata, YouTube desc summarized, zero media sent", () => {
-    const engineSource = fs.readFileSync("src/lib/analysis/engine.ts", "utf8");
+  await t.test("3. FR-40 & FR-43: only the video id comes from the browser; evidence is honest", async () => {
     const routeSource = fs.readFileSync("src/app/api/video-analysis/route.ts", "utf8");
+    const modalSource = fs.readFileSync("src/components/creators/VideoAnalysisModal.tsx", "utf8");
+    const coreSource = fs.readFileSync("src/lib/analysis/insight-core.ts", "utf8");
+    const serverSource = fs.readFileSync("src/lib/analysis/insight-server.ts", "utf8");
 
-    // FR-40: title, summarized description, chapters, duration, stats
-    assert.match(engineSource, /summarizeDescription/, "Must summarize YouTube description before sending (FR-40)");
-    // FR-40: only public metadata fields are read from the request (each one type-checked and length-capped)
     const bodyFields = [...new Set([...routeSource.matchAll(/body\??\.([a-zA-Z_]+)/g)].map((m) => m[1]))].sort();
-    assert.deepEqual(bodyFields, ["chapters", "description", "duration_seconds", "platform", "stats", "title", "videoId"], "Accepts only the public metadata inputs (FR-40)");
+    assert.deepEqual(bodyFields, ["regenerate", "videoId"], "Only the video id (and a staff-only regenerate flag) are read from the request");
+    assert.match(routeSource, /\^\[A-Za-z0-9_-\]\{6,40\}\$/, "Video id is validated");
+    assert.match(routeSource, /loadVideoFacts\(videoId\)/, "Facts are loaded on the server");
+    assert.match(routeSource, /hasRole\(gate\.account\.role, "curator"\)/, "Only curators/admins can force a regeneration");
+    assert.match(modalSource, /JSON\.stringify\(\{ videoId: video\.id, regenerate \}\)/, "The browser sends nothing else");
+    assert.match(serverSource, /summarizeDescription/, "Long descriptions are summarized before use (FR-40)");
 
-    // FR-43: Explicit enforcement that video file, audio, or transcript are never sent to Gemini
-    assert.match(engineSource, /NEVER sends video file, audio, or transcript \(FR-43\)/, "Explicit FR-43 enforcement");
-    assert.doesNotMatch(engineSource, /callGeminiAnalysis\(\{[\s\S]*?transcript/, "Must not pass transcript in Gemini call (FR-43)");
-    assert.doesNotMatch(engineSource, /callGeminiAnalysis\(\{[\s\S]*?audio/, "Must not pass audio in Gemini call (FR-43)");
-    assert.doesNotMatch(engineSource, /callGeminiAnalysis\(\{[\s\S]*?videoFile/, "Must not pass raw video in Gemini call (FR-43)");
+    // FR-43 (changed): a public YouTube URL is referenced; no file, audio or transcript is uploaded from CreatorLab
+    assert.match(coreSource, /file_uri: `https:\/\/www\.youtube\.com\/watch\?v=\$\{v\.videoId\}`/, "YouTube is read by its public URL");
+    assert.match(coreSource, /v\.platform === "youtube"/, "Only YouTube gets the video pass");
+    assert.doesNotMatch(coreSource, /inline_data:[^}]*video\//, "No video bytes are ever uploaded");
+
+    // Metadata-only analyses can never claim to know what is said
+    const C = await import("../src/lib/analysis/insight-core.ts");
+    const raw = {
+      summary: "A short tip video.",
+      hook: { quote: "Stop doing this", at: "0:01" },
+      structure: [{ at: "0:05", label: "Tip" }],
+      callToAction: { quote: "Follow", at: "0:50" },
+      reasons: [{ reason: "Strong hook", evidence: "line 1", evidenceType: "transcript", confidence: "high" }],
+      suggestions: ["a", "b", "c"],
+      verdict: "Clear and useful.",
+    };
+    const meta = C.normalizeInsight(raw, "metadata", null);
+    assert.equal(meta.reasons[0].evidenceType, "inference", "transcript evidence downgraded without the video");
+    assert.equal(meta.hook, null);
+    assert.equal(meta.callToAction, null);
+    assert.deepEqual(meta.structure, []);
+    const fromVideo = C.normalizeInsight(raw, "video", "the first 10 minutes");
+    assert.equal(fromVideo.reasons[0].evidenceType, "transcript");
+    assert.equal(fromVideo.hook.quote, "Stop doing this");
   });
 
   // -------------------------------------------------------------
-  // Test 4: FR-41 & FR-42 - Analysis Output & Mandatory Note
+  // Test 4: FR-41 & FR-42 - Analysis Output & Honest Evidence Note
+  // FR-42's fixed sentence was replaced by a note that says what the analysis is actually based on.
   // -------------------------------------------------------------
-  await t.test("4. FR-41 & FR-42: Output has summary, reasons labeled 'likely', 3 suggestions, verdict, and note", () => {
-    const engineSource = fs.readFileSync("src/lib/analysis/engine.ts", "utf8");
+  await t.test("4. FR-41 & FR-42: summary, reasons labeled 'likely', exactly 3 suggestions, verdict, evidence note", async () => {
     const modalSource = fs.readFileSync("src/components/creators/VideoAnalysisModal.tsx", "utf8");
+    const C = await import("../src/lib/analysis/insight-core.ts");
 
-    // FR-41: summary, likely reasons (each labeled 'likely'), 3 suggestions, one-line verdict
-    assert.match(engineSource, /summary:/, "Must produce summary (FR-41)");
-    assert.match(engineSource, /likelyReasons:/, "Must produce likely reasons (FR-41)");
-    assert.match(engineSource, /`likely:\s*/, "Each reason must be labeled 'likely' (FR-41)");
-    assert.match(engineSource, /suggestions:\s*\[/, "Must produce 3 suggestions (FR-41)");
-    assert.match(engineSource, /verdict:/, "Must produce one-line verdict (FR-41)");
+    // FR-41: incomplete answers are refused, never shown half-done
+    assert.throws(() => C.normalizeInsight({ summary: "x", reasons: [{ reason: "r" }], suggestions: ["a", "b"] }, "metadata", null), /incomplete/);
+    assert.throws(() => C.normalizeInsight({ summary: "", reasons: [{ reason: "r" }], suggestions: ["a", "b", "c"] }, "metadata", null), /incomplete/);
+    const ok = C.normalizeInsight(
+      { summary: "s", reasons: Array.from({ length: 8 }, (_, i) => ({ reason: `r${i}` })), suggestions: ["a", "b", "c", "d"], verdict: "v" },
+      "metadata",
+      null
+    );
+    assert.equal(ok.suggestions.length, 3, "exactly 3 suggestions");
+    assert.ok(ok.reasons.length <= 5, "at most 5 reasons");
+    assert.equal(ok.verdict, "v");
+    assert.equal(ok.reasons[0].confidence, "medium", "unknown confidence defaults to medium");
 
-    // FR-42: Mandatory disclosure note
-    const expectedNote = "Interpretation based on public data, not verified by watching the video.";
-    assert.match(engineSource, new RegExp(expectedNote), "Engine must include exact FR-42 disclosure note");
-    assert.match(modalSource, /analysis\.disclaimer/, "Modal must render disclosure note (FR-42)");
+    // The modal shows each part, labels reasons 'likely', and always says what the analysis rests on
+    assert.match(modalSource, /insight\.summary/);
+    assert.match(modalSource, />likely</, "each reason labeled 'likely'");
+    assert.match(modalSource, /3 tactical suggestions/);
+    assert.match(modalSource, /insight\.verdict/);
+    assert.match(modalSource, /Based on the video/, "evidence note for video-based analyses");
+    assert.match(modalSource, /Limited analysis: based on metadata only\./, "evidence note for metadata-only analyses");
+    assert.match(modalSource, /It does not claim what is said in the video\./);
   });
 
   // -------------------------------------------------------------
