@@ -24,7 +24,7 @@ Newest entries at the top of each section.
 ## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
 
 ### 2026-12-03: AI address and models managed in the admin portal (owner request: "we may want to change the model or update the api link")
-**Database step:** apply `supabase/migrations/20261210000001_ai_settings.sql` (migration 17; CHECK row `true`).
+**Database:** `supabase/migrations/20261210000001_ai_settings.sql` (migration 17) applied on live 2026-12-03 (CHECK `true`; `ai_settings()` answers, no values stored yet = defaults).
 Until then everything keeps using today's address and models.
 - **Admin portal > AI model & key** (the former "Gemini API & Quotas" tab) now starts with **AI address and
   models**: the API address, the main model (chat, scripts, sounds, topic search), the backup model (used when the
