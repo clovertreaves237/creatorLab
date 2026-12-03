@@ -164,6 +164,18 @@ export const HELP_ARTICLES: HelpArticle[] = [
     link: { label: "Open What's new", href: "/whats-new" },
   },
   {
+    id: "language",
+    category: "account",
+    title: "English or French",
+    summary: "Use CreatorLab in English or French, and get replies in your language.",
+    points: [
+      "Tap EN / FR at the top (on phones: menu, then Language). The whole site switches at once and remembers your choice on this device.",
+      "On your first visit, CreatorLab follows your phone's language.",
+      "The Creator Engine replies and writes scripts in the site language, unless you write to it in another language or ask for one.",
+      "Announcements are shown as the team wrote them.",
+    ],
+  },
+  {
     id: "themes",
     category: "account",
     title: "Themes and colours",
@@ -218,19 +230,24 @@ export const HELP_FAQS: HelpFaq[] = [
 ];
 
 /** Where to start, from the user's goals (onboarding / personalization values). */
-export function startSuggestions(goals: string[], nicheName: string | null): Array<{ title: string; body: string; href: string }> {
-  const niche = nicheName || "your niche";
+export function startSuggestions(
+  goals: string[],
+  nicheName: string | null,
+  t: (text: string, vars?: Record<string, string>) => string = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => vars?.[k] ?? m)
+): Array<{ title: string; body: string; href: string }> {
+  const niche = nicheName || t("your niche");
+  const v = { niche };
   const byGoal: Record<string, { title: string; body: string; href: string }> = {
-    followers: { title: "Grow your followers", body: `Watch the top 3 creators in ${niche}, open "Why this worked", then ask the Creator Engine for 5 hook ideas.`, href: "/creators" },
-    customers: { title: "Get more customers", body: "Ask the Creator Engine for a 30 second script that sells your product to people in your city, with a WhatsApp call to action.", href: "/script-generator" },
-    brand: { title: "Build your personal brand", body: "Ask for a 60 second \"my story\" script, then a series of 3 videos that show what you stand for.", href: "/script-generator" },
-    scripting: { title: "Write better scripts", body: `Open "Why this worked" on 3 videos in ${niche}, then use the pen icon to write your own version of one.`, href: "/creators" },
-    monetize: { title: "Make money from content", body: `Ask the Creator Engine how creators in ${niche} make money, then for a script that presents your offer.`, href: "/script-generator" },
+    followers: { title: t("Grow your followers"), body: t("Watch the top 3 creators in {niche}, open \"Why this worked\", then ask the Creator Engine for 5 hook ideas.", v), href: "/creators" },
+    customers: { title: t("Get more customers"), body: t("Ask the Creator Engine for a 30 second script that sells your product to people in your city, with a WhatsApp call to action."), href: "/script-generator" },
+    brand: { title: t("Build your personal brand"), body: t("Ask for a 60 second \"my story\" script, then a series of 3 videos that show what you stand for."), href: "/script-generator" },
+    scripting: { title: t("Write better scripts"), body: t("Open \"Why this worked\" on 3 videos in {niche}, then use the pen icon to write your own version of one.", v), href: "/creators" },
+    monetize: { title: t("Make money from content"), body: t("Ask the Creator Engine how creators in {niche} make money, then for a script that presents your offer.", v), href: "/script-generator" },
   };
   const picks = goals.map((g) => byGoal[g]).filter(Boolean);
   if (picks.length) return picks.slice(0, 3);
   return [
-    { title: "Start with the outliers", body: `Open Creators in ${niche} and watch two top videos.`, href: "/creators" },
-    { title: "Write your first script", body: "Use the pen icon on a video you like, or describe your idea in the Creator Engine.", href: "/script-generator" },
+    { title: t("Start with the outliers"), body: t("Open Creators in {niche} and watch two top videos.", v), href: "/creators" },
+    { title: t("Write your first script"), body: t("Use the pen icon on a video you like, or describe your idea in the Creator Engine."), href: "/script-generator" },
   ];
 }

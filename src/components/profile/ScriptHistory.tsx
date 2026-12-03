@@ -6,6 +6,7 @@ import { Copy, Check, Download, Trash2, Pencil, Lock, ChevronDown, ChevronUp } f
 import { getNicheById } from "@/lib/constants/niches";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { track } from "@/lib/activity/track";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface Script {
   id: string;
@@ -21,6 +22,7 @@ interface Script {
 
 /** The creator's private, permanent script history. */
 export function ScriptHistory({ onCountChange }: { onCountChange?: (n: number) => void }) {
+  const { t, tx } = useLanguage();
   const [scripts, setScripts] = useState<Script[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [niche, setNiche] = useState("");
@@ -103,16 +105,16 @@ export function ScriptHistory({ onCountChange }: { onCountChange?: (n: number) =
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-ink">Your script history</h3>
+          <h3 className="text-sm font-bold text-ink">{t("Your script history")}</h3>
           <p className="flex items-center gap-1.5 text-xs text-pencil">
             <Lock className="h-3 w-3" /> Every script you write is kept here. Only you can see it.
           </p>
         </div>
         {scripts && scripts.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your scripts" className="sk-input w-48 text-xs" aria-label="Search your scripts" />
-            <select value={niche} onChange={(e) => setNiche(e.target.value)} className="sk-input w-auto text-xs" aria-label="Filter by niche">
-              <option value="">All niches</option>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search your scripts")} className="sk-input w-48 text-xs" aria-label={t("Search your scripts")} />
+            <select value={niche} onChange={(e) => setNiche(e.target.value)} className="sk-input w-auto text-xs" aria-label={t("Filter by niche")}>
+              <option value="">{t("All niches")}</option>
               {niches.map((id) => (
                 <option key={id} value={id}>
                   {getNicheById(id)?.name || id}
@@ -123,22 +125,22 @@ export function ScriptHistory({ onCountChange }: { onCountChange?: (n: number) =
         )}
       </div>
 
-      {message && <p className="text-xs text-ink">{message}</p>}
-      {error && <p className="text-xs text-red-700">{error}</p>}
+      {message && <p className="text-xs text-ink">{tx(message)}</p>}
+      {error && <p className="text-xs text-red-700">{tx(error)}</p>}
 
       {scripts === null ? (
         <div className="py-12">
-          <MobiusLoader size="md" variant="ai" label="Loading your scripts" />
+          <MobiusLoader size="md" variant="ai" label={t("Loading your scripts")} />
         </div>
       ) : scripts.length === 0 ? (
         <div className="space-y-3 rounded-2xl border border-dashed border-ink bg-white p-12 text-center">
-          <p className="text-xs text-pencil">You have not written any scripts yet. Open the Creator Engine to write your first one.</p>
+          <p className="text-xs text-pencil">{t("You have not written any scripts yet. Open the Creator Engine to write your first one.")}</p>
           <Link href="/script-generator" className="sk-btn-ink inline-flex text-xs">
-            Open Creator Engine
+            {t("Open Creator Engine")}
           </Link>
         </div>
       ) : visible.length === 0 ? (
-        <p className="py-8 text-center text-xs text-pencil">No scripts match.</p>
+        <p className="py-8 text-center text-xs text-pencil">{t("No scripts match.")}</p>
       ) : (
         <ul className="space-y-3">
           {visible.map((s) => {
@@ -166,15 +168,15 @@ export function ScriptHistory({ onCountChange }: { onCountChange?: (n: number) =
                 {isOpen && (
                   <div className="space-y-3 border-t border-line p-4">
                     {editing === s.id ? (
-                      <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={14} className="sk-input w-full font-sans text-sm leading-relaxed" aria-label="Edit script" />
+                      <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={14} className="sk-input w-full font-sans text-sm leading-relaxed" aria-label={t("Edit script")} />
                     ) : (
                       <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">{s.script}</p>
                     )}
                     <div className="flex flex-wrap items-center gap-2">
                       {editing === s.id ? (
                         <>
-                          <button type="button" onClick={() => save(s)} className="sk-btn-ink text-xs">Save changes</button>
-                          <button type="button" onClick={() => setEditing(null)} className="sk-btn-ghost text-xs">Cancel</button>
+                          <button type="button" onClick={() => save(s)} className="sk-btn-ink text-xs">{t("Save changes")}</button>
+                          <button type="button" onClick={() => setEditing(null)} className="sk-btn-ghost text-xs">{t("Cancel")}</button>
                         </>
                       ) : (
                         <>
@@ -189,13 +191,13 @@ export function ScriptHistory({ onCountChange }: { onCountChange?: (n: number) =
                             <Download className="h-3.5 w-3.5" /> Download
                           </button>
                           <Link href={`/script-generator?topic=${encodeURIComponent(s.topic)}&niche=${s.niche_id}`} className="sk-btn text-xs">
-                            Write a new version
+                            {t("Write a new version")}
                           </Link>
                           {confirmDelete === s.id ? (
                             <span className="ml-auto flex items-center gap-2 text-xs">
-                              <span className="text-pencil">Delete for good?</span>
-                              <button type="button" onClick={() => remove(s)} className="font-bold text-red-700 hover:underline">Yes, delete</button>
-                              <button type="button" onClick={() => setConfirmDelete(null)} className="text-pencil hover:underline">Cancel</button>
+                              <span className="text-pencil">{t("Delete for good?")}</span>
+                              <button type="button" onClick={() => remove(s)} className="font-bold text-red-700 hover:underline">{t("Yes, delete")}</button>
+                              <button type="button" onClick={() => setConfirmDelete(null)} className="text-pencil hover:underline">{t("Cancel")}</button>
                             </span>
                           ) : (
                             <button type="button" onClick={() => setConfirmDelete(s.id)} className="sk-btn-ghost ml-auto text-xs text-red-700">

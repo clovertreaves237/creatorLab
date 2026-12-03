@@ -18,8 +18,10 @@ import { PersonalizationCard } from "@/components/profile/PersonalizationCard";
 import { ConsentCard } from "@/components/profile/ConsentCard";
 import { PushToggle } from "@/components/notifications/PushToggle";
 import { announceProfileChange } from "@/components/profile/ProfileMedia";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 export default function ProfilePage() {
+  const { t, tx, lang } = useLanguage();
   const router = useRouter();
   const supabase = createClient();
 
@@ -212,7 +214,7 @@ export default function ProfilePage() {
   // Request Account Deletion (FR-5, NFR-14)
   const handleRequestDeletion = async () => {
     const confirmed = window.confirm(
-      "Are you sure you want to request account deletion? All your account data will be permanently wiped within 90 days."
+      t("Are you sure you want to request account deletion? All your account data will be permanently wiped within 90 days.")
     );
     if (!confirmed || !profileData?.id) return;
 
@@ -242,8 +244,8 @@ export default function ProfilePage() {
         <MobiusLoader
           variant="general"
           size="lg"
-          label="Loading Your CreatorLab Profile..."
-          sublabel="Aggregating operations analysis, saved niches, and history"
+          label={t("Loading Your CreatorLab Profile...")}
+          sublabel={t("Aggregating operations analysis, saved niches, and history")}
         />
       </div>
     );
@@ -277,12 +279,12 @@ export default function ProfilePage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-black text-ink tracking-tight">
-                  {profileData?.displayName || "African Creator"}
+                  {profileData?.displayName || t("African Creator")}
                 </h1>
                 {profileData?.isVerified && (
                   <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-score/10 text-score border border-score/30 font-bold">
                     <CheckCircle2 className="w-3 h-3" />
-                    <span>Verified</span>
+                    <span>{t("Verified")}</span>
                   </span>
                 )}
               </div>
@@ -291,10 +293,10 @@ export default function ProfilePage() {
               <div className="flex items-center gap-3 text-[11px] text-pencil mt-2 tabular-nums">
                 <span className="flex items-center gap-1">
                   <Flame className="w-3.5 h-3.5 text-accent" />
-                  <span>CreatorLab Member</span>
+                  <span>{t("CreatorLab Member")}</span>
                 </span>
                 <span>&bull;</span>
-                <span>Primary: {savedNiches[0] ? getNicheById(savedNiches[0])?.name : "Branding"}</span>
+                <span>{t("Primary: {niche}", { niche: tx(savedNiches[0] ? getNicheById(savedNiches[0])?.name : "Branding & Marketing") })}</span>
               </div>
             </div>
           </div>
@@ -306,7 +308,7 @@ export default function ProfilePage() {
               className="px-4 py-2 rounded-xl bg-white hover:bg-paper-deep border-2 border-ink hover:border-ink text-xs font-semibold text-ink transition-all flex items-center justify-center gap-1.5"
             >
               <Edit3 className="w-3.5 h-3.5 text-accent" />
-              <span>{isEditing ? "Close Editor" : "Edit Profile"}</span>
+              <span>{isEditing ? t("Close Editor") : t("Edit Profile")}</span>
             </button>
           </div>
         </div>
@@ -319,60 +321,60 @@ export default function ProfilePage() {
           >
             <div>
               <label className="text-[11px] font-bold text-pencil uppercase block mb-1">
-                First Name
+                {t("First Name")}
               </label>
               <input
                 type="text"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                placeholder="e.g. Samuel"
+                placeholder={t("e.g. Samuel")}
                 className="w-full px-3 py-2 rounded-xl bg-white border-2 border-ink text-ink text-xs focus:outline-none focus:border-accent"
               />
             </div>
             <div>
               <label className="text-[11px] font-bold text-pencil uppercase block mb-1">
-                Last Name
+                {t("Last Name")}
               </label>
               <input
                 type="text"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                placeholder="e.g. Eto'o"
+                placeholder={t("e.g. Eto'o")}
                 className="w-full px-3 py-2 rounded-xl bg-white border-2 border-ink text-ink text-xs focus:outline-none focus:border-accent"
               />
             </div>
             <div>
               <label className="text-[11px] font-bold text-pencil uppercase block mb-1">
-                Display Name (shown in app)
+                {t("Display Name (shown in app)")}
               </label>
               <input
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="e.g. Samuel E."
+                placeholder={t("e.g. Samuel E.")}
                 required
                 className="w-full px-3 py-2 rounded-xl bg-white border-2 border-ink text-ink text-xs focus:outline-none focus:border-accent"
               />
             </div>
             <div className="sm:col-span-3">
               <label htmlFor="profile-bio" className="text-[11px] font-bold text-pencil uppercase block mb-1">
-                About you (shown on your profile)
+                {t("About you (shown on your profile)")}
               </label>
               <textarea
                 id="profile-bio"
                 value={bio}
                 onChange={(e) => setBio(e.target.value.slice(0, 280))}
                 rows={2}
-                placeholder="e.g. Curator for Branding & Marketing. I study creators who sell to African audiences."
+                placeholder={t("e.g. Curator for Branding & Marketing. I study creators who sell to African audiences.")}
                 className="sk-input w-full resize-none text-xs"
               />
               <span className="text-[11px] text-pencil tabular-nums">{bio.length}/280</span>
             </div>
             <div className="sm:col-span-3 flex items-center justify-between pt-2">
               <span className="text-xs text-score font-medium">
-                {profileSaveMessage || (
+                {tx(profileSaveMessage) || (
                   <button type="button" onClick={() => { setIsEditing(false); setActiveTab("settings"); }} className="font-semibold text-accent underline underline-offset-2">
-                    Edit goals, platforms, audience and style
+                    {t("Edit goals, platforms, audience and style")}
                   </button>
                 )}
               </span>
@@ -381,7 +383,7 @@ export default function ProfilePage() {
                 disabled={savingProfile}
                 className="btn-primary-kinetic px-5 py-2 rounded-xl text-white text-xs font-bold transition-all"
               >
-                {savingProfile ? "Saving..." : "Save Changes"}
+                {savingProfile ? t("Saving...") : t("Save Changes")}
               </button>
             </div>
           </form>
@@ -401,7 +403,7 @@ export default function ProfilePage() {
           }`}
         >
           <BarChart2 className="w-4 h-4" />
-          <span>Operations Dashboard</span>
+          <span>{t("Operations Dashboard")}</span>
         </button>
 
         <button
@@ -413,7 +415,7 @@ export default function ProfilePage() {
           }`}
         >
           <Bookmark className="w-4 h-4" />
-          <span>Saved Niches ({savedNiches.length})</span>
+          <span>{t("Saved Niches ({count})", { count: savedNiches.length })}</span>
         </button>
 
         <button
@@ -425,7 +427,7 @@ export default function ProfilePage() {
           }`}
         >
           <Clock className="w-4 h-4" />
-          <span>Script History ({historyCount ?? history.length})</span>
+          <span>{t("Script History ({count})", { count: historyCount ?? history.length })}</span>
         </button>
 
         <button
@@ -437,7 +439,7 @@ export default function ProfilePage() {
           }`}
         >
           <Heart className="w-4 h-4" />
-          <span>Favorite Creators ({favoriteCreators.length})</span>
+          <span>{t("Favorite Creators ({count})", { count: favoriteCreators.length })}</span>
         </button>
 
         <button
@@ -449,7 +451,7 @@ export default function ProfilePage() {
           }`}
         >
           <PenLine className="w-4 h-4 text-score" />
-          <span>Recommendations</span>
+          <span>{t("Recommendations")}</span>
         </button>
 
         <button
@@ -459,7 +461,7 @@ export default function ProfilePage() {
           }`}
         >
           <TrendingUp className="w-4 h-4" />
-          <span>My Activity</span>
+          <span>{t("My Activity")}</span>
         </button>
 
         <button
@@ -469,7 +471,7 @@ export default function ProfilePage() {
           }`}
         >
           <Bell className="w-4 h-4" />
-          <span>Notifications{unreadCount > 0 ? ` (${unreadCount})` : ""}</span>
+          <span>{t("Notifications")}{unreadCount > 0 ? ` (${unreadCount})` : ""}</span>
         </button>
 
         {me?.isCurator && (
@@ -480,7 +482,7 @@ export default function ProfilePage() {
             }`}
           >
             <ClipboardList className="w-4 h-4" />
-            <span>Curator Workspace</span>
+            <span>{t("Curator Workspace")}</span>
           </button>
         )}
 
@@ -490,7 +492,7 @@ export default function ProfilePage() {
             className="px-4 py-2 rounded-xl transition-all flex items-center gap-2 bg-white border-2 border-ink text-pencil hover:text-ink"
           >
             <ShieldCheck className="w-4 h-4" />
-            <span>Admin Portal</span>
+            <span>{t("Admin Portal")}</span>
           </Link>
         )}
 
@@ -503,7 +505,7 @@ export default function ProfilePage() {
           }`}
         >
           <Sliders className="w-4 h-4" />
-          <span>Settings</span>
+          <span>{t("Settings")}</span>
         </button>
       </div>
 
@@ -514,10 +516,10 @@ export default function ProfilePage() {
       {activeTab === "notifications" && (
         <div className="sk-card">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 className="text-base font-bold text-ink">Notifications</h2>
+            <h2 className="text-base font-bold text-ink">{t("Notifications")}</h2>
             {unreadCount > 0 && (
               <button type="button" onClick={markAllNotificationsRead} className="text-sm font-semibold text-accent hover:underline">
-                Mark all read
+                {t("Mark all read")}
               </button>
             )}
           </div>
@@ -541,26 +543,26 @@ export default function ProfilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="p-5 rounded-2xl bg-white border-2 border-ink space-y-2">
               <span className="text-[11px] font-bold text-pencil uppercase tracking-wider block">
-                Total Scripts Generated
+                {t("Total Scripts Generated")}
               </span>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-black text-ink">
                   {analytics?.totalScripts || 0}
                 </span>
                 <span className="text-xs text-score tabular-nums font-semibold">
-                  +{analytics?.weekScriptsCount || 0} this week
+                  {t("+{n} this week", { n: analytics?.weekScriptsCount || 0 })}
                 </span>
               </div>
-              <p className="text-[10px] text-pencil">{analytics?.todayScriptsCount || 0} written today</p>
+              <p className="text-[10px] text-pencil">{t("{n} written today", { n: analytics?.todayScriptsCount || 0 })}</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-white border-2 border-ink space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-pencil uppercase tracking-wider">
-                  Daily Quota
+                  {t("Daily Quota")}
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent/10 text-accent tabular-nums">
-                  {analytics?.dailyQuotaLimit === 0 ? "No limit" : `${analytics?.quotaRemaining ?? 0} left`}
+                  {analytics?.dailyQuotaLimit === 0 ? t("No limit") : t("{n} left", { n: analytics?.quotaRemaining ?? 0 })}
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
@@ -587,26 +589,26 @@ export default function ProfilePage() {
 
             <div className="p-5 rounded-2xl bg-white border-2 border-ink space-y-2">
               <span className="text-[11px] font-bold text-pencil uppercase tracking-wider block">
-                Spoken Time Produced
+                {t("Spoken Time Produced")}
               </span>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-black text-ink">
                   {analytics?.totalSpokenSeconds || 0}s
                 </span>
                 <span className="text-xs text-accent tabular-nums">
-                  ~{Math.round((analytics?.totalSpokenSeconds || 0) / 60)} mins
+                  {t("~{n} mins", { n: Math.round((analytics?.totalSpokenSeconds || 0) / 60) })}
                 </span>
               </div>
-              <p className="text-[10px] text-pencil">{(analytics?.totalWords || 0).toLocaleString()} words written</p>
+              <p className="text-[10px] text-pencil">{t("{n} words written", { n: (analytics?.totalWords || 0).toLocaleString(lang === "fr" ? "fr-FR" : "en-US") })}</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-white border-2 border-ink space-y-2">
               <span className="text-[11px] font-bold text-pencil uppercase tracking-wider block">
-                Top Preferred Niche
+                {t("Top Preferred Niche")}
               </span>
               <div className="flex items-baseline gap-2">
                 <span className="text-lg font-black text-ink truncate">
-                  {analytics?.topNiche ? getNicheById(analytics.topNiche)?.name : "No scripts yet"}
+                  {analytics?.topNiche ? tx(getNicheById(analytics.topNiche)?.name) : t("No scripts yet")}
                 </span>
               </div>
               <p className="text-[10px] text-pencil tabular-nums">{analytics?.topNiche ? `${analytics.nicheCounts?.[analytics.topNiche] || 0} scripts` : "Write a script to see this"}</p>
@@ -618,10 +620,10 @@ export default function ProfilePage() {
             <div className="space-y-1 text-center sm:text-left">
               <h3 className="text-sm font-bold text-ink flex items-center gap-2 justify-center sm:justify-start">
                 <PenLine className="w-4 h-4 text-score" />
-                <span>Launch Creator Engine</span>
+                <span>{t("Launch Creator Engine")}</span>
               </h3>
               <p className="text-xs text-pencil">
-                Paste your research notes and get a 120-second script.
+                {t("Ask for a script of any length, from 15 seconds to 30 minutes.")}
               </p>
             </div>
 
@@ -629,7 +631,7 @@ export default function ProfilePage() {
               href="/script-generator"
               className="btn-primary-kinetic px-6 py-3 rounded-2xl text-white text-xs font-bold transition-all flex items-center gap-2"
             >
-              <span>Open Creator Engine</span>
+              <span>{t("Open Creator Engine")}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -644,10 +646,10 @@ export default function ProfilePage() {
           <div className="flex items-center justify-between mb-2">
             <div>
               <h3 className="text-sm font-bold text-ink">
-                Your Saved Niches
+                {t("Your Saved Niches")}
               </h3>
               <p className="text-xs text-pencil">
-                Switch niches in one click or remove them from your active preferences.
+                {t("Switch niches in one click or remove them from your active preferences.")}
               </p>
             </div>
             <Link
@@ -660,7 +662,7 @@ export default function ProfilePage() {
 
           {savedNiches.length === 0 && (
             <p className="rounded-2xl border border-dashed border-ink bg-white p-10 text-center text-xs text-pencil">
-              You have not chosen a niche yet. <Link href="/niches" className="font-bold text-ink underline">Choose your niches</Link>.
+              You have not chosen a niche yet. <Link href="/niches" className="font-bold text-ink underline">{t("Choose your niches")}</Link>.
             </p>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -676,7 +678,7 @@ export default function ProfilePage() {
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-bold text-ink">{niche.name}</span>
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-score/20 text-score tabular-nums font-bold">
-                        {niche.status === "live" ? "Live" : "Coming soon"}
+                        {niche.status === "live" ? t("Live") : t("Coming soon")}
                       </span>
                     </div>
                     <p className="text-xs text-pencil leading-relaxed mb-4">
@@ -689,14 +691,14 @@ export default function ProfilePage() {
                       href={`/creators?niche=${niche.id}`}
                       className="flex-1 py-2 px-3 rounded-xl bg-ink hover:bg-ink-soft text-white text-xs font-bold transition-all text-center flex items-center justify-center gap-1.5"
                     >
-                      <span>Open Creators</span>
+                      <span>{t("Open Creators")}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
 
                     <button
                       onClick={() => handleRemoveNiche(niche.id)}
                       className="p-2 rounded-xl bg-white hover:bg-red-50 border-2 border-ink hover:border-red-300 text-pencil hover:text-red-700 transition-colors"
-                      title="Remove from saved niches"
+                      title={t("Remove from saved niches")}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -721,17 +723,17 @@ export default function ProfilePage() {
           <div className="flex items-center justify-between mb-2">
             <div>
               <h3 className="text-sm font-bold text-ink">
-                Favorite Curated Creators
+                {t("Favorite Curated Creators")}
               </h3>
               <p className="text-xs text-pencil">
-                Your bookmarked 9x9 creators for rapid reference and study.
+                {t("Your bookmarked 9x9 creators for rapid reference and study.")}
               </p>
             </div>
             <Link
               href="/creators"
               className="px-3 py-1.5 rounded-xl bg-white border-2 border-ink text-xs text-accent hover:border-ink font-semibold transition-all"
             >
-              Browse 9x9 Creators
+              {t("Browse 9x9 Creators")}
             </Link>
           </div>
 
@@ -739,7 +741,7 @@ export default function ProfilePage() {
             <div className="p-12 rounded-2xl bg-white border border-dashed border-ink text-center space-y-3">
               <Heart className="w-8 h-8 text-pencil mx-auto" />
               <p className="text-xs text-pencil">
-                You have not bookmarked any creators yet. Visit Curated Creators and click the heart icon on any card!
+                {t("You have not bookmarked any creators yet. Visit Curated Creators and click the heart icon on any card!")}
               </p>
             </div>
           ) : (
@@ -760,7 +762,7 @@ export default function ProfilePage() {
                     <button
                       onClick={() => handleRemoveFavorite(creator.id)}
                       className="text-red-700 hover:text-red-700 p-1 rounded-lg"
-                      title="Remove favorite"
+                      title={t("Remove favorite")}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -772,7 +774,7 @@ export default function ProfilePage() {
                     rel="noopener noreferrer"
                     className="py-1.5 px-3 rounded-xl bg-white hover:bg-paper-deep border-2 border-ink text-accent text-xs font-semibold text-center flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <span>View Profile</span>
+                    <span>{t("View Profile")}</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
@@ -788,15 +790,15 @@ export default function ProfilePage() {
       {activeTab === "recommendations" && (
         <div className="space-y-8">
           <div>
-            <h3 className="text-sm font-bold text-ink">Ideas from your niches</h3>
-            <p className="text-xs text-pencil">The newest videos curators added to your niches. Watch one, then write your own take.</p>
+            <h3 className="text-sm font-bold text-ink">{t("Ideas from your niches")}</h3>
+            <p className="text-xs text-pencil">{t("The newest videos curators added to your niches. Watch one, then write your own take.")}</p>
           </div>
 
           {!recommendations?.topics?.length ? (
             <p className="rounded-2xl border border-dashed border-ink bg-white p-10 text-center text-xs text-pencil">
               {savedNiches.length === 0
-                ? "Choose a niche first. Ideas appear here from the creators in your niches."
-                : "No videos in your niches yet. They appear here as soon as curators add them."}
+                ? t("Choose a niche first. Ideas appear here from the creators in your niches.")
+                : t("No videos in your niches yet. They appear here as soon as curators add them.")}
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -819,7 +821,7 @@ export default function ProfilePage() {
                       href={`/script-generator?topic=${encodeURIComponent(rec.title)}&niche=${rec.niche}`}
                       className="sk-btn-ink flex-1 justify-center text-xs"
                     >
-                      Write my take
+                      {t("Write my take")}
                     </Link>
                   </div>
                 </div>
@@ -831,14 +833,14 @@ export default function ProfilePage() {
               href="/billing"
               className="flex min-h-[48px] items-center justify-between gap-3 rounded-xl border-2 border-dashed border-ink bg-paper-deep px-4 py-3 text-sm font-semibold text-ink hover:bg-white"
             >
-              <span>{recommendations.lockedTopics} more recommended videos are locked on the free plan</span>
-              <span className="shrink-0 rounded-lg bg-ink px-3 py-1.5 text-xs font-extrabold text-white">Subscribe</span>
+              <span>{t("{n} more recommended videos are locked on the free plan", { n: recommendations.lockedTopics })}</span>
+              <span className="shrink-0 rounded-lg bg-ink px-3 py-1.5 text-xs font-extrabold text-white">{t("Subscribe")}</span>
             </Link>
           )}
 
           {recommendations?.creators?.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-ink">Creators to study</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink">{t("Creators to study")}</h4>
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {recommendations.creators.map((c: any) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl border-2 border-ink bg-white px-4 py-3">
@@ -849,7 +851,7 @@ export default function ProfilePage() {
                       </span>
                     </span>
                     <Link href={`/creators?niche=${c.niche_id}`} className="sk-btn shrink-0 px-2.5 py-1 text-xs">
-                      View
+                      {t("View")}
                     </Link>
                   </li>
                 ))}
@@ -872,17 +874,17 @@ export default function ProfilePage() {
           <PushToggle />
           <div>
             <h3 className="text-sm font-bold text-ink">
-              Account Settings & Data Protection
+              {t("Account Settings & Data Protection")}
             </h3>
             <p className="text-xs text-pencil">
-              Manage your credentials, privacy rights, and scheduled deletion.
+              {t("Manage your credentials, privacy rights, and scheduled deletion.")}
             </p>
           </div>
 
           {deleteMessage && (
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-700 text-xs flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0 text-amber-700" />
-              <span>{deleteMessage}</span>
+              <span>{tx(deleteMessage)}</span>
             </div>
           )}
 
@@ -890,12 +892,10 @@ export default function ProfilePage() {
           <div className="p-5 rounded-2xl bg-white border-2 border-ink space-y-2">
             <span className="text-xs font-bold text-ink flex items-center gap-1.5">
               <Shield className="w-4 h-4 text-score" />
-              <span>CreatorLab Privacy Standard</span>
+              <span>{t("CreatorLab Privacy Standard")}</span>
             </span>
             <p className="text-xs text-pencil leading-relaxed">
-              Your Creator Engine chats are private to you and you can delete any of them. Gemini writes scripts from
-              CreatorLab&apos;s training rules, your messages and your profile. Nothing you write trains an AI; sharing
-              good scripts as examples is optional (Help improve CreatorLab, above).
+              {t("Your Creator Engine chats are private to you and you can delete any of them. Gemini writes scripts from CreatorLab's training rules, your messages and your profile. Nothing you write trains an AI; sharing good scripts as examples is optional (Help improve CreatorLab, above).")}
             </p>
           </div>
 
@@ -903,11 +903,10 @@ export default function ProfilePage() {
           <div className="p-5 rounded-2xl bg-red-50 border border-red-300 space-y-3">
             <span className="text-xs font-bold text-red-700 flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4" />
-              <span>Danger Zone: 90-Day Account Deletion</span>
+              <span>{t("Danger Zone: 90-Day Account Deletion")}</span>
             </span>
             <p className="text-xs text-pencil leading-relaxed">
-              Requesting deletion will initiate a permanent schedule. All account records, preferences, and
-              history will be permanently erased within 90 days in accordance with data governance rules.
+              {t("Requesting deletion will initiate a permanent schedule. All account records, preferences, and history will be permanently erased within 90 days in accordance with data governance rules.")}
             </p>
 
             <button
@@ -916,7 +915,7 @@ export default function ProfilePage() {
               className="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-50 border border-red-300 text-red-700 text-xs font-bold transition-all flex items-center gap-2 disabled:opacity-50"
             >
               <Trash2 className="w-4 h-4" />
-              <span>{deleteScheduled ? "Deletion Scheduled" : "Request 90-Day Deletion"}</span>
+              <span>{deleteScheduled ? t("Deletion Scheduled") : t("Request 90-Day Deletion")}</span>
             </button>
           </div>
 
@@ -927,7 +926,7 @@ export default function ProfilePage() {
               className="px-5 py-2.5 rounded-xl bg-white hover:bg-paper-deep border-2 border-ink text-red-700 hover:text-red-700 text-xs font-semibold transition-colors flex items-center gap-2"
             >
               <LogOut className="w-4 h-4" />
-              <span>Sign Out</span>
+              <span>{t("Sign Out")}</span>
             </button>
           </div>
         </div>

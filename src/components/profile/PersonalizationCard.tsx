@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Loader2, SlidersHorizontal, Trash2 } from "lucide-react";
 import { ONBOARDING_OPTIONS } from "@/lib/constants/onboarding";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 type Form = {
   user_type: string;
@@ -22,6 +23,7 @@ const EMPTY: Form = { user_type: "", experience_level: "", platforms: [], goals:
  * View, edit and clear. Nothing here is required; anything left empty is simply not used.
  */
 export function PersonalizationCard() {
+  const { t, tx } = useLanguage();
   const [form, setForm] = useState<Form>(EMPTY);
   const [extended, setExtended] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -113,9 +115,9 @@ export function PersonalizationCard() {
 
       <form onSubmit={save} className="mt-5 grid gap-5 sm:grid-cols-2">
         <label className="block text-sm font-bold text-ink">
-          Which best describes you?
+          {t("Which best describes you?")}
           <select className={`${select} mt-1`} value={form.user_type} onChange={(e) => set("user_type", e.target.value)}>
-            <option value="">Not set</option>
+            <option value="">{t("Not set")}</option>
             {ONBOARDING_OPTIONS.userType.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -124,9 +126,9 @@ export function PersonalizationCard() {
           </select>
         </label>
         <label className="block text-sm font-bold text-ink">
-          Experience level
+          {t("Experience level")}
           <select className={`${select} mt-1`} value={form.experience_level} onChange={(e) => set("experience_level", e.target.value)}>
-            <option value="">Not set</option>
+            <option value="">{t("Not set")}</option>
             {ONBOARDING_OPTIONS.experience.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label} ({o.hint})
@@ -136,7 +138,7 @@ export function PersonalizationCard() {
         </label>
 
         <fieldset className="sm:col-span-2">
-          <legend className="text-sm font-bold text-ink">Where you post</legend>
+          <legend className="text-sm font-bold text-ink">{t("Where you post")}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {ONBOARDING_OPTIONS.platforms.map((o) => (
               <button key={o.value} type="button" aria-pressed={form.platforms.includes(o.value)} onClick={() => toggle("platforms", o.value)} className={chip(form.platforms.includes(o.value))}>
@@ -147,7 +149,7 @@ export function PersonalizationCard() {
         </fieldset>
 
         <fieldset className="sm:col-span-2">
-          <legend className="text-sm font-bold text-ink">Your goals</legend>
+          <legend className="text-sm font-bold text-ink">{t("Your goals")}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {ONBOARDING_OPTIONS.goals.map((o) => (
               <button key={o.value} type="button" aria-pressed={form.goals.includes(o.value)} onClick={() => toggle("goals", o.value)} className={chip(form.goals.includes(o.value))}>
@@ -158,7 +160,7 @@ export function PersonalizationCard() {
         </fieldset>
 
         <label className="block text-sm font-bold text-ink sm:col-span-2">
-          Your audience
+          {t("Your audience")}
           <textarea
             className="sk-input mt-1 w-full resize-none text-sm"
             rows={2}
@@ -166,7 +168,7 @@ export function PersonalizationCard() {
             disabled={!extended}
             value={form.audience}
             onChange={(e) => set("audience", e.target.value)}
-            placeholder="e.g. Students in Buea who want cheap phone repairs; small business owners on WhatsApp"
+            placeholder={t("e.g. Students in Buea who want cheap phone repairs; small business owners on WhatsApp")}
             spellCheck
             autoCorrect="on"
             autoCapitalize="sentences"
@@ -175,7 +177,7 @@ export function PersonalizationCard() {
         </label>
 
         <label className="block text-sm font-bold text-ink sm:col-span-2">
-          Your content style
+          {t("Your content style")}
           <textarea
             className="sk-input mt-1 w-full resize-none text-sm"
             rows={2}
@@ -183,7 +185,7 @@ export function PersonalizationCard() {
             disabled={!extended}
             value={form.content_style}
             onChange={(e) => set("content_style", e.target.value)}
-            placeholder="e.g. Funny and fast, Pidgin mixed with English, talking to camera, no music"
+            placeholder={t("e.g. Funny and fast, Pidgin mixed with English, talking to camera, no music")}
             spellCheck
             autoCorrect="on"
             autoCapitalize="sentences"
@@ -191,13 +193,13 @@ export function PersonalizationCard() {
           <span className="text-xs font-normal text-pencil">{form.content_style.length}/300 · tone, language mix, format</span>
         </label>
         {!extended && (
-          <p className="rounded-lg bg-paper-deep p-2 text-xs text-ink sm:col-span-2">Audience and content style switch on after an admin applies the latest database update.</p>
+          <p className="rounded-lg bg-paper-deep p-2 text-xs text-ink sm:col-span-2">{t("Audience and content style switch on after an admin applies the latest database update.")}</p>
         )}
 
         <label className="block text-sm font-bold text-ink">
-          Language you create in
+          {t("Language you create in")}
           <select className={`${select} mt-1`} value={form.content_language} onChange={(e) => set("content_language", e.target.value)}>
-            <option value="">Not set</option>
+            <option value="">{t("Not set")}</option>
             {ONBOARDING_OPTIONS.language.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -207,24 +209,24 @@ export function PersonalizationCard() {
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="block text-sm font-bold text-ink">
-            City
-            <input className="sk-input mt-1 min-h-[44px] w-full text-sm" maxLength={60} value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="Buea" autoCapitalize="words" autoComplete="address-level2" />
+            {t("City")}
+            <input className="sk-input mt-1 min-h-[44px] w-full text-sm" maxLength={60} value={form.city} onChange={(e) => set("city", e.target.value)} placeholder={t("Buea")} autoCapitalize="words" autoComplete="address-level2" />
           </label>
           <label className="block text-sm font-bold text-ink">
-            Country
-            <input className="sk-input mt-1 min-h-[44px] w-full text-sm" maxLength={60} value={form.country} onChange={(e) => set("country", e.target.value)} placeholder="Cameroon" autoCapitalize="words" autoComplete="country-name" />
+            {t("Country")}
+            <input className="sk-input mt-1 min-h-[44px] w-full text-sm" maxLength={60} value={form.country} onChange={(e) => set("country", e.target.value)} placeholder={t("Cameroon")} autoCapitalize="words" autoComplete="country-name" />
           </label>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 sm:col-span-2">
           {confirmClear ? (
             <span className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-semibold text-ink">Clear all of this?</span>
+              <span className="font-semibold text-ink">{t("Clear all of this?")}</span>
               <button type="button" onClick={clear} disabled={saving} className="min-h-[40px] rounded-lg bg-red-700 px-3 text-xs font-bold text-white">
-                Yes, clear it
+                {t("Yes, clear it")}
               </button>
               <button type="button" onClick={() => setConfirmClear(false)} className="sk-btn min-h-[40px] px-3 text-xs">
-                Keep it
+                {t("Keep it")}
               </button>
             </span>
           ) : (
@@ -238,7 +240,7 @@ export function PersonalizationCard() {
         </div>
         {message && (
           <p role="status" className={`text-sm sm:col-span-2 ${message.ok ? "text-score" : "text-red-700"}`}>
-            {message.text}
+            {tx(message.text)}
           </p>
         )}
       </form>

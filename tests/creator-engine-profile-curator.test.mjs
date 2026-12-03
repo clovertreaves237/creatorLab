@@ -163,7 +163,7 @@ test("User Profile & Operations Dashboard: /profile page holds niches, history, 
   assert.match(profileContent, /Saved Niches/i, "Must have Saved Niches tab");
   assert.match(profileContent, /Script History/i, "Must have Script History tab");
   assert.match(profileContent, /Favorite Creators/i, "Must have Favorite Creators tab");
-  assert.match(profileContent, /<span>Recommendations<\/span>/, "Must have Recommendations tab (real ideas from curated videos)");
+  assert.match(profileContent, /<span>(\{t\(")?Recommendations("\)\})?<\/span>/, "Must have Recommendations tab (real ideas from curated videos)");
   assert.match(profileContent, /Edit Profile/i, "Must have Edit Profile functionality");
   assert.match(profileContent, /90-Day Account Deletion/i, "Must have 90-day deletion request per FR-5");
 

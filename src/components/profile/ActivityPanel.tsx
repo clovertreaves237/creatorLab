@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getNicheById } from "@/lib/constants/niches";
 import { describeEvent } from "@/lib/activity/track";
 import { timeAgo } from "@/components/notifications/NotificationList";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface ActivityEvent {
   id: number;
@@ -16,6 +17,7 @@ interface ActivityEvent {
 
 /** The user's own activity: 30-day summary + timeline (FR: everything the user does is tracked to their profile). */
 export function ActivityPanel() {
+  const { t } = useLanguage();
   const [events, setEvents] = useState<ActivityEvent[]>([]);
   const [summary, setSummary] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -40,7 +42,7 @@ export function ActivityPanel() {
   if (!migrated) {
     return (
       <p className="sk-card-flat p-6 text-pencil">
-        Activity tracking switches on as soon as the database update has been applied.
+        {t("Activity tracking switches on as soon as the database update has been applied.")}
       </p>
     );
   }
@@ -64,9 +66,9 @@ export function ActivityPanel() {
     <div className="space-y-8">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="sk-card p-5">
+          <div key={t(s.label)} className="sk-card p-5">
             <p className="text-3xl font-extrabold text-ink tabular-nums">{s.value}</p>
-            <p className="mt-1 text-sm text-pencil">{s.label}</p>
+            <p className="mt-1 text-sm text-pencil">{t(s.label)}</p>
           </div>
         ))}
       </div>
@@ -97,7 +99,7 @@ export function ActivityPanel() {
           ))}
           {more && (
             <button type="button" className="sk-btn" onClick={() => load(events[events.length - 1]?.created_at)}>
-              Load more
+              {t("Load more")}
             </button>
           )}
         </div>

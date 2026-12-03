@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Loader2, ZoomIn, ZoomOut } from "lucide-react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 /** Output size of a profile picture (square). */
 export const AVATAR_SIZE = 512;
@@ -13,6 +14,7 @@ const VIEW = 280; // on-screen crop square, px
  * No library; the original photo never leaves the device, only the cropped result is uploaded.
  */
 export function AvatarCropper({ file, onCancel, onDone }: { file: File; onCancel: () => void; onDone: (cropped: File) => Promise<void> }) {
+  const { t, tx } = useLanguage();
   const [src, setSrc] = useState<string | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -83,15 +85,15 @@ export function AvatarCropper({ file, onCancel, onDone }: { file: File; onCancel
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/50 sm:items-center sm:p-4">
       <div role="dialog" aria-modal="true" aria-labelledby="crop-title" className="w-full max-w-sm rounded-t-2xl border-2 border-ink bg-white p-5 sm:rounded-2xl">
         <h2 id="crop-title" className="text-lg font-extrabold text-ink">
-          Position your photo
+          {t("Position your photo")}
         </h2>
-        <p className="mt-1 text-sm text-pencil">Drag to move. Zoom to fit your face in the circle.</p>
+        <p className="mt-1 text-sm text-pencil">{t("Drag to move. Zoom to fit your face in the circle.")}</p>
 
         <div
           className="relative mx-auto mt-4 touch-none select-none overflow-hidden rounded-xl border-2 border-ink bg-paper-deep outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
           style={{ width: VIEW, height: VIEW }}
           tabIndex={0}
-          aria-label="Photo crop area. Use the arrow keys to move the photo."
+          aria-label={t("Photo crop area. Use the arrow keys to move the photo.")}
           onPointerDown={(e) => {
             (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
             drag.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y };
@@ -130,7 +132,7 @@ export function AvatarCropper({ file, onCancel, onDone }: { file: File; onCancel
         </div>
 
         <div className="mt-4 flex items-center gap-2">
-          <button type="button" onClick={() => setZoomKeepCenter(zoom - 0.25)} className="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-ink" aria-label="Zoom out">
+          <button type="button" onClick={() => setZoomKeepCenter(zoom - 0.25)} className="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-ink" aria-label={t("Zoom out")}>
             <ZoomOut className="h-4 w-4" />
           </button>
           <input
@@ -141,21 +143,21 @@ export function AvatarCropper({ file, onCancel, onDone }: { file: File; onCancel
             value={zoom}
             onChange={(e) => setZoomKeepCenter(Number(e.target.value))}
             className="h-11 flex-1 accent-ink"
-            aria-label="Zoom"
+            aria-label={t("Zoom")}
           />
-          <button type="button" onClick={() => setZoomKeepCenter(zoom + 0.25)} className="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-ink" aria-label="Zoom in">
+          <button type="button" onClick={() => setZoomKeepCenter(zoom + 0.25)} className="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-ink" aria-label={t("Zoom in")}>
             <ZoomIn className="h-4 w-4" />
           </button>
         </div>
 
-        {error && <p className="mt-3 rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-700">{error}</p>}
+        {error && <p className="mt-3 rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-700">{tx(error)}</p>}
 
         <div className="mt-5 flex gap-2">
           <button type="button" onClick={onCancel} disabled={busy} className="sk-btn min-h-[48px] flex-1">
-            Cancel
+            {t("Cancel")}
           </button>
           <button type="button" onClick={save} disabled={busy || !img} className="sk-btn-ink min-h-[48px] flex-1 disabled:opacity-50">
-            {busy ? "Saving…" : "Save photo"}
+            {busy ? t("Saving…") : t("Save photo")}
           </button>
         </div>
       </div>

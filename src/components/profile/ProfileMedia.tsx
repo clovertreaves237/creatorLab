@@ -5,6 +5,7 @@ import { Camera, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { recordUpload } from "@/lib/uploads/record";
 import { AvatarCropper } from "./AvatarCropper";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 /** Tells the navbar and the Creator Engine to reload the picture and name. */
 export function announceProfileChange() {
@@ -130,26 +131,27 @@ function useUpload(kind: "avatar" | "cover", onChange: (url: string | null) => v
 
 /** Cover picture across the top of the profile card. */
 export function ProfileCover({ url, onChange }: { url: string | null; onChange: (url: string | null) => void }) {
+  const { t, tx } = useLanguage();
   const up = useUpload("cover", onChange, url);
   return (
     <div className="relative -mx-6 -mt-6 mb-6 h-32 overflow-hidden border-b-2 border-ink sm:-mx-8 sm:-mt-8 sm:h-44">
       {url ? (
-        <img src={url} alt="Cover" className="h-full w-full object-cover" />
+        <img src={url} alt={t("Cover")} className="h-full w-full object-cover" />
       ) : (
         <div className="paper-grid h-full w-full bg-paper-deep" />
       )}
       <div className="absolute bottom-3 right-3 flex gap-2">
         <button type="button" onClick={up.pick} disabled={up.busy} className="sk-btn bg-white px-3 py-1.5 text-xs">
           {up.busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
-          {url ? "Change cover" : "Add cover picture"}
+          {url ? t("Change cover") : t("Add cover picture")}
         </button>
         {url && (
-          <button type="button" onClick={up.remove} disabled={up.busy} className="sk-btn bg-white px-2 py-1.5 text-xs" title="Remove cover">
+          <button type="button" onClick={up.remove} disabled={up.busy} className="sk-btn bg-white px-2 py-1.5 text-xs" title={t("Remove cover")}>
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
-      {up.error && <p className="absolute bottom-3 left-3 rounded bg-white px-2 py-1 text-xs text-red-700">{up.error}</p>}
+      {up.error && <p className="absolute bottom-3 left-3 rounded bg-white px-2 py-1 text-xs text-red-700">{tx(up.error)}</p>}
       {up.fileInput}
     </div>
   );
@@ -157,27 +159,28 @@ export function ProfileCover({ url, onChange }: { url: string | null; onChange: 
 
 /** Profile picture (falls back to initials) with a change button. */
 export function ProfileAvatar({ url, initials, onChange }: { url: string | null; initials: string; onChange: (url: string | null) => void }) {
+  const { t, tx } = useLanguage();
   const up = useUpload("avatar", onChange, url);
   return (
     <div className="relative shrink-0">
       <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border-2 border-ink bg-ink text-xl font-black text-white sm:h-20 sm:w-20 sm:text-2xl">
-        {url ? <img src={url} alt="Profile" className="h-full w-full object-cover" /> : <span>{initials}</span>}
+        {url ? <img src={url} alt={t("Profile")} className="h-full w-full object-cover" /> : <span>{initials}</span>}
       </div>
       <button
         type="button"
         onClick={up.pick}
         disabled={up.busy}
-        title={url ? "Change profile picture" : "Add a profile picture"}
+        title={url ? t("Change profile picture") : t("Add a profile picture")}
         className="absolute -bottom-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-white text-ink hover:bg-hl-yellow"
       >
         {up.busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
       </button>
       {url && (
         <button type="button" onClick={up.remove} disabled={up.busy} className="mt-3 block text-[11px] text-pencil hover:text-ink hover:underline">
-          Remove photo
+          {t("Remove photo")}
         </button>
       )}
-      {up.error && <p className="mt-2 max-w-[10rem] text-[11px] text-red-700">{up.error}</p>}
+      {up.error && <p className="mt-2 max-w-[10rem] text-[11px] text-red-700">{tx(up.error)}</p>}
       {up.fileInput}
     </div>
   );

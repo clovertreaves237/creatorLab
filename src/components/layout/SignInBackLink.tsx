@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 /**
  * Shown on every 404 page: "Sign in" that returns to the address the visitor opened.
@@ -9,6 +10,7 @@ import Link from "next/link";
  * The destination is a relative path and is validated again by the sign-in page (safeRedirectPath).
  */
 export function SignInBackLink() {
+  const { t } = useLanguage();
   const [href, setHref] = useState("/signin");
   useEffect(() => {
     const here = window.location.pathname + window.location.search;
@@ -16,7 +18,7 @@ export function SignInBackLink() {
   }, []);
   return (
     <Link href={href} prefetch={false} className="mt-4 text-xs font-semibold text-pencil underline underline-offset-4 hover:text-ink">
-      Signed out? Sign in
+      {t("Signed out? Sign in")}
     </Link>
   );
 }
