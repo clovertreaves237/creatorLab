@@ -21,6 +21,16 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-05: owner screenshots removed from GitHub (personal data)
+- `Check_screenshot/` (25 phone/desktop screenshots with account emails, names and a phone number typed in a chat)
+  had been committed from 2026-12-02 (`afcbc09`) and was in the public repository. Owner: "remove all 25 of them".
+- Removed from the repository and from the whole history of `main` (`git filter-branch` from `afcbc09`), force-pushed
+  (`00af4fa` -> `e35c0e0`); code unchanged (diff empty). `.gitignore` now ignores `Check_screenshot/`; the files stay
+  on the owner's PC. Commit ids from 2026-12-02 onward changed.
+- **Still to do (owner):** old commits stay reachable on GitHub by their exact id until GitHub purges them. Ask GitHub
+  Support ("remove sensitive data / cached views", repository clovertreaves237/creatorLab, folder `Check_screenshot/`).
+  Never push the local backup branches (`backup/before-screenshot-removal`, `backup/before-attribution-rewrite`).
+
 ## 2026-12-05 (evening): "Why this worked" and pen-icon drafts finish again, niche-anchored search, server key status
 **Owner report:** "Why this worked: the video could not be analyzed"; pen-icon draft "could not complete" (Try again);
 the Creator Engine search icon "should pull areas to a particular niche and not random"; "make option two (the server
