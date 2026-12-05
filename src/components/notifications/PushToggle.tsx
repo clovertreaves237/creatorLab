@@ -21,14 +21,22 @@ export function PushToggle() {
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "";
+  // From the server at runtime (GET /api/push), so a key added on the host works without a code change
+  const [publicKey, setPublicKey] = useState("");
 
   useEffect(() => {
     (async () => {
       const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
       const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
       const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true;
-      if (!publicKey) return setState("unavailable");
+      let key = "";
+      try {
+        const res = await fetch("/api/push", { cache: "no-store" });
+        const j = res.ok ? await res.json() : null;
+        key = j?.configured && typeof j.publicKey === "string" ? j.publicKey : "";
+      } catch {}
+      setPublicKey(key);
+      if (!key) return setState("unavailable");
       if (ios && !standalone) return setState("ios-install");
       if (!supported) return setState("unsupported");
       if (Notification.permission === "denied") return setState("blocked");
@@ -40,7 +48,7 @@ export function PushToggle() {
         setState("off");
       }
     })();
-  }, [publicKey]);
+  }, []);
 
   const turnOn = async () => {
     setBusy(true);

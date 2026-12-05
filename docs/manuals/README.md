@@ -12,7 +12,7 @@ Last updated: 2026-12-05 (open-platform update released to the live site; video,
 | Database | One Supabase project (live). The update's migrations 10 to 15 are applied to it (additive, the live site keeps working); 16 (FAQ) applied 2026-12-03; 17 (AI settings) applied 2026-12-03. |
 | Payments | Paused behind `PAYMENTS_ENABLED` (off). Code, tables and records kept. See `PAYMENTS_README.md`. |
 | Phases | 1 payments paused ✓ · 2 Creator Engine chat ✓ · 3 profile & personalization ✓ · 4 learning from usage ✓ · 5 Help Center & feedback ✓ · 6 update notifications + accent colours ✓ |
-| Known gaps | The server database key on Vercel may be wrong: Admin portal → Overview shows "Server database key: working" or how to fix it. Until it works, "Why this worked" is generated each time (not saved). Two YouTube videos can only play on YouTube itself. Details: [Project history](project-history.md#open-items). |
+| Known gaps | The server database key on Vercel may be wrong: Admin portal → Overview shows "Server database key: working" or how to fix it. Until it works, "Why this worked" is generated each time (not saved). Phone notifications need the push keys on Vercel (Overview says which are missing). Two YouTube videos can only play on YouTube itself. Details: [Project history](project-history.md#open-items). |
 
 ## What to read
 

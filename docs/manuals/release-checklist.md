@@ -25,7 +25,9 @@ site right after a deploy. Check each theme (Sketchbook, Studio Clay, Signal Gri
 - [ ] Video window: X visible on a 360 px phone with a long title; tap outside, Escape and the phone's Back button close it and return to the list; Back with "Why this worked" open closes only that window
 - [ ] A channel that blocks other sites (`VBoRLJimVzc`): CreatorLab notice + "Open on YouTube (new tab)", CreatorLab stays open; other videos play on the page (inline on iPhone)
 - [ ] Creator Engine search icon: results belong to the current niche (try a long request like "Write a 60 second script on how I grow on TikTok")
-- [ ] Admin → Overview: "Server database key: working"
+- [ ] Admin → Overview: "Server database key: working" and "Phone notifications: set up"
+- [ ] Bell: open a notification → the badge drops at once; Mark all read in Profile → the bell clears
+- [ ] Phone notifications: switch on in What's new (Android/desktop; iPhone from the Home Screen app), publish a test announcement with "also send as a phone notification", tap it → What's new opens
 - [ ] Pen icon on a card that is not #1 opens the Creator Engine with a draft
 - [ ] Creator Engine: no plan line or Subscribe banner; several scripts in a row work
 - [ ] `/billing` lands on Niches

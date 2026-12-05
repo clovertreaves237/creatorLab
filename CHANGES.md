@@ -21,6 +21,25 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-05: notifications checked at every end (owner: "make sure the notification feature works well at all ends")
+**Found on the live site:** phone notifications were OFF for everyone. The live code had an empty push key
+(`NEXT_PUBLIC_VAPID_PUBLIC_KEY` is copied into the code at BUILD time and was not in Vercel's Production build), so
+users saw "Phone notifications are not switched on for CreatorLab yet" and admin pushes were silently skipped
+(the server read the same frozen key). Bell and What's new kept working.
+- **Push keys read at runtime** (`src/lib/push/server.ts`: names built at runtime, `vapidPublicKey()`, `pushSetup()`);
+  the browser gets the public key from `GET /api/push`. A key added on Vercel now works after a redeploy, with no
+  code change; `VAPID_PUBLIC_KEY` is accepted as a second name.
+- **Admin > Overview** also says "Phone notifications: set up" or names the missing variables and the 2 steps.
+  **Owner action:** add the missing names to Vercel (Production), Redeploy, check Overview.
+- **Bell always in step:** reading a notification anywhere (tap in the list, Mark all read in the bell or the
+  profile, What's new, an invitation answer) updates every bell at once (`notifyNotificationsChanged`); the bell also
+  refreshes when the tab or the installed iPhone app comes back to the front (`visibilitychange`).
+- **Tapping a phone notification** always opens the page: `sw.js` falls back to a new window when an open CreatorLab
+  window cannot be moved.
+- **Tested end to end (local, real Chrome):** subscribe through FCM with the project keys, send with the server's
+  web-push, `sw.js` shows "New in CreatorLab: ..." with the What's new link. `tests/notifications-delivery.test.mjs`
+  (3). `npm test` 251 / 251; lint 0 / 0; build OK; `npm run check:panels` 203 / 203 (bell badge, Mark all read).
+
 ## 2026-12-05: owner screenshots removed from GitHub (personal data)
 - `Check_screenshot/` (25 phone/desktop screenshots with account emails, names and a phone number typed in a chat)
   had been committed from 2026-12-02 (`afcbc09`) and was in the public repository. Owner: "remove all 25 of them".

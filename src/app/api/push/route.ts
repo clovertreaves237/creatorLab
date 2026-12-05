@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
-import { pushConfigured } from "@/lib/push/server";
+import { pushConfigured, vapidPublicKey } from "@/lib/push/server";
 
 /**
  * Phone / desktop notifications (Phase 6), opt-in per device.
- * GET    /api/push                                   { configured, devices }
+ * GET    /api/push                                   { configured, publicKey, devices }
  * POST   /api/push { endpoint, keys: { p256dh, auth } }   switch on for this device
  * DELETE /api/push { endpoint }                      switch off for this device
  */
@@ -17,7 +17,8 @@ export async function GET() {
   if ("response" in gate) return gate.response;
   const db = await createClient();
   const { count, error } = await db.from("push_subscriptions").select("id", { count: "exact", head: true }).eq("user_id", gate.account.userId);
-  return NextResponse.json({ configured: pushConfigured(), devices: error ? 0 : count ?? 0, available: !error });
+  // The browser gets the public key from here (read at runtime), not from the build
+  return NextResponse.json({ configured: pushConfigured(), publicKey: pushConfigured() ? vapidPublicKey() : "", devices: error ? 0 : count ?? 0, available: !error });
 }
 
 export async function POST(request: NextRequest) {

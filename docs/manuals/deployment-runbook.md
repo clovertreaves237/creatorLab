@@ -42,6 +42,7 @@ Changing the key pair means everyone has to switch phone notifications on again.
 | Daily script limit | Admin portal → Settings | as needed (default 20) |
 | Review examples | Admin portal → Learning | weekly, after the Monday collection |
 | Answer feedback | Admin portal → Feedback | a few times a week |
+| Check phone notifications | Admin portal → Overview: "Phone notifications: set up", or the missing variable names to add in Vercel | after every change of Vercel variables |
 | Check the server database key | Admin portal → Overview: "Server database key: working", or follow the 3 steps shown (Supabase API keys → Vercel `SUPABASE_SERVICE_ROLE_KEY` → Redeploy) | after every change of Vercel variables or Supabase keys |
 | Announce new features | Admin portal → Announcements | when a feature ships (not on every deploy) |
 | Change the AI model or address | Admin portal → AI model & key → change → **Test and save** (address: super admin; a new provider key goes in GEMINI_API_KEY first) | when Google retires a model or a better one is released |

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HeaderSheet, useHeaderPanel } from "@/components/layout/HeaderSheet";
 import { Bell } from "lucide-react";
-import { NotificationList, type AppNotification } from "./NotificationList";
+import { NotificationList, NOTIFICATIONS_CHANGED, notifyNotificationsChanged, type AppNotification } from "./NotificationList";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 /** Header bell: unread badge + dropdown. Refreshes every 60 seconds and when the tab regains focus. */
@@ -32,10 +32,16 @@ export function NotificationBell() {
     load();
     const timer = setInterval(load, 60000);
     const onFocus = () => load();
+    // Back to the tab or the installed app (iPhone Home Screen apps do not always send "focus")
+    const onVisible = () => document.visibilityState === "visible" && load();
     window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener(NOTIFICATIONS_CHANGED, onFocus);
     return () => {
       clearInterval(timer);
       window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, onFocus);
     };
   }, [load]);
 
@@ -45,7 +51,7 @@ export function NotificationBell() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ all: true }),
     }).catch(() => {});
-    load();
+    notifyNotificationsChanged(); // this bell and the other one (desktop / phone header) both refresh
   };
 
   return (

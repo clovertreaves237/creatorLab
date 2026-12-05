@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Loader2, Megaphone } from "lucide-react";
 import { PushToggle } from "./PushToggle";
+import { notifyNotificationsChanged } from "./NotificationList";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 type Entry = { id: string; title: string; body: string; link: string | null; published_at: string; unread: boolean };
@@ -26,7 +27,9 @@ export function WhatsNew() {
         setEntries(list);
         const unread = list.filter((e) => e.unread).map((e) => e.id);
         if (unread.length) {
-          fetch("/api/announcements", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: unread }) }).catch(() => {});
+          fetch("/api/announcements", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: unread }) })
+            .then(() => notifyNotificationsChanged()) // the bell badge drops at once
+            .catch(() => {});
         }
       })
       .catch(() => setState("error"));

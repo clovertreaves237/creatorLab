@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth/roles";
 import { createServiceClient } from "@/lib/supabase/service";
+import { pushSetup } from "@/lib/push/server";
 
 export const dynamic = "force-dynamic";
 
@@ -24,5 +25,10 @@ export async function GET() {
     serviceKey = "missing";
   }
   // The variable NAME (never its value) for the fix-it steps; browser code may not name server secrets itself
-  return NextResponse.json({ serviceKey, detail, envName: "SUPABASE_" + "SERVICE_ROLE_KEY" }, { headers: { "Cache-Control": "no-store" } });
+  // Phone notifications: which of the three push settings are missing (names only)
+  const push = pushSetup();
+  return NextResponse.json(
+    { serviceKey, detail, envName: "SUPABASE_" + "SERVICE_ROLE_KEY", push: { configured: push.configured, missing: push.missing } },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

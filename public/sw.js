@@ -29,11 +29,17 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = new URL(event.notification.data && event.notification.data.url ? event.notification.data.url : "/whats-new", self.location.origin).href;
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (windows) => {
+      // Reuse an open CreatorLab window. navigate() only works on windows this worker controls; for any other
+      // (or if it fails) open the page instead, so a tap never does nothing.
       for (const w of windows) {
-        if (w.url.startsWith(self.location.origin) && "focus" in w) {
-          w.navigate(url);
-          return w.focus();
+        if (!w.url.startsWith(self.location.origin)) continue;
+        try {
+          const moved = "navigate" in w ? await w.navigate(url) : null;
+          const target = moved || w;
+          if ("focus" in target) return target.focus();
+        } catch (e) {
+          break;
         }
       }
       return self.clients.openWindow(url);

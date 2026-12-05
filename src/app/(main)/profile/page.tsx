@@ -9,7 +9,7 @@ import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { Shield, Trash2, LogOut, CheckCircle2, PenLine, TrendingUp, Clock, Bookmark, ExternalLink, Edit3, Flame, BarChart2, Heart, Sliders, AlertTriangle, ArrowRight, Bell, ClipboardList, ShieldCheck } from "lucide-react";
 import { ActivityPanel } from "@/components/profile/ActivityPanel";
 import { track } from "@/lib/activity/track";
-import { NotificationList, type AppNotification } from "@/components/notifications/NotificationList";
+import { NotificationList, type AppNotification, notifyNotificationsChanged } from "@/components/notifications/NotificationList";
 import CuratorWorkspace from "@/app/(hidden)/curator/page";
 import { ProfileCover, ProfileAvatar } from "@/components/profile/ProfileMedia";
 import { ScriptHistory } from "@/components/profile/ScriptHistory";
@@ -71,6 +71,7 @@ export default function ProfilePage() {
       body: JSON.stringify({ all: true }),
     }).catch(() => {});
     loadNotifications();
+    notifyNotificationsChanged(); // the bell badge clears at once
   };
 
   useEffect(() => {

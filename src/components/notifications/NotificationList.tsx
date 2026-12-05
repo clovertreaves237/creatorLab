@@ -20,6 +20,16 @@ export interface AppNotification {
   invitationStatus?: string;
 }
 
+/**
+ * Tells every bell on the page that notifications were read or answered somewhere else (a tap in the list,
+ * Mark all read on the profile, What's new, an invitation answer), so the unread badge updates at once
+ * instead of at the next 60-second refresh.
+ */
+export const NOTIFICATIONS_CHANGED = "creatorlab:notifications-changed";
+export function notifyNotificationsChanged() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+}
+
 export function timeAgo(iso: string, lang: Lang = "en"): string {
   const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
   if (s < 60) return translate(lang, "just now");
@@ -55,6 +65,7 @@ export function NotificationList({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ids }),
     }).catch(() => {});
+    notifyNotificationsChanged();
   };
 
   const answerInvite = async (n: AppNotification, accept: boolean) => {
@@ -69,6 +80,7 @@ export function NotificationList({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || t("Could not answer the invitation."));
       await markRead([n.id]);
+      notifyNotificationsChanged();
       if (accept) {
         // New role: reload so the curator/admin tools appear in the dashboard
         window.location.href = `/profile?tab=${n.data?.role === "admin" ? "dashboard" : "curator"}`;
