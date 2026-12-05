@@ -25,11 +25,11 @@ test("Header panels close in every expected way", async (t) => {
     for (const k of ["Close notifications", "Close colour palette", "Close menu", "Close account menu", "Account menu", "Menu"]) assert.ok(FR[k], `French for "${k}"`);
   });
 
-  await t.test("2-5. Outside tap, Escape, swipe down on phones, page change", () => {
+  await t.test("2-5. Outside tap, Escape, swipe up on phones, page change", () => {
     assert.match(sheet, /addEventListener\("pointerdown", onDown\)/, "outside click/tap on tablets and desktops (pointer events work on iPhones)");
-    assert.match(sheet, /bg-ink\/25/, "phone backdrop");
+    assert.match(sheet, /pointer-events-auto bg-ink\/15/, "phone backdrop below the header");
     assert.match(sheet, /e\.key === "Escape"/);
-    assert.match(sheet, /d\.dy > 80 \|\| fast/, "swipe down closes");
+    assert.match(sheet, /up > 60 \|\| fast/, "swipe up closes");
     assert.match(sheet, /usePathname\(\)[\s\S]*if \(openPanelId === id\) setOpenPanel\(null\);[\s\S]*\[pathname, id\]/, "page change closes");
     // The old mousedown-only outside handlers are gone (they did not fire for taps on iPhones)
     assert.doesNotMatch(bell, /mousedown/);
@@ -54,12 +54,15 @@ test("Header panels close in every expected way", async (t) => {
 
   await t.test("8-10. Scroll lock restored, reduced motion, safe areas", () => {
     assert.match(sheet, /const prev = \{ html: html\.style\.overflow, body: body\.style\.overflow \};[\s\S]*html\.style\.overflow = prev\.html;/);
-    assert.match(sheet, /env\(safe-area-inset-bottom\)/);
-    assert.match(sheet, /max-h-\[85dvh\]/, "the sheet's top (with the X) stays below the notch");
-    assert.match(sheet, /bottom: "max\(0px, calc\(100% - 100dvh\)\)"/, "phones: sits above Safari's floating bottom bar");
-    assert.match(sheet, /maxHeight: `min\(36rem, calc\(100dvh/, "desktop: capped height");
+    // Owner, 2026-12-05: panels drop down from the top as a floating card, never full width, on every size
+    assert.match(sheet, /top: Math\.round\(r\.bottom \+ 10\)/, "under its icon, below the header (and the notch)");
+    assert.match(sheet, /w-\[min\(22rem,calc\(100vw-2rem\)\)\]/, "phones: never the full screen width");
+    assert.match(sheet, /rounded-2xl border-2 border-ink bg-white/);
+    assert.doesNotMatch(sheet, /bottom-0 flex|rounded-t-2xl/, "no bottom sheet");
+    assert.match(sheet, /calc\(100dvh - \$\{pos\.top \+ 16\}px\)/, "ends above the visible bottom (Safari's floating bar)");
+    assert.match(sheet, /maxHeight: phone \? [\s\S]*min\(36rem, calc\(100dvh/, "desktop: capped height");
     assert.match(read("src/components/notifications/NotificationBell.tsx"), /footer=\{[\s\S]*See all notifications/, "See all notifications never scrolls away");
-    assert.match(css, /\.sk-sheet-in \{ animation: sk-sheet-up/);
+    assert.match(css, /\.sk-pop-in \{ animation: sk-pop-show/);
     assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*animation-duration: 0\.01ms !important/);
   });
 

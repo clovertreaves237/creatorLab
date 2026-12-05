@@ -88,6 +88,10 @@ async function testPanel(page, size, label, closeLabel, phone) {
   const x = page.getByRole("button", { name: closeLabel });
   const box = await x.boundingBox();
   const vp = page.viewportSize();
+  // Optional: SHOTS_DIR=<folder> saves a picture of each open panel (demo data only) to review the look
+  if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${size.replace(/\W+/g, "-")}-${closeLabel.replace(/\W+/g, "-")}.png` });
+  const pb = await panel(page).boundingBox();
+  check(`${tag}: drops down from the top, not full width, ends on screen`, pb && pb.y < 120 && pb.width < vp.width - 20 && pb.y + pb.height <= vp.height, pb ? `${Math.round(pb.width)}px wide, y ${Math.round(pb.y)} to ${Math.round(pb.y + pb.height)}` : "missing");
   check(`${tag}: X is at least 44x44 and fully on screen`, box && box.width >= 44 && box.height >= 44 && box.y >= 0 && box.y + box.height <= vp.height && box.x + box.width <= vp.width, box ? `${Math.round(box.width)}x${Math.round(box.height)} at y=${Math.round(box.y)}` : "missing");
   if (phone) {
     const lock = await page.evaluate(() => [document.documentElement.style.overflow, document.body.style.overflow].join("/"));
@@ -110,7 +114,8 @@ async function testPanel(page, size, label, closeLabel, phone) {
 
   // 2. Tap or click outside
   await open();
-  if (phone) await page.mouse.click(Math.round(vp.width / 2), 120);
+  // Phones: the gap beside the floating card (it never covers the full width)
+  if (phone) await page.mouse.click(6, Math.round(vp.height / 2));
   else await page.mouse.click(Math.round(vp.width / 3), vp.height - 60);
   check(`${tag}: closes on a tap/click outside`, await panelGone(page));
 
@@ -120,7 +125,7 @@ async function testPanel(page, size, label, closeLabel, phone) {
   check(`${tag}: closes with Escape`, await panelGone(page));
   check(`${tag}: focus returns to the icon after Escape`, await trigger.evaluate((el) => el === document.activeElement));
 
-  // 4. Swipe down (phones)
+  // 4. Swipe up on the title bar (phones; the panel came down from the top)
   if (phone) {
     await open();
     const grip = await page.locator('[role="dialog"] h2').boundingBox();
@@ -128,15 +133,15 @@ async function testPanel(page, size, label, closeLabel, phone) {
     const sy = Math.round(grip.y + grip.height / 2);
     await page.mouse.move(sx, sy);
     await page.mouse.down();
-    for (let i = 1; i <= 8; i++) await page.mouse.move(sx, sy + i * 25);
+    for (let i = 1; i <= 8; i++) await page.mouse.move(sx, sy - i * 15);
     await page.mouse.up();
-    check(`${tag}: closes with a swipe down`, await panelGone(page));
+    check(`${tag}: closes with a swipe up`, await panelGone(page));
     // A small drag snaps back instead of closing
     await open();
     const g2 = await page.locator('[role="dialog"] h2').boundingBox();
     await page.mouse.move(g2.x + 20, g2.y + 5);
     await page.mouse.down();
-    await page.mouse.move(g2.x + 20, g2.y + 35);
+    await page.mouse.move(g2.x + 20, g2.y - 20);
     await page.mouse.up();
     await page.waitForTimeout(300);
     check(`${tag}: a short drag does not close it`, (await page.locator("[data-header-sheet]").count()) === 1);

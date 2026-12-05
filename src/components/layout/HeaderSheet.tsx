@@ -94,16 +94,22 @@ export function HeaderSheet({
     closeFn.current = onClose;
   }, [onClose]);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
+  const [pos, setPos] = useState<{ top: number; right: number; headerBottom: number } | null>(null);
 
-  // Tablets and desktops: place the panel under its icon
+  // Every size: a floating card that drops down from the top, under its icon (phones: 16px from the screen edges)
   useLayoutEffect(() => {
-    if (!mounted || phone) return;
+    if (!mounted) return;
     const place = () => {
       const r = anchorRef.current?.getBoundingClientRect();
       // Its icon was hidden (e.g. the window grew past the phone menu): close instead of floating in a corner
       if (r && r.width === 0) return closeFn.current();
-      if (r) setPos({ top: Math.round(r.bottom + 8), right: Math.max(12, Math.round(window.innerWidth - r.right - 8)) });
+      if (!r) return;
+      const headerBottom = Math.round(anchorRef.current?.closest("header")?.getBoundingClientRect().bottom ?? r.bottom);
+      setPos({
+        top: Math.round(r.bottom + 10),
+        right: phone ? 16 : Math.max(12, Math.round(window.innerWidth - r.right - 8)),
+        headerBottom,
+      });
     };
     place();
     window.addEventListener("resize", place);
@@ -146,10 +152,10 @@ export function HeaderSheet({
     };
   }, [open, anchorRef]);
 
-  // Tablets and desktops: a click or tap anywhere outside closes it (pointer events also fire for taps on iPhones,
-  // unlike mousedown on non-clickable areas). Header panel icons handle themselves, so one tap can switch panels.
+  // A click or tap anywhere outside closes it (pointer events also fire for taps on iPhones, unlike mousedown on
+  // non-clickable areas). Header panel icons handle themselves, so one tap switches panels.
   useEffect(() => {
-    if (!open || phone) return;
+    if (!open) return;
     const onDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target || panelRef.current?.contains(target) || target.closest("[data-header-panel-trigger]")) return;
@@ -157,7 +163,7 @@ export function HeaderSheet({
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
-  }, [open, phone]);
+  }, [open]);
 
   // Phones: the page behind the sheet does not scroll; the previous values come back on close (no stuck scroll)
   useEffect(() => {
@@ -173,7 +179,7 @@ export function HeaderSheet({
     };
   }, [open, phone]);
 
-  // Phones: swipe the sheet's top bar down to close
+  // Phones: swipe the panel's title bar up to close (it came down from the top)
   const drag = useRef<{ y: number; t: number; dy: number; pointer: number } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
     if (!phone || (e.target as HTMLElement).closest("button, a, input")) return;
@@ -184,8 +190,9 @@ export function HeaderSheet({
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d || d.pointer !== e.pointerId || !panelRef.current) return;
-    d.dy = Math.max(0, e.clientY - d.y);
+    d.dy = Math.min(0, e.clientY - d.y);
     panelRef.current.style.transform = `translateY(${d.dy}px)`;
+    panelRef.current.style.opacity = String(Math.max(0.4, 1 + d.dy / 200));
   };
   const onPointerEnd = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -193,14 +200,17 @@ export function HeaderSheet({
     drag.current = null;
     const panel = panelRef.current;
     if (!panel) return;
-    const fast = d.dy > 30 && d.dy / Math.max(1, Date.now() - d.t) > 0.5;
-    panel.style.transition = "transform 160ms ease-out";
-    if (d.dy > 80 || fast) {
+    const up = -d.dy;
+    const fast = up > 30 && up / Math.max(1, Date.now() - d.t) > 0.5;
+    panel.style.transition = "transform 160ms ease-out, opacity 160ms ease-out";
+    if (up > 60 || fast) {
       panel.dataset.swiped = "true";
-      panel.style.transform = "translateY(100%)";
+      panel.style.transform = "translateY(-40px)";
+      panel.style.opacity = "0";
       onClose();
     } else {
       panel.style.transform = "";
+      panel.style.opacity = "";
     }
   };
 
@@ -208,24 +218,16 @@ export function HeaderSheet({
 
   const titleId = `${id}-title`;
   return createPortal(
-    <div className={`fixed inset-0 z-[60] ${phone ? "" : "pointer-events-none"}`} data-header-sheet={id}>
-      {/* Phones: tinted backdrop, a tap outside closes (a tap on another header icon opens that panel instead).
-          Tablets/desktops: invisible and click-through. The panel unmounts when the backdrop's fade-out ends. */}
+    <div className="pointer-events-none fixed inset-0 z-[60]" data-header-sheet={id}>
+      {/* Phones: a light tint over the page below the header (the header stays usable). A tap on it closes the panel
+          (document listener above) without pressing what is underneath. The panel unmounts when its fade-out ends. */}
       <div
         aria-hidden="true"
-        onClick={(e) => {
-          if (!phone) return;
-          const other = document
-            .elementsFromPoint(e.clientX, e.clientY)
-            .map((el) => el.closest<HTMLElement>("[data-header-panel-trigger]"))
-            .find((el) => el && el !== anchorRef.current && el.offsetParent !== null);
-          onClose();
-          other?.click();
-        }}
         onAnimationEnd={(e) => {
           if (e.target === e.currentTarget && leaving) setMounted(false);
         }}
-        className={`absolute inset-0 ${phone ? "bg-ink/25" : "pointer-events-none"} ${leaving ? "sk-sheet-backdrop-out" : "sk-sheet-backdrop-in"}`}
+        className={`absolute inset-x-0 bottom-0 ${phone ? "pointer-events-auto bg-ink/15" : ""} ${leaving ? "sk-sheet-backdrop-out" : "sk-sheet-backdrop-in"}`}
+        style={{ top: phone && pos ? pos.headerBottom : 0 }}
       />
       <div
         ref={panelRef}
@@ -233,24 +235,18 @@ export function HeaderSheet({
         role="dialog"
         aria-modal={phone ? "true" : undefined}
         aria-labelledby={titleId}
-        className={
-          phone
-            ? `absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-2xl border-2 border-b-0 border-ink bg-white text-left ${leaving ? "sk-sheet-out" : "sk-sheet-in"}`
-            : `pointer-events-auto absolute flex w-[22rem] max-w-[calc(100vw-1.5rem)] flex-col rounded-xl border-2 border-ink bg-white text-left shadow-note ${leaving ? "sk-pop-out" : "sk-pop-in"}`
-        }
+        className={`pointer-events-auto absolute flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-white text-left shadow-note ${
+          phone ? "w-[min(22rem,calc(100vw-2rem))]" : "w-[22rem] max-w-[calc(100vw-1.5rem)]"
+        } ${leaving ? "sk-pop-out" : "sk-pop-in"}`}
         style={
-          phone
+          pos
             ? {
-                // iOS Safari's floating bottom bar covers the bottom of the full window: sit on top of the VISIBLE area
-                // (100dvh) instead, so the end of the sheet is never hidden behind the browser's bar
-                bottom: "max(0px, calc(100% - 100dvh))",
-                paddingBottom: "env(safe-area-inset-bottom)",
-                paddingLeft: "env(safe-area-inset-left)",
-                paddingRight: "env(safe-area-inset-right)",
+                top: pos.top,
+                right: pos.right,
+                // Ends above the visible bottom (100dvh), so nothing hides behind Safari's floating bar
+                maxHeight: phone ? `calc(100dvh - ${pos.top + 16}px)` : `min(36rem, calc(100dvh - ${pos.top + 16}px))`,
               }
-            : pos
-              ? { top: pos.top, right: pos.right, maxHeight: `min(36rem, calc(100dvh - ${pos.top + 16}px))` }
-              : { visibility: "hidden" }
+            : { visibility: "hidden" }
         }
       >
         <div
@@ -260,7 +256,6 @@ export function HeaderSheet({
           onPointerUp={onPointerEnd}
           onPointerCancel={onPointerEnd}
         >
-          {phone && <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-line" aria-hidden="true" />}
           <div className="flex items-center gap-2 py-1 pl-4 pr-1.5">
             <h2 id={titleId} className="min-w-0 flex-1 truncate text-sm font-bold text-ink">
               {title}

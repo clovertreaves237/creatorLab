@@ -56,6 +56,17 @@ with a demo user and demo notifications, nothing touches the database): 189 / 18
   Panels are now at most 36rem tall, "See all notifications" is a footer that never scrolls away, and panels use a
   thin scrollbar (the page's thick one cut into the unread rows).
 - `npm run check:panels` 189 / 189; `npm test` 237 / 237; lint 0 / 0; build OK.
+**Owner request (2026-12-05, phone screenshots, "users are complaining"): panels at the top, not full width.**
+- Every header panel (bell, colour palette, phone menu, account menu), on every screen size, is now a floating card
+  that drops down from the top, just under its icon: rounded, 2px ink outline, soft shadow, at most 22rem wide and
+  16px from the screen edges on phones, so the page stays visible around it. No more bottom sheet.
+- Ends above the visible bottom of the screen (100dvh), so Safari's floating bar never covers it; long content
+  scrolls inside, "See all notifications" stays fixed at the bottom of the bell card.
+- Phones: a light tint over the page below the header (the header stays usable); tap outside, the X, Escape, page
+  change, or a swipe UP on the title bar closes it. The hamburger icon stays a menu icon (the card has its own X).
+- Opening: a short drop-and-fade from the icon's corner; instant with reduced motion.
+- `npm run check:panels` 203 / 203 (new: drops from the top, narrower than the screen, ends on screen; `SHOTS_DIR`
+  saves a picture of each open panel); `npm test` 237 / 237; lint 0 / 0; build OK.
 
 ### 2026-12-03: AI address and models managed in the admin portal (owner request: "we may want to change the model or update the api link")
 **Database:** `supabase/migrations/20261210000001_ai_settings.sql` (migration 17) applied on live 2026-12-03 (CHECK `true`; `ai_settings()` answers, no values stored yet = defaults).

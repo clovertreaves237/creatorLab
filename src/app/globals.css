@@ -278,17 +278,13 @@ nextjs-portal,
 
 /* Header panels (src/components/layout/HeaderSheet.tsx): short open/close. Reduced motion: the rule below makes
    them instant (the close still ends, so the panel unmounts). */
-@keyframes sk-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
-@keyframes sk-sheet-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
-@keyframes sk-pop-show { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes sk-pop-hide { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-6px); } }
+@keyframes sk-pop-show { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes sk-pop-hide { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-8px) scale(.97); } }
 @keyframes sk-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sk-fade-out { from { opacity: 1; } to { opacity: 0; } }
-.sk-sheet-in { animation: sk-sheet-up 220ms cubic-bezier(.2, .8, .2, 1) both; }
-.sk-sheet-out { animation: sk-sheet-down 180ms ease-in both; }
-.sk-sheet-out[data-swiped="true"] { animation: none; }
-.sk-pop-in { animation: sk-pop-show 160ms ease-out both; }
-.sk-pop-out { animation: sk-pop-hide 140ms ease-in both; }
+.sk-pop-in { animation: sk-pop-show 180ms cubic-bezier(.2, .8, .2, 1) both; transform-origin: top right; }
+.sk-pop-out { animation: sk-pop-hide 140ms ease-in both; transform-origin: top right; }
+.sk-pop-out[data-swiped="true"] { animation: none; }
 .sk-sheet-backdrop-in { animation: sk-fade-in 200ms ease-out both; }
 .sk-sheet-backdrop-out { animation: sk-fade-out 180ms ease-in both; }
 /* Thin scrollbar inside panels (the page's thick one cut into their rows) */
