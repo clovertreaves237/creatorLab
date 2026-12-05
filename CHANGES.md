@@ -21,6 +21,18 @@ Newest entries at the top of each section.
 
 ---
 
+## Released to the live site, 2026-12-05 (owner: "commit and deploy now")
+- `main` pushed to GitHub at `79fb429` (55 commits: Phases 1-6, everything under "Ongoing development" below, and the
+  header panel fix); Vercel deployed it to https://creator-lab-beta.vercel.app. Before the push the owner confirmed
+  the Vercel variables (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` for Production,
+  `NEXT_PUBLIC_APP_URL` = the live address, `PAYMENTS_ENABLED` off). All 17 migrations were already applied on live.
+- Smoke test on the live site: `/`, `/help`, `/whats-new`, `/signin` 200; `/billing` redirects (payments paused, no
+  Subscribe/payment text on the landing page); `/api/faqs` answers from the database; French (`creatorlab-lang=fr`)
+  serves `<html lang="fr">`; `npm run check:panels` against the live site 203 / 203.
+- Still to do by hand on the live site (needs a real account): sign in, Creators in each live niche, one "Why this
+  worked", one script (runbook "Deploy" step 3), and turning on phone notifications once.
+- Rollback if needed: Vercel -> Deployments -> previous deployment -> "Promote to Production".
+
 ## Ongoing development after Phase 6 (not released; owner: keep developing, no push)
 
 ### 2026-12-03: header panels close in every expected way (urgent, user report; branch `fix/header-panels`)
