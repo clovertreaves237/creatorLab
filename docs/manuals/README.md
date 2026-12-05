@@ -1,18 +1,18 @@
 # CreatorLab documentation
 
 Start here. This page tells you **what to read for your role**, and gives the current state of the product at a glance.
-Last updated: 2026-12-03 (open-platform update: all six phases built and approved; release next).
+Last updated: 2026-12-05 (open-platform update released to the live site; video, analysis and search fixes).
 
 ## Current state at a glance
 
-| Area | State (2026-12-02) |
+| Area | State (2026-12-05) |
 |---|---|
-| Live site | https://creator-lab-beta.vercel.app, deployed from GitHub `main` (Vercel). **Runs the pre-update code**: payments, locked cards, the old one-shot script writer. |
-| Work in progress | Local branch `open-platform-updates`, **not pushed** (owner rule: push only when everything is approved). Preview through a Cloudflare tunnel (see Developer setup). |
+| Live site | https://creator-lab-beta.vercel.app, deployed from GitHub `main` (Vercel). **Runs the open-platform update** (released 2026-12-05): all six phases, language switch, managed FAQ, AI settings, header panel and video fixes. |
+| Work in progress | Small fixes go straight to `main` after the owner asks to push. Preview through a Cloudflare tunnel (see Developer setup). |
 | Database | One Supabase project (live). The update's migrations 10 to 15 are applied to it (additive, the live site keeps working); 16 (FAQ) applied 2026-12-03; 17 (AI settings) applied 2026-12-03. |
 | Payments | Paused behind `PAYMENTS_ENABLED` (off). Code, tables and records kept. See `PAYMENTS_README.md`. |
 | Phases | 1 payments paused ✓ · 2 Creator Engine chat ✓ · 3 profile & personalization ✓ · 4 learning from usage ✓ · 5 Help Center & feedback ✓ · 6 update notifications + accent colours ✓ |
-| Known gaps | "Why this worked" cache (migration 15, applied) fills only once `SUPABASE_SERVICE_ROLE_KEY` is set; lint clean. Details: [Project history](project-history.md#open-items). |
+| Known gaps | The server database key on Vercel may be wrong: Admin portal → Overview shows "Server database key: working" or how to fix it. Until it works, "Why this worked" is generated each time (not saved). Two YouTube videos can only play on YouTube itself. Details: [Project history](project-history.md#open-items). |
 
 ## What to read
 

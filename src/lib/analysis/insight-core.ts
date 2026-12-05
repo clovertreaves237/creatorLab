@@ -207,14 +207,24 @@ ${JSON_SHAPE}`;
 
 type Part = Record<string, unknown>;
 
-async function callGemini(apiKey: string, parts: Part[], opts: { video?: boolean; timeoutMs: number; ai?: InsightAi }): Promise<{ json: any; model: string }> {
+/**
+ * Tries each model in order within one total deadline. Each model gets at most its share of the time
+ * (`perModelMs`, or an equal split of what is left), so one model that hangs cannot use up the whole budget:
+ * on 2026-12-05 `gemini-flash-latest` stopped answering and every "Why this worked" and pen-icon draft failed.
+ * A timeout or a model-specific 400 moves straight to the next model; busy (429/5xx) retries once.
+ */
+async function callGemini(apiKey: string, parts: Part[], opts: { video?: boolean; timeoutMs: number; perModelMs?: number; ai?: InsightAi }): Promise<{ json: any; model: string }> {
   const ai = opts.ai || DEFAULT_AI;
   let lastError = "Gemini did not answer.";
   const deadline = Date.now() + opts.timeoutMs; // total for all models and retries
-  for (const model of ai.models) {
+  const models = ai.models;
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
     for (let attempt = 0; attempt < 2; attempt++) {
       const remaining = deadline - Date.now();
       if (remaining < 3_000) throw new Error(`${lastError} (out of time)`);
+      const share = Math.floor(remaining / (models.length - i));
+      const slice = Math.min(remaining, Math.max(opts.perModelMs ?? 12_000, share));
       try {
         const res = await fetch(`${ai.baseUrl}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: "POST",
@@ -227,13 +237,15 @@ async function callGemini(apiKey: string, parts: Part[], opts: { video?: boolean
               ...(opts.video ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}),
             },
           }),
-          signal: AbortSignal.timeout(remaining),
+          signal: AbortSignal.timeout(slice),
         });
         const body: any = await res.json().catch(() => ({}));
         if (!res.ok) {
           lastError = `${model}: ${res.status} ${String(body?.error?.message || "").slice(0, 160)}`;
-          // overloaded / rate limited -> retry or next model; bad request about the video itself -> stop
-          if (res.status === 400 || res.status === 403) throw Object.assign(new Error(lastError), { fatal: true });
+          // 403 = the video itself is not readable (private, region-locked): stop. 400 can be this model only
+          // (an option it does not support): next model. Busy / rate limited: retry once, then next model.
+          if (res.status === 403) throw Object.assign(new Error(lastError), { fatal: true });
+          if (res.status === 400) break;
           continue;
         }
         const text = (body?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("");
@@ -241,7 +253,9 @@ async function callGemini(apiKey: string, parts: Part[], opts: { video?: boolean
         return { json, model };
       } catch (err: any) {
         if (err?.fatal) throw err;
-        lastError = `${model}: ${err?.name === "TimeoutError" ? "timed out" : err?.message || "failed"}`;
+        const timedOut = err?.name === "TimeoutError";
+        lastError = `${model}: ${timedOut ? "timed out" : err?.message || "failed"}`;
+        if (timedOut) break; // a model that does not answer: give the next one its turn
       }
     }
   }
@@ -279,19 +293,21 @@ export async function generateInsight(v: InsightInput, apiKey: string, budgetMs 
       },
       { text: videoPrompt(v, coverage) },
     ];
-    for (let attempt = 0; attempt < 2 && left() > 20_000; attempt++) {
+    // One video pass over all models (each capped), always leaving time for the metadata pass below
+    if (left() > 20_000) {
       try {
-        const { json, model } = await callGemini(apiKey, parts, { video: true, timeoutMs: Math.min(40_000, left() - 12_000), ai });
+        const { json, model } = await callGemini(apiKey, parts, { video: true, timeoutMs: Math.min(32_000, left() - 14_000), perModelMs: 14_000, ai });
         const insight = normalizeInsight(json, "video", coverage);
         return { insight, model, evidenceHash: evidenceHash(`video|${v.videoId}|${insight.transcriptSummary}`) };
       } catch (err: any) {
-        console.warn(`[analysis] video pass ${attempt + 1} failed:`, String(err?.message || err).slice(0, 200));
-        if (err?.fatal) break; // video unavailable to Gemini (private, region-locked...): go straight to metadata
+        console.warn("[analysis] video pass failed:", String(err?.message || err).slice(0, 200));
       }
     }
   }
+  // Metadata pass: the text models first (fast), the video model last
+  const textFirst: InsightAi = { ...ai, models: [...new Set([...ai.models.slice(1), ...ai.models.slice(0, 1)])] };
   const thumb = await thumbnailPart(v.thumbnailUrl);
-  const { json, model } = await callGemini(apiKey, [...(thumb ? [thumb] : []), { text: metadataPrompt(v) }], { timeoutMs: Math.max(8_000, Math.min(25_000, left() - 2_000)), ai });
+  const { json, model } = await callGemini(apiKey, [...(thumb ? [thumb] : []), { text: metadataPrompt(v) }], { timeoutMs: Math.max(8_000, Math.min(25_000, left() - 2_000)), perModelMs: 10_000, ai: textFirst });
   const insight = normalizeInsight(json, "metadata", null);
   return { insight, model, evidenceHash: evidenceHash(`meta|${v.videoId}|${v.title}|${v.views}|${v.likes}|${v.comments}`) };
 }

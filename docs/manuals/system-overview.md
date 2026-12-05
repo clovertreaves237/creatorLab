@@ -43,9 +43,10 @@ Key folders: `src/app` (pages + API), `src/components` (UI), `src/lib` (logic), 
 | Onboarding questions + niches | /onboarding | `src/app/api/onboarding` | Live |
 | Niches (save / remove) | /niches | `src/app/(main)/niches` | Live |
 | Outlier cards per niche | /creators | `src/app/api/outliers`, `src/lib/outliers` | Update: **all cards open to everyone** (Phase 1) |
-| "Why this worked" | Creators card | `src/app/api/video-analysis`, `src/lib/analysis` | Live; open to all (Phase 1); cache table not applied on live |
+| Video window and player | Creators card (thumbnail, Watch on page) | `src/components/creators/VideoModal.tsx`, `YouTubePlayer.tsx`, `src/components/ui/useDismiss.ts` | Live; YouTube plays on the page (privacy player, inline on phones), notice when a channel blocks other sites; X, tap outside, Escape, Back close it |
+| "Why this worked" | Creators card | `src/app/api/video-analysis`, `src/lib/analysis` | Live; open to all; reads fall back to the user's access if the service key is rejected; each AI model capped (14 s) so a model that hangs is skipped; cache fills once the service key works |
 | Pen icon draft | Creators card | `src/app/api/video-draft` | Live; open to all |
-| Topic search (7 days) | /search, Creator Engine | `src/app/api/search` | Live |
+| Topic search (7 days) | /search, Creator Engine | `src/app/api/search`, `src/lib/search/niche-query.ts` | Live; every search anchored to the user's niche, off-niche results dropped (2026-12-05) |
 | **Creator Engine chat** | /script-generator | `src/app/api/chats/**`, `src/lib/chat/*`, `src/components/engine/*` | **New (Phase 2)** |
 | Old one-shot script API | (no UI now) | `src/app/api/scripts/generate` | Kept for compatibility |
 | Background sound for a script | Creator Engine | `src/app/api/sound/compose`, `src/lib/sound` | Live |

@@ -82,7 +82,10 @@ Sharing the preview with testers:
 | `src/components/admin/` | Admin portal panels (Overview, Curators, Announcements, Learning, Feedback, Settings, ...) |
 | `src/components/profile/` | Profile photo + cropper, personalization card, consent card, script history |
 | `src/lib/payments/` | Paused payments; `flag.ts` is the single switch |
-| `src/lib/analysis/` | "Why this worked" engine and cache |
+| `src/lib/analysis/` | "Why this worked" engine and cache (`callGemini`: per-model time cap, next model on timeout) |
+| `src/components/creators/` | Video window, YouTube player (`YouTubePlayer.tsx`), "Why this worked" window |
+| `src/components/ui/useDismiss.ts` | Escape + phone Back + scroll lock for full-screen windows (stack-aware) |
+| `src/lib/search/` | Topic search; `niche-query.ts` builds niche-anchored queries and filters results (no imports, tested directly) |
 | `src/lib/payments/` | Fapshi, plans, the `PAYMENTS_ENABLED` flag |
 | `src/lib/training/rules.ts` + `training-rules/` | per-niche script rules read at runtime (shipped via `outputFileTracingIncludes`) |
 | `supabase/migrations/` | SQL the owner pastes into the Supabase SQL Editor |

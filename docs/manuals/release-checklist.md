@@ -21,7 +21,11 @@ site right after a deploy. Check each theme (Sketchbook, Studio Clay, Signal Gri
 - [ ] Signed out home page: no pricing section; footer has no "Pricing"
 - [ ] Menu: no Subscribe, no Plan & Billing, no plan badge
 - [ ] Creators, every live niche, YouTube and TikTok: every card open, nothing locked (new account too)
-- [ ] "Why this worked" works on a card that is not #1
+- [ ] "Why this worked" works on a card that is not #1 (an hour-long video too, e.g. Hormozi "Millionaire In 2024")
+- [ ] Video window: X visible on a 360 px phone with a long title; tap outside, Escape and the phone's Back button close it and return to the list; Back with "Why this worked" open closes only that window
+- [ ] A channel that blocks other sites (`VBoRLJimVzc`): CreatorLab notice + "Open on YouTube (new tab)", CreatorLab stays open; other videos play on the page (inline on iPhone)
+- [ ] Creator Engine search icon: results belong to the current niche (try a long request like "Write a 60 second script on how I grow on TikTok")
+- [ ] Admin → Overview: "Server database key: working"
 - [ ] Pen icon on a card that is not #1 opens the Creator Engine with a draft
 - [ ] Creator Engine: no plan line or Subscribe banner; several scripts in a row work
 - [ ] `/billing` lands on Niches

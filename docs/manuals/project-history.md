@@ -41,7 +41,11 @@ branch, tested through a private preview link, and has not been deployed yet.
 | 2026-12-03 | **English / French language switch** across the user site (about 930 sentences), AI replies in the chosen language; outdated "120 seconds" and privacy copy corrected | `CHANGES.md` |
 | 2026-12-03 | **Managed FAQ**: landing page and Help Center answers managed in Admin > FAQ (English/French, check dates), migration 16 | `CHANGES.md` |
 | 2026-12-03 | **AI address and models** changeable in Admin > AI model & key (tested before saving; address super admin only), migration 17 | `CHANGES.md` |
-| later | Push the branch, deploy, re-enable payments when the owner decides | Deployment runbook, `PAYMENTS_README.md` |
+| 2026-12-03 | Header panels (bell, colour palette, menu, account) close every way: X, tap outside, Escape, page change | `CHANGES.md` |
+| 2026-12-05 | Header panels become floating cards that drop down from the top (owner: not full width, not at the bottom) | `CHANGES.md` |
+| 2026-12-05 | **Released**: `main` pushed (55 commits), Vercel live, smoke-tested | `CHANGES.md` release entry |
+| 2026-12-05 | Videos play on CreatorLab (YouTube player with a notice for the 2 channels that block other sites); X, tap outside, Escape, Back close a video; "Why this worked" / pen icon no longer fail on a rejected service key or a model that hangs; Creator Engine search anchored to the niche; admin server-key status | `CHANGES.md` |
+| later | Re-enable payments when the owner decides | Deployment runbook, `PAYMENTS_README.md` |
 
 ## Key decisions (and why)
 
@@ -70,5 +74,7 @@ Full requirement status for analysts: [Analyst guide](analyst-guide.md#requireme
 
 | Item | Impact | Suggested action |
 |---|---|---|
-| `SUPABASE_SERVICE_ROLE_KEY` not set locally | Some server reads fall back to the user's own access; the "Why this worked" cache stays empty; payments need it when re-enabled | Set it on Vercel before re-enabling payments |
+| `SUPABASE_SERVICE_ROLE_KEY` not set locally, possibly wrong on Vercel | Reads fall back to the user's own access (feed, profile, "Why this worked" since 2026-12-05); the "Why this worked" cache stays empty; payments need it when re-enabled | Admin → Overview shows whether it works and how to fix it |
+| `gemini-flash-latest` (default "Why this worked" model) stopped answering on 2026-12-05 | Each new analysis waits 14 s before a faster model takes over | Admin → AI model & key: set the "Why this worked" model to one that answers (Test connection shows which) |
+| 2 YouTube videos only play on YouTube (`VBoRLJimVzc`, `KhFlD54nQrY`) | Users see a notice and an "Open on YouTube" button instead of the player | Curators may replace them |
 | Old `README.md` / unused landing components with old copy | Confusing for newcomers | Root README rewritten (2026-12-02); `FaqSection.tsx` / `TestimonialsSection.tsx` still unused |

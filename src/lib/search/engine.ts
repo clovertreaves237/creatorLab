@@ -1,6 +1,7 @@
 import { SearchResultItem, SourceGroup, SourceType } from "@/lib/types/search";
 import { youtubeKey } from "@/lib/youtube";
 import { getAiSettings, modelUrl } from "@/lib/ai/config";
+import { belongsToNiche, nicheQuery } from "./niche-query";
 
 /**
  * Topic search: REAL results only, from the last 7 days. No invented articles.
@@ -26,13 +27,6 @@ interface TopicSeed {
   url: string;
 }
 
-const NICHE_HINT: Record<string, string> = {
-  "branding-marketing": "marketing branding business",
-  "content-creation": "content creator YouTube TikTok",
-  "tech-news": "tech AI",
-  "faceless-content": "faceless YouTube channel",
-  "startups-founders": "startup founder",
-};
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const CACHE_MS = 10 * 60 * 1000;
@@ -161,9 +155,9 @@ export async function searchTopics(params: {
   const typed = (params.query || "").trim();
   const nicheId = params.nicheId || "";
   const filterType = params.sourceType || "all";
-  const hint = NICHE_HINT[nicheId] || "";
-  // Short topics get the niche as context ("pricing" in Branding & Marketing -> "pricing marketing branding business")
-  const q = !typed ? hint || "content creators" : typed.split(/\s+/).length < 3 && hint ? `${typed} ${hint}` : typed;
+  // Always anchored to the niche: "Write a 60 second script on how I grow on TikTok" in Content Creation ->
+  // "grow tiktok content creator|youtuber|tiktok creator"
+  const { q, keywords } = nicheQuery(typed, nicheId);
 
   const key = `${q}|${nicheId}`;
   let entry = cache.get(key);
@@ -189,8 +183,13 @@ export async function searchTopics(params: {
   }
 
   // Source-type filter (FR-25), most recent first (FR-22), up to 10 (FR-22)
+  const seenTitles = new Set<string>(); // the same title uploaded several times shows once
   let matched = entry.seeds.filter((seed) => {
     if (filterType !== "all" && seed.sourceType !== filterType) return false;
+    const titleKey = seed.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    if (seenTitles.has(titleKey)) return false;
+    seenTitles.add(titleKey);
+    if (!belongsToNiche(`${seed.title} ${seed.snippet} ${seed.sourceName}`, nicheId, keywords)) return false;
     return seed.daysAgo <= 7;
   });
   matched.sort((a, b) => a.daysAgo - b.daysAgo);

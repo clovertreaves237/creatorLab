@@ -21,7 +21,10 @@ Look at Vercel → Project → Logs for the time of the report. Server logs neve
 | "I can't write more scripts" | Daily limit (default 20, resets 00:00 UTC). Raise it in Admin → Settings if needed. |
 | "I didn't get the confirmation email" | Check spam; sign in again to resend. Check Supabase Auth email logs. |
 | "A niche is missing" | Only live niches can be picked; others say Coming soon. |
-| "A video doesn't play" | It may be removed or blocked in Cameroon; ask a curator to check and remove it. |
+| "A video doesn't play" | CreatorLab now says why. "Only lets this video play on YouTube itself": the channel switched off playback on other sites (cannot be bypassed); the user can press "Open on YouTube (new tab)". Ask a curator to replace the video with one that plays on the site. "No longer available": removed or private, ask a curator to remove it. |
+| "I can't get out of a video" | X at the top right (always visible since 2026-12-05), tap outside, Escape, or the phone's Back button. If one of these fails, note the phone and browser. |
+| "Why this worked" / pen icon: "could not be analysed" / "could not be drafted" | Usually the AI model: a model that does not answer is skipped after 14 s and the others are tried. If it keeps failing: Admin → AI model & key → Test connection; pick a model that answers as the "Why this worked" model (e.g. `gemini-3.5-flash-lite`), Test and save. "This video is not in CreatorLab": the server database key, see Admin → Overview. |
+| "Search results are random" | Since 2026-12-05 every search is anchored to the user's niche and off-niche results are dropped (`src/lib/search/niche-query.ts`). If a niche needs better words, edit its `terms` / `anchor` there. |
 | "Why this worked is wrong" | A curator rebuilds the analysis from the analysis window. |
 | "I paid before the pause" | Check `payments` for their account; the plan end date is in `subscriptions`. Payments started before the pause are still recorded by the webhook. |
 | Abuse (harmful scripts, spam accounts) | Note the account, check the audit log and activity, remove roles or ask the user to stop; deletion if needed. |

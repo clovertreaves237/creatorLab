@@ -1,5 +1,6 @@
 "use client";
 
+import { ServiceKeyStatus } from "@/components/admin/ServiceKeyStatus";
 import { useState, useEffect } from "react";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { RefreshCw, Users, AlertTriangle, CheckCircle2, GitBranch, Lock, Clock, Key, PenLine, Loader2 } from "lucide-react";
@@ -327,7 +328,12 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {activeTab === "overview" && <OverviewPanel />}
+      {activeTab === "overview" && (
+        <>
+          <ServiceKeyStatus />
+          <OverviewPanel />
+        </>
+      )}
       {activeTab === "curators" && <CuratorsPanel />}
       {activeTab === "announce" && <AnnouncementsPanel />}
       {activeTab === "faq" && <FaqPanel />}

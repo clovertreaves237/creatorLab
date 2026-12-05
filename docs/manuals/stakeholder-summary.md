@@ -1,6 +1,6 @@
 # CreatorLab: stakeholder summary
 
-Plain-language status for the owner, partners and anyone deciding on CreatorLab. As of 2 December 2026.
+Plain-language status for the owner, partners and anyone deciding on CreatorLab. As of 5 December 2026.
 
 ## What CreatorLab is
 
@@ -12,9 +12,9 @@ worked**, and helps creators **write their own scripts** with an AI assistant.
 
 | | |
 |---|---|
-| **Live site** (creator-lab-beta.vercel.app) | The November version: free plan with 1 script a day, paid plans by mobile money, locked creator cards. |
-| **New version** | Built and tested privately (phones and a few friends), **not yet released**. Released when the owner approves all phases. |
-| **Progress** | All 6 planned phases built and approved (2026-12-03); release next. |
+| **Live site** (creator-lab-beta.vercel.app) | **The new version, released 5 December 2026**: everything open and free (up to 20 scripts a day), the AI assistant that remembers, English/French. |
+| **Since release** | Fixes from user reports: menus and panels easy to close, videos play inside CreatorLab, "Why this worked" and script drafts reliable again, search stays in the creator's niche. |
+| **Progress** | All 6 planned phases built, approved and live. Payments stay paused until the owner decides. |
 
 ## What the new version changes, and why
 

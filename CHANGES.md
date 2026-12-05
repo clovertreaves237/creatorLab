@@ -21,6 +21,34 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-05 (evening): "Why this worked" and pen-icon drafts finish again, niche-anchored search, server key status
+**Owner report:** "Why this worked: the video could not be analyzed"; pen-icon draft "could not complete" (Try again);
+the Creator Engine search icon "should pull areas to a particular niche and not random"; "make option two (the server
+key) work".
+- **Cause (reproduced locally with the live AI settings):** the default "Why this worked" model `gemini-flash-latest`
+  stopped answering (no reply in 45 s even to a one-line question) while `gemini-3.5-flash-lite` and
+  `gemini-flash-lite-latest` answer in 1-5 s and can watch YouTube videos (both channel-blocked videos too).
+  `callGemini` gave the first model the whole time budget, so the video pass timed out (40 s) and the metadata pass
+  had ~13 s left on the same hung model.
+- **Fix (`src/lib/analysis/insight-core.ts`):** each model gets at most its share of the time (14 s video, 10 s
+  metadata, 12 s default); a timeout or a model-specific 400 moves to the next model; one video pass that always
+  leaves 14 s for the metadata pass; the metadata pass tries the fast text models first. Measured: the hour-long
+  Hormozi video 19.8 s (from the video), "13 Years..." 17.6 s; pen-icon draft end to end 24.4 s (Gemini busy: metadata
+  analysis + draft). **Admin tip:** set the "Why this worked" model to `gemini-3.5-flash-lite` in Admin > AI model &
+  key to skip the 14 s wait on the hung model.
+- **Search (`src/lib/search/niche-query.ts`, new, used by `src/lib/search/engine.ts`):** request words removed
+  ("write a 60 second script on..."), the niche anchor always in the query (YouTube "a|b"), results kept only when
+  they mention the niche or the topic, repeated titles once. Checked live against YouTube: 15 / 15 on-topic for
+  "how I grow on TikTok" in Content Creation. Also applies to the /search page and the "Topics" button.
+- **Server key (option two):** only the owner can change Vercel variables, so the admin portal now shows the state:
+  Admin > Overview starts with "Server database key: working" or "not set / rejected" plus the 3 steps to fix it
+  (`src/app/api/admin/health/route.ts`, `src/components/admin/ServiceKeyStatus.tsx`; the key is never shown).
+- Manuals: README, system overview, incident playbook (video, analysis, search rows), deployment runbook (key check
+  routine), release checklist, project history (2026-12-05 rows, open items), stakeholder summary (released),
+  developer setup; shared User, Admin and Curator manuals (videos, ways back, YouTube-only notice, search in niche,
+  AI model tip, server key steps, picking embeddable videos).
+- `tests/search-ai-health.test.mjs` (3). `npm test` 247 / 247; lint 0 / 0; build OK.
+
 ## 2026-12-05 (afternoon): videos play on CreatorLab, every way out of a video, "Why this worked" and the pen icon fixed
 **Owner report (live site, phone):** videos should play inside CreatorLab; once a video is open there is no way out to
 pick another; "Watch on page" showed YouTube's "Video unavailable"; "Why this worked" and the pen icon said
