@@ -24,6 +24,33 @@ const audienceName = (a: string) => (a === "all" ? "Everyone" : a === "curators"
  * feature). Every targeted user gets it under the bell (read/unread tracked per user); optionally also as a phone
  * notification for users who switched that on. Never sent automatically (not on GitHub pushes). Audited.
  */
+/** Pages an announcement can open (picked from a list, so no one has to type a path). */
+const LINK_PAGES: { value: string; label: string }[] = [
+  { value: "", label: "What's new page (default)" },
+  { value: "/creators", label: "Creators (outlier videos, Why this worked, pen icon)" },
+  { value: "/script-generator", label: "Creator Engine" },
+  { value: "/niches", label: "Niches" },
+  { value: "/search", label: "Topic search" },
+  { value: "/profile", label: "Profile" },
+  { value: "/help", label: "Help Center" },
+];
+const OTHER = "__other__";
+
+/** What still stops Publish, in plain words (the button used to just stay grey). */
+export function publishProblems(title: string, body: string, link: string): string[] {
+  const out: string[] = [];
+  const t = title.trim().length;
+  const b = body.trim().length;
+  const l = link.trim();
+  if (t < 3) out.push("Add a title (at least 3 characters).");
+  if (t > 100) out.push("Shorten the title to 100 characters.");
+  if (b < 3) out.push("Add a short description (at least 3 characters).");
+  if (b > 300) out.push("Shorten the description to 300 characters.");
+  if (l && /\s/.test(l)) out.push("The link cannot contain spaces. Pick a page from the list, or leave it empty for the What's new page.");
+  else if (l && !/^\/\S*$|^https:\/\/\S+$/.test(l)) out.push("The link must start with / (a CreatorLab page) or https://.");
+  return out;
+}
+
 export function AnnouncementsPanel() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -35,6 +62,8 @@ export function AnnouncementsPanel() {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [pushReady, setPushReady] = useState(false);
+  const [pushMissing, setPushMissing] = useState<string[]>([]);
+  const [linkChoice, setLinkChoice] = useState("");
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -48,12 +77,14 @@ export function AnnouncementsPanel() {
     setLoadError(null);
     setRows(j.announcements || []);
     setPushReady(Boolean(j.pushConfigured));
+    setPushMissing(Array.isArray(j.pushMissing) ? j.pushMissing : []);
   }, []);
   useEffect(() => {
     load();
   }, [load]);
 
-  const valid = title.trim().length >= 3 && title.trim().length <= 100 && body.trim().length >= 3 && body.trim().length <= 300 && (!link || /^\/\S*$|^https:\/\/\S+$/.test(link.trim()));
+  const problems = publishProblems(title, body, link);
+  const valid = problems.length === 0;
 
   const publish = async () => {
     setBusy(true);
@@ -73,6 +104,7 @@ export function AnnouncementsPanel() {
       setTitle("");
       setBody("");
       setLink("");
+      setLinkChoice("");
       setPush(false);
       load();
     } catch (e: any) {
@@ -114,10 +146,30 @@ export function AnnouncementsPanel() {
               />
             </label>
             <label className="block text-xs font-bold text-ink">
-              Link to the feature (optional)
-              <input className="sk-input mt-1 w-full" value={link} maxLength={300} onChange={(e) => setLink(e.target.value)} placeholder="/script-generator" />
-              <span className="font-normal text-pencil">A page in CreatorLab (starting with /) or an https:// address. Empty = the What&apos;s new page.</span>
+              Opens when tapped
+              <select
+                className="sk-input mt-1 w-full"
+                value={linkChoice}
+                onChange={(e) => {
+                  setLinkChoice(e.target.value);
+                  setLink(e.target.value === OTHER ? "" : e.target.value);
+                }}
+              >
+                {LINK_PAGES.map((p) => (
+                  <option key={p.value || "default"} value={p.value}>
+                    {p.label}
+                  </option>
+                ))}
+                <option value={OTHER}>Another address...</option>
+              </select>
             </label>
+            {linkChoice === OTHER && (
+              <label className="block text-xs font-bold text-ink">
+                Address
+                <input className="sk-input mt-1 w-full" value={link} maxLength={300} onChange={(e) => setLink(e.target.value)} placeholder="/creators or https://..." autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+                <span className="font-normal text-pencil">A CreatorLab page starting with / (no spaces), or an https:// address.</span>
+              </label>
+            )}
             <label className="block text-xs font-bold text-ink">
               Who gets it
               <select className="sk-input mt-1 w-full" value={audience} onChange={(e) => setAudience(e.target.value)}>
@@ -131,12 +183,26 @@ export function AnnouncementsPanel() {
                 ))}
               </select>
             </label>
-            <label className={`flex min-h-[44px] items-center gap-3 rounded-xl border-2 border-ink px-3 text-sm ${pushReady ? "" : "opacity-60"}`}>
-              <input type="checkbox" checked={push} disabled={!pushReady} onChange={(e) => setPush(e.target.checked)} className="h-4 w-4 accent-ink" />
-              <span>
-                Also send as a phone notification <span className="text-pencil">(only to people who switched it on{pushReady ? "" : "; not configured on this server"})</span>
-              </span>
-            </label>
+            {pushReady ? (
+              <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border-2 border-ink px-3 py-2 text-sm">
+                <input type="checkbox" checked={push} onChange={(e) => setPush(e.target.checked)} className="h-5 w-5 shrink-0 accent-ink" />
+                <span>
+                  Also send as a phone notification <span className="text-pencil">(to people who switched phone notifications on)</span>
+                </span>
+              </label>
+            ) : (
+              <div className="rounded-xl border-2 border-ink bg-hl-yellow/40 p-3 text-sm text-ink" role="status">
+                <p className="font-bold">Phone notifications cannot be sent yet</p>
+                <p className="mt-1 text-pencil">
+                  The server is missing {pushMissing.length ? <strong className="text-ink">{pushMissing.join(", ")}</strong> : "its push keys"}. This announcement still
+                  reaches everyone under the bell and on What&apos;s new.
+                </p>
+                <p className="mt-1 text-pencil">
+                  To switch phone notifications on: Vercel &rarr; creator-lab &rarr; Settings &rarr; Environment Variables, add the missing names for Production
+                  (values from the developer&apos;s .env.local), then Deployments &rarr; Redeploy. Admin &rarr; Overview confirms.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Preview: how it looks under the bell */}
@@ -149,6 +215,7 @@ export function AnnouncementsPanel() {
               </p>
               <p className="mt-1 pl-6 text-sm text-pencil">{body.trim() || "Your short description."}</p>
               <p className="mt-1 pl-6 text-xs text-accent">{link.trim() || "/whats-new"}</p>
+              {push && pushReady && <p className="mt-2 border-t border-line pt-2 pl-6 text-xs text-pencil">On phones: &ldquo;New in CreatorLab: {title.trim() || "Your title"}&rdquo;</p>}
             </div>
             <p className="mt-2 text-xs text-pencil">To: {audienceName(audience)}</p>
           </div>
@@ -168,9 +235,18 @@ export function AnnouncementsPanel() {
             </button>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirming(true)} disabled={!valid} className="sk-btn-ink min-h-[44px] px-5 text-sm disabled:opacity-40">
-            Publish
-          </button>
+          <div className="space-y-2">
+            <button type="button" onClick={() => setConfirming(true)} disabled={!valid} className="sk-btn-ink min-h-[44px] px-5 text-sm disabled:opacity-40">
+              Publish
+            </button>
+            {!valid && (
+              <ul className="list-disc space-y-0.5 pl-5 text-sm text-ink" aria-live="polite">
+                {problems.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
         {message && <p className={`text-sm ${message.ok ? "text-score" : "text-red-700"}`}>{message.text}</p>}
       </section>

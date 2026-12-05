@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 import { isLiveNiche } from "@/lib/constants/niches";
-import { pushConfigured, sendPushes, type PushTarget } from "@/lib/push/server";
+import { pushConfigured, pushSetup, sendPushes, type PushTarget } from "@/lib/push/server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -24,7 +24,8 @@ export async function GET() {
   const db = await createClient();
   const { data, error } = await db.rpc("announcement_stats", { p_limit: 50 });
   if (error) return missing(error.message) ? notReady() : NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ announcements: data || [], pushConfigured: pushConfigured() });
+  // pushMissing: names (never values) of push settings absent on the server, shown to the admin with the fix
+  return NextResponse.json({ announcements: data || [], pushConfigured: pushConfigured(), pushMissing: pushSetup().missing });
 }
 
 export async function POST(request: NextRequest) {

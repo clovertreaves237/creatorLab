@@ -21,6 +21,19 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-05: admin announcements: Publish explains itself, page picker, phone-notification box (owner screenshot)
+**Report:** an admin could not publish (the Publish button stayed grey) and the "Also send as a phone notification"
+box would not take a click.
+- **Publish stayed grey** because the link field held `/why this works` (spaces are not a valid address); the form
+  never said why. Now a list under Publish says exactly what is missing (title, description, link without spaces /
+  starting with / or https://), and the link is a **page picker** (What's new by default, Creators, Creator Engine,
+  Niches, Topic search, Profile, Help Center, or "Another address...").
+- **Phone-notification box:** it was disabled because the server has no push keys (see the entry below). Instead
+  of a dead grey box the panel now names the missing settings and how to add them; when the server is set up it is
+  a normal clickable box and the preview shows the phone text. `GET /api/admin/announcements` returns `pushMissing`
+  (names only).
+- `tests/announce-panel.test.mjs` (3). `npm test` 255 / 255; lint 0 / 0; build OK.
+
 ## 2026-12-05: notifications checked at every end (owner: "make sure the notification feature works well at all ends")
 **Found on the live site:** phone notifications were OFF for everyone. The live code had an empty push key
 (`NEXT_PUBLIC_VAPID_PUBLIC_KEY` is copied into the code at BUILD time and was not in Vercel's Production build), so
