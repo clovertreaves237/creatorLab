@@ -48,6 +48,14 @@ areas), stayed open on page change. Colour palette: no X, same `mousedown` probl
 with a demo user and demo notifications, nothing touches the database): 189 / 189 checks at 390x844, 360x800,
 820x1180 and 1440x900, touch and keyboard, plus reduced motion and signed-out pages. `tests/header-panels.test.mjs`
 (6). `npm test` 237 / 237; lint 0 / 0; build OK. Playwright added as a dev dependency.
+**Follow-up from the owner's screenshots (2026-12-05):**
+- iPhone (Safari's floating bottom bar): the end of the bell sheet ("See all notifications") sat behind the browser
+  bar. The site has no `viewport-fit=cover`, so the safe-area padding is 0 there; the sheet now sits on top of the
+  visible area (`bottom: max(0px, calc(100% - 100dvh))`), like the Creator Engine message box.
+- Desktop: the bell panel ran almost to the bottom of the window and "See all notifications" scrolled out of view.
+  Panels are now at most 36rem tall, "See all notifications" is a footer that never scrolls away, and panels use a
+  thin scrollbar (the page's thick one cut into the unread rows).
+- `npm run check:panels` 189 / 189; `npm test` 237 / 237; lint 0 / 0; build OK.
 
 ### 2026-12-03: AI address and models managed in the admin portal (owner request: "we may want to change the model or update the api link")
 **Database:** `supabase/migrations/20261210000001_ai_settings.sql` (migration 17) applied on live 2026-12-03 (CHECK `true`; `ai_settings()` answers, no values stored yet = defaults).

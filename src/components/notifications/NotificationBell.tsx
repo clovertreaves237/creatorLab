@@ -86,15 +86,17 @@ export function NotificationBell() {
             </button>
           )
         }
+        footer={
+          <Link
+            href="/profile?tab=notifications"
+            onClick={close}
+            className="block px-3 py-3 text-center text-sm font-semibold text-ink hover:bg-ink/[0.04]"
+          >
+            {t("See all notifications")}
+          </Link>
+        }
       >
         <NotificationList items={items} onChanged={load} onNavigate={close} compact />
-        <Link
-          href="/profile?tab=notifications"
-          onClick={close}
-          className="block border-t border-line px-3 py-3 text-center text-sm font-semibold text-ink hover:bg-ink/[0.04]"
-        >
-          {t("See all notifications")}
-        </Link>
       </HeaderSheet>
     </>
   );

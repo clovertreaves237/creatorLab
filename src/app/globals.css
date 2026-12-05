@@ -291,6 +291,11 @@ nextjs-portal,
 .sk-pop-out { animation: sk-pop-hide 140ms ease-in both; }
 .sk-sheet-backdrop-in { animation: sk-fade-in 200ms ease-out both; }
 .sk-sheet-backdrop-out { animation: sk-fade-out 180ms ease-in both; }
+/* Thin scrollbar inside panels (the page's thick one cut into their rows) */
+.sk-thin-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--c-pencil-light)) transparent; }
+.sk-thin-scroll::-webkit-scrollbar { width: 6px; }
+.sk-thin-scroll::-webkit-scrollbar-track { background: transparent; }
+.sk-thin-scroll::-webkit-scrollbar-thumb { background: rgb(var(--c-pencil-light)); border: 0; border-radius: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

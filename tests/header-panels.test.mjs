@@ -56,6 +56,9 @@ test("Header panels close in every expected way", async (t) => {
     assert.match(sheet, /const prev = \{ html: html\.style\.overflow, body: body\.style\.overflow \};[\s\S]*html\.style\.overflow = prev\.html;/);
     assert.match(sheet, /env\(safe-area-inset-bottom\)/);
     assert.match(sheet, /max-h-\[85dvh\]/, "the sheet's top (with the X) stays below the notch");
+    assert.match(sheet, /bottom: "max\(0px, calc\(100% - 100dvh\)\)"/, "phones: sits above Safari's floating bottom bar");
+    assert.match(sheet, /maxHeight: `min\(36rem, calc\(100dvh/, "desktop: capped height");
+    assert.match(read("src/components/notifications/NotificationBell.tsx"), /footer=\{[\s\S]*See all notifications/, "See all notifications never scrolls away");
     assert.match(css, /\.sk-sheet-in \{ animation: sk-sheet-up/);
     assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*animation-duration: 0\.01ms !important/);
   });

@@ -65,6 +65,7 @@ export function HeaderSheet({
   title,
   closeLabel,
   actions,
+  footer,
   children,
 }: {
   id: string;
@@ -76,6 +77,8 @@ export function HeaderSheet({
   closeLabel: string;
   /** Extra buttons in the panel header, before the X (e.g. "Mark all read") */
   actions?: ReactNode;
+  /** Always visible under the scrolling content (e.g. "See all notifications") */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const phone = useIsPhone();
@@ -237,9 +240,16 @@ export function HeaderSheet({
         }
         style={
           phone
-            ? { paddingBottom: "env(safe-area-inset-bottom)", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }
+            ? {
+                // iOS Safari's floating bottom bar covers the bottom of the full window: sit on top of the VISIBLE area
+                // (100dvh) instead, so the end of the sheet is never hidden behind the browser's bar
+                bottom: "max(0px, calc(100% - 100dvh))",
+                paddingBottom: "env(safe-area-inset-bottom)",
+                paddingLeft: "env(safe-area-inset-left)",
+                paddingRight: "env(safe-area-inset-right)",
+              }
             : pos
-              ? { top: pos.top, right: pos.right, maxHeight: `calc(100dvh - ${pos.top + 12}px)` }
+              ? { top: pos.top, right: pos.right, maxHeight: `min(36rem, calc(100dvh - ${pos.top + 16}px))` }
               : { visibility: "hidden" }
         }
       >
@@ -268,7 +278,8 @@ export function HeaderSheet({
             </button>
           </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        <div className="sk-thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        {footer && <div className="shrink-0 border-t border-line">{footer}</div>}
       </div>
     </div>,
     document.body
