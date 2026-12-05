@@ -38,3 +38,6 @@ next-env.d.ts
 /Music Production/*.zip
 /Music Production/Afrobeat Kit A/
 *.mp4
+
+# Owner screenshots for checking issues (contain personal data): never commit
+Check_screenshot/
