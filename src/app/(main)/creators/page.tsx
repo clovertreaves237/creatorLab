@@ -7,6 +7,7 @@ import { CreatorData, VideoData } from "@/lib/constants/creators";
 import { createClient } from "@/lib/supabase/client";
 import { VideoModal } from "@/components/creators/VideoModal";
 import { VideoAnalysisModal } from "@/components/creators/VideoAnalysisModal";
+import { YouTubePlayer, youtubeIdFromEmbed } from "@/components/creators/YouTubePlayer";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { Play, ExternalLink, ChevronRight, PenLine, Loader2, Calendar, Eye, ThumbsUp, Award, Search, Heart, ShieldCheck, Pencil, Trash2, Lock } from "lucide-react";
 import Link from "next/link";
@@ -601,20 +602,14 @@ function CreatorsContent() {
                     <div className="aspect-video w-full rounded-xl bg-paper relative overflow-hidden flex items-center justify-center mb-2.5 border-2 border-ink">
                       {activePlatform === "youtube" && isInlinePlaying ? (
                         <div className="w-full h-full relative">
-                          <iframe
-                            src={`${mainVideo.embed_url}?autoplay=1&rel=0`}
-                            title={mainVideo.title}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                            className="w-full h-full border-0 object-cover"
-                          />
+                          <YouTubePlayer videoId={youtubeIdFromEmbed(mainVideo.embed_url, mainVideo.id)} title={mainVideo.title} thumbnailUrl={mainVideo.thumbnail_url} />
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setInlinePlayingId(null);
                             }}
-                            className="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-ink text-white text-[10px] font-bold border border-line transition-colors z-10"
+                            className="absolute top-2 right-2 z-10 inline-flex min-h-[36px] items-center rounded-lg border-2 border-white bg-ink px-3 text-xs font-bold text-white"
                           >
                             {t("Close Player")}
                           </button>
@@ -840,7 +835,7 @@ function CreatorsContent() {
                     <>
                       <Play className="w-3.5 h-3.5 fill-current" />
                       <span>
-                        {inlinePlayingId === mainVideo?.id ? "Hide Player" : "Watch on Page"}{/* (FR-19) */}
+                        {inlinePlayingId === mainVideo?.id ? t("Hide Player") : t("Watch on Page")}{/* (FR-19) */}
                       </span>
                     </>
                   )}

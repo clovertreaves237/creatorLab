@@ -21,6 +21,34 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-05 (afternoon): videos play on CreatorLab, every way out of a video, "Why this worked" and the pen icon fixed
+**Owner report (live site, phone):** videos should play inside CreatorLab; once a video is open there is no way out to
+pick another; "Watch on page" showed YouTube's "Video unavailable"; "Why this worked" and the pen icon said
+"This video is not in CreatorLab."
+- **"Not in CreatorLab" (Why this worked, pen icon draft):** the lookup used the service client and treated ANY error
+  as "not found". A wrong or rejected `SUPABASE_SERVICE_ROLE_KEY` returns "Invalid API key" (checked), so every
+  lookup failed on the live site. `src/lib/analysis/insight-server.ts` now falls back to the user's own access, which
+  the database rules allow (same as the outlier feed). **Owner action:** check `SUPABASE_SERVICE_ROLE_KEY` in Vercel
+  (Supabase -> Project Settings -> API keys -> service_role / secret); until it is right, "Why this worked" works but
+  is not cached (generated each time).
+- **Playing on CreatorLab:** new `src/components/creators/YouTubePlayer.tsx` (YouTube IFrame API, privacy player
+  youtube-nocookie, inline on iPhones) in the video window and the card's "Watch on page". Checked against every
+  stored YouTube video: 28 / 30 play on CreatorLab. 2 channels switch off playback on other websites
+  (`VBoRLJimVzc` Hormozi "If I Wanted to Become a Millionaire In 2024", `KhFlD54nQrY` "13 Years Of Brutally Honest
+  Business Advice"); that cannot be bypassed, so instead of YouTube's grey box (whose link took people off the site)
+  CreatorLab explains it and offers "Open on YouTube (new tab)" while CreatorLab stays open. Curators may want to
+  swap those two videos for ones that play on the site.
+- **Ways out of a video:** the window's X was pushed off phone screens by the long title; it is now always visible
+  (44x44, "Close video"). Tap outside, Escape and the phone's Back button also close the video and the "Why this
+  worked" window (`src/components/ui/useDismiss.ts`; stacked windows close one at a time). Page behind does not scroll.
+- **Buttons checked on each video card:** thumbnail (opens the window), Watch on page / Hide player (now translated),
+  Close player, Why this worked, Topics, pen icon, More from (pick another video), TikTok Visit (opens TikTok, labelled),
+  creator profile link, curator edit/delete. Fixed: the window's "Draft a script from this video" now opens the same
+  draft as the pen icon (`?fromVideo=`), not a plain topic. The pen icon's error text is translated.
+- Help Center ("Finding outlier videos"): how to go back to the list, and the YouTube-only case (EN/FR).
+- `tests/video-window.test.mjs` (5). `npm test` 243 / 243; lint 0 / 0; build OK; `npm run check:panels` 203 / 203.
+  Not browser-tested signed in (no test account): the video window on the Creators page needs a real sign-in.
+
 ## Released to the live site, 2026-12-05 (owner: "commit and deploy now")
 - `main` pushed to GitHub at `79fb429` (55 commits: Phases 1-6, everything under "Ongoing development" below, and the
   header panel fix); Vercel deployed it to https://creator-lab-beta.vercel.app. Before the push the owner confirmed

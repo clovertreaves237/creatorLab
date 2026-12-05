@@ -291,7 +291,7 @@ function ScriptGeneratorContent() {
       setSourceVideo(data.video);
       if (data.evidence === "metadata") setDraftNote({ tone: "info", text: t("No transcript is available for this video, so this idea is based on its title, caption and stats.") });
     } catch (err: any) {
-      setDraftNote({ tone: "error", text: err?.message || "The idea could not be drafted right now." });
+      setDraftNote({ tone: "error", text: t(err?.message || "The idea could not be drafted right now.") });
     } finally {
       setDrafting(false);
     }

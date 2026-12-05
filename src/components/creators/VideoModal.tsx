@@ -5,7 +5,9 @@ import { VideoData } from "@/lib/constants/creators";
 import { X, PenLine, Calendar, Clock, Eye, ThumbsUp, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { VideoAnalysisModal } from "./VideoAnalysisModal";
+import { YouTubePlayer, youtubeIdFromEmbed } from "./YouTubePlayer";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { useDismiss } from "@/components/ui/useDismiss";
 
 interface VideoModalProps {
   video: VideoData | null;
@@ -22,24 +24,38 @@ interface VideoModalProps {
 export function VideoModal({ video, creatorName, nicheId, onClose }: VideoModalProps) {
   const { t } = useLanguage();
   const [showAnalysis, setShowAnalysis] = useState(false);
+  // X, Escape, tap outside and the phone's Back button all close the video and return to the list of videos
+  const close = useDismiss(Boolean(video), onClose);
   if (!video) return null;
+  const isYouTube = video.embed_url.includes("youtube");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl rounded-2xl bg-white border-2 border-ink p-6 sm:p-8 text-left overflow-hidden max-h-[90vh] flex flex-col">
-        {/* Top bar */}
-        <div className="flex items-center justify-between pb-4 border-b border-ink">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-score" />
-            <h3 className="font-bold text-ink text-sm truncate max-w-md">
-              {creatorName} &bull; {video.title}
-            </h3>
-          </div>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-3 sm:p-4 animate-in fade-in duration-200"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={video.title}
+        className="relative w-full max-w-3xl rounded-2xl bg-white border-2 border-ink px-4 pb-4 pt-2 sm:p-8 text-left overflow-hidden max-h-[92dvh] flex flex-col"
+      >
+        {/* Top bar: the title shrinks, the close button always stays visible (it was pushed off phone screens) */}
+        <div className="flex items-center gap-2 pb-2 sm:pb-4 border-b border-ink">
+          <span className="w-2.5 h-2.5 shrink-0 rounded-full bg-score" />
+          <h3 className="min-w-0 flex-1 truncate font-bold text-ink text-sm">
+            {creatorName} &bull; {video.title}
+          </h3>
           <button
-            onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-paper-deep text-pencil hover:text-ink transition-colors"
+            type="button"
+            onClick={close}
+            aria-label={t("Close video")}
+            title={t("Close video")}
+            className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink hover:bg-paper-deep transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" strokeWidth={2.5} />
           </button>
         </div>
 
@@ -48,17 +64,11 @@ export function VideoModal({ video, creatorName, nicheId, onClose }: VideoModalP
           {/* FR-19 Embedded Player */}
           <div
             className={`rounded-2xl bg-ink border-2 border-ink overflow-hidden relative ${
-              video.embed_url.includes("youtube") ? "w-full aspect-video" : "mx-auto aspect-[9/16] h-[70vh] max-h-[640px] max-w-full"
+              isYouTube ? "w-full aspect-video" : "mx-auto aspect-[9/16] h-[70dvh] max-h-[640px] max-w-full"
             }`}
           >
-            {video.embed_url.includes("youtube.com") ? (
-              <iframe
-                src={`${video.embed_url}?autoplay=1&rel=0`}
-                title={video.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="w-full h-full border-0"
-              />
+            {isYouTube ? (
+              <YouTubePlayer videoId={youtubeIdFromEmbed(video.embed_url, video.id)} title={video.title} thumbnailUrl={video.thumbnail_url} />
             ) : (
               /* TikTok Embed or video player */
               <iframe
@@ -160,14 +170,16 @@ export function VideoModal({ video, creatorName, nicheId, onClose }: VideoModalP
         <div className="pt-4 border-t border-ink flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border-2 border-ink text-xs font-semibold text-pencil hover:text-ink"
+              type="button"
+              onClick={close}
+              className="min-h-[44px] px-4 rounded-xl border-2 border-ink text-xs font-semibold text-pencil hover:text-ink"
             >
               {t("Close")}
             </button>
             <button
+              type="button"
               onClick={() => setShowAnalysis(true)}
-              className="px-4 py-2.5 rounded-xl bg-accent/10 hover:bg-accent/20 border border-accent/30 text-accent text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              className="min-h-[44px] px-4 rounded-xl bg-accent/10 hover:bg-accent/20 border border-accent/30 text-accent text-xs font-semibold flex items-center gap-1.5 transition-colors"
             >
               <PenLine className="w-3.5 h-3.5 text-score" />
               <span>{t("Why this worked")}</span>{/* (FR-38) */}
@@ -175,8 +187,8 @@ export function VideoModal({ video, creatorName, nicheId, onClose }: VideoModalP
           </div>
 
           <Link
-            href={`/script-generator?topic=${encodeURIComponent(video.title)}&niche=${nicheId}`}
-            className="px-6 py-2.5 rounded-xl btn-primary-kinetic text-white text-xs font-semibold flex items-center gap-2"
+            href={`/script-generator?fromVideo=${encodeURIComponent(video.id)}&niche=${nicheId}`}
+            className="min-h-[44px] px-6 rounded-xl btn-primary-kinetic text-white text-xs font-semibold flex items-center gap-2"
           >
             <PenLine className="w-3.5 h-3.5 text-score" />
             <span>{t("Draft a script from this video")}</span>

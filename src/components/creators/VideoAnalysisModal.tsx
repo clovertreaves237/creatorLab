@@ -7,6 +7,7 @@ import type { VideoInsight } from "@/lib/analysis/insight-core";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { X, PenLine, Lightbulb, Award, ArrowRight, AlertCircle, FileText, Info, RotateCcw, Quote } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { useDismiss } from "@/components/ui/useDismiss";
 
 interface VideoAnalysisModalProps {
   video: VideoData | null;
@@ -30,6 +31,8 @@ export function VideoAnalysisModal({ video, creatorName, nicheId, onClose }: Vid
   const [canRegenerate, setCanRegenerate] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // X, Escape, tap outside and the phone's Back button close it (back to the video or the list)
+  const close = useDismiss(Boolean(video), onClose);
 
   const run = useCallback(
     async (regenerate = false) => {
@@ -65,8 +68,13 @@ export function VideoAnalysisModal({ video, creatorName, nicheId, onClose }: Vid
   const fromVideo = insight?.evidence === "video";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-0 sm:p-4">
-      <div className="relative h-[100dvh] w-full max-w-2xl space-y-6 overflow-y-auto bg-white p-5 text-left sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl sm:border-2 sm:border-ink sm:p-6">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-0 sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div role="dialog" aria-modal="true" aria-label={t("Why this worked")} className="relative h-[100dvh] w-full max-w-2xl space-y-6 overflow-y-auto bg-white p-5 text-left sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl sm:border-2 sm:border-ink sm:p-6">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-ink pb-4">
           <div className="min-w-0">
@@ -78,7 +86,7 @@ export function VideoAnalysisModal({ video, creatorName, nicheId, onClose }: Vid
             </div>
             <h2 className="text-base font-bold leading-tight text-ink sm:text-lg">{video.title}</h2>
           </div>
-          <button onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-pencil transition-colors hover:bg-paper-deep hover:text-ink" aria-label={t("Close")}>
+          <button type="button" onClick={close} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-pencil transition-colors hover:bg-paper-deep hover:text-ink" aria-label={t("Close")}>
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -194,7 +202,7 @@ export function VideoAnalysisModal({ video, creatorName, nicheId, onClose }: Vid
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink pt-3">
               <div className="flex gap-2">
-                <button onClick={onClose} className="min-h-[44px] rounded-xl border-2 border-ink px-4 text-sm font-semibold text-pencil hover:text-ink">
+                <button type="button" onClick={close} className="min-h-[44px] rounded-xl border-2 border-ink px-4 text-sm font-semibold text-pencil hover:text-ink">
                   {t("Close")}
                 </button>
                 {canRegenerate && (

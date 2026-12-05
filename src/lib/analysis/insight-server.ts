@@ -10,12 +10,23 @@ import { summarizeDescription } from "@/lib/analysis/engine";
 import { PROMPT_VERSION, generateInsight, insightSimilarity, type InsightInput, type VideoInsight } from "./insight-core";
 import { analysisModels, getAiSettings } from "@/lib/ai/config";
 
-async function db(): Promise<SupabaseClient> {
+/**
+ * Reads public catalogue data (videos, creators, snapshots). Tries the service client first; when its key is missing
+ * OR rejected (a wrong key on the host returns an error, not an exception), it reads again with the user's own
+ * access, which the database rules allow for these tables. Same fallback as the outlier feed (api/outliers).
+ * Before 2026-12-05 a rejected key made every lookup return nothing: "This video is not in CreatorLab."
+ */
+async function readCatalogue<T>(run: (client: SupabaseClient) => PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T | null> {
   try {
-    return createServiceClient();
+    const r = await run(createServiceClient());
+    if (!r.error) return r.data;
+    console.error("[analysis] service read failed, using the user's access:", r.error.message);
   } catch {
-    return await createClient(); // service key missing: the user's own access (database rules)
+    // service key not set: the user's own access below
   }
+  const r = await run(await createClient());
+  if (r.error) console.error("[analysis] session read failed:", r.error.message);
+  return r.data;
 }
 
 export interface VideoFacts extends InsightInput {
@@ -25,12 +36,13 @@ export interface VideoFacts extends InsightInput {
 
 /** Everything known about a stored video, plus the channel's typical views from CreatorLab's own data. */
 export async function loadVideoFacts(videoId: string): Promise<VideoFacts | null> {
-  const client = await db();
-  const { data: v } = await client
-    .from("videos")
-    .select("video_id, platform, title, description_summary, published_at, duration_seconds, thumbnail_url, video_url, creator_id, creators(display_name, niche_id, active), video_snapshots(views, likes, comments, snapshot_at)")
-    .eq("video_id", videoId)
-    .maybeSingle();
+  const v = await readCatalogue((client) =>
+    client
+      .from("videos")
+      .select("video_id, platform, title, description_summary, published_at, duration_seconds, thumbnail_url, video_url, creator_id, creators(display_name, niche_id, active), video_snapshots(views, likes, comments, snapshot_at)")
+      .eq("video_id", videoId)
+      .maybeSingle()
+  );
   if (!v) return null;
   const row: any = v;
   const creator = Array.isArray(row.creators) ? row.creators[0] : row.creators;
@@ -39,7 +51,7 @@ export async function loadVideoFacts(videoId: string): Promise<VideoFacts | null
 
   // Channel typical: median latest views of the creator's OTHER stored videos (only when there are 2+)
   let channelTypical: InsightInput["channelTypical"] = null;
-  const { data: siblings } = await client.from("videos").select("video_id, video_snapshots(views, snapshot_at)").eq("creator_id", row.creator_id).neq("video_id", videoId);
+  const siblings = await readCatalogue((client) => client.from("videos").select("video_id, video_snapshots(views, snapshot_at)").eq("creator_id", row.creator_id).neq("video_id", videoId));
   const views = ((siblings as any[]) || [])
     .map((s) => [...(s.video_snapshots || [])].sort((a: any, b: any) => String(b.snapshot_at).localeCompare(String(a.snapshot_at)))[0]?.views)
     .filter((x) => typeof x === "number")
@@ -72,13 +84,14 @@ export async function loadVideoFacts(videoId: string): Promise<VideoFacts | null
  */
 export async function canUseVideo(plan: string, facts: VideoFacts): Promise<boolean> {
   if (!paymentsEnabled() || plan !== "free") return true;
-  const client = await db();
-  const { data } = await client
-    .from("creators")
-    .select("id, niche_id, platform, display_name, handle, profile_url, followers, curated_on, videos(video_id, platform, published_at, duration_seconds, video_snapshots(views, likes, comments, snapshot_at))")
-    .eq("niche_id", facts.nicheId)
-    .eq("platform", facts.platform)
-    .eq("active", true);
+  const data = await readCatalogue((client) =>
+    client
+      .from("creators")
+      .select("id, niche_id, platform, display_name, handle, profile_url, followers, curated_on, videos(video_id, platform, published_at, duration_seconds, video_snapshots(views, likes, comments, snapshot_at))")
+      .eq("niche_id", facts.nicheId)
+      .eq("platform", facts.platform)
+      .eq("active", true)
+  );
   const ranked = rankCreators(mapCreatorRows((data as any[]) || []));
   return ranked.slice(0, FREE_OUTLIERS_PER_VIEW).some((c) => c.id === facts.creatorId);
 }
@@ -103,7 +116,8 @@ export async function getOrCreateInsight(facts: VideoFacts, opts: { regenerate?:
   }
 
   if (store && !opts.regenerate) {
-    const { data } = await store.from("video_analyses").select("analysis, prompt_version, updated_at").eq("video_id", facts.videoId).maybeSingle();
+    const { data, error } = await store.from("video_analyses").select("analysis, prompt_version, updated_at").eq("video_id", facts.videoId).maybeSingle();
+    if (error) console.warn("[analysis] cache read failed (service key?):", error.message);
     if (data && data.prompt_version === PROMPT_VERSION && data.analysis) {
       return { insight: data.analysis as VideoInsight, cached: true, generatedAt: String(data.updated_at) };
     }
