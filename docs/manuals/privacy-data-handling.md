@@ -14,6 +14,7 @@ Legal basis referenced in the app: Cameroon Law No. 2024/017 on personal data pr
 | Staff changes | `audit_log` | one year |
 | Payment records from past purchases | `payments`, `subscriptions` | as long as needed for accounting and the law |
 | Creator Engine chats: messages, attached notes and sources, replies (Phase 2) | `chats`, `chat_messages` | until the user deletes the chat or the account |
+| Video comments (author, tag, text, time) and reports; **seen by every signed-in user** with the author's display name and photo | `video_comments`, `video_comment_reports` | until the author deletes the comment, staff delete it, the video is removed, or the account is deleted |
 
 **Changed in Phase 2 (owner decision 2026-12-02):** chats are now stored (privacy page, landing FAQ and footer updated;
 users rename and delete chats in the sidebar). Phase 4 added the opt-in, feedback signals and anonymizing

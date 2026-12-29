@@ -45,6 +45,7 @@ branch, tested through a private preview link, and has not been deployed yet.
 | 2026-12-05 | Header panels become floating cards that drop down from the top (owner: not full width, not at the bottom) | `CHANGES.md` |
 | 2026-12-05 | **Released**: `main` pushed (55 commits), Vercel live, smoke-tested | `CHANGES.md` release entry |
 | 2026-12-05 | Videos play on CreatorLab (YouTube player with a notice for the 2 channels that block other sites); X, tap outside, Escape, Back close a video; "Why this worked" / pen icon no longer fail on a rejected service key or a model that hangs; Creator Engine search anchored to the niche; admin server-key status | `CHANGES.md` |
+| 2026-12-29 | **Comments and sharing**: tagged comments on every curated video (Hook, Structure, Idea I'll try, Question; niche members post, reports, curator/admin hide, Admin > Comments), Share button that opens the exact video on CreatorLab; migration 18 (to apply) | `CHANGES.md` |
 | later | Re-enable payments when the owner decides | Deployment runbook, `PAYMENTS_README.md` |
 
 ## Key decisions (and why)

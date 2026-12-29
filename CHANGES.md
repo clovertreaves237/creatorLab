@@ -21,6 +21,36 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-29: comments and sharing on videos (owner: "sharing, commenting should be made easy", keep users on what helps them)
+**Owner choices:** comments on creator videos first; **tagged** comments; readable by everyone signed in, posting for
+people in the video's niche, reports + curator/admin moderation; share a video so it opens **inside CreatorLab**.
+- **Tagged discussion** in the video window ("Discussion"): every comment picks one tag (Hook, Structure, Idea I'll
+  try, Question) with a one-line hint; the thread filters by tag (counts per tag); 2-500 characters, text only, links
+  refused, so it stays about the video. Only people who saved the video's niche can post (staff always); others read
+  and get "Add <niche> to your niches to join this discussion". Authors delete their own (asks first); others report
+  (off topic, spam, rude, other; once each); curators and admins Hide / Show again right in the thread.
+- **Cards:** next to "Why this worked", a speech bubble with the comment count (opens the window scrolled to the
+  discussion) and a Share icon. Counts load in one request for the visible cards (`/api/comments/counts`).
+- **Share:** phones open the phone's share menu (WhatsApp, Telegram, SMS...), computers copy the link ("Link copied").
+  The link `/creators?niche=<niche>&video=<id>` opens that exact video on CreatorLab, fetched by id
+  (`GET /api/videos/<id>`), also for someone who follows other niches (the page keeps `video=` while it moves to
+  their own niche) and after sign-in (the existing `redirect=`). Closing the window removes `video=`. Payments on +
+  free plan: the video is refused, same rule as the outlier lock.
+- **Admin > Comments** tab: Reported (most reported first, with reasons), Hidden, Latest; Hide with an optional
+  reason (the author sees it), Show again (clears reports), Delete. Hide / show are in the audit log.
+- **Migration 18** `supabase/migrations/20261211000001_video_comments.sql` (additive): `video_comments`,
+  `video_comment_reports`, `can_comment_on_video()`, `video_comment_thread()` (author name/photo without opening
+  `profiles`), `video_comment_counts()`, `moderate_video_comment()`. **Owner action: paste it in the Supabase SQL
+  Editor.** Until then the thread says "Comments are being set up" and sharing already works.
+- Activity events `video_shared` (via share_menu / copy_link) and `video_commented`. Privacy page: comments are
+  visible to everyone signed in, and can be deleted. Help Center topic "Comments and sharing"; all new labels in French.
+- Files: `src/lib/comments/shared.ts`, `src/components/comments/VideoComments.tsx`, `src/components/share/ShareButton.tsx`,
+  `src/components/admin/CommentsPanel.tsx`, `src/app/api/videos/[id]/route.ts`, `src/app/api/videos/[id]/comments/route.ts`,
+  `src/app/api/comments/[id]/route.ts`, `src/app/api/comments/counts/route.ts`, `src/app/api/admin/comments/route.ts`,
+  `VideoModal.tsx`, `creators/page.tsx`, admin page, `track.ts`, `fr.ts`, `articles.ts`, privacy page, manuals.
+- `tests/video-comments.test.mjs` (7). `npm test` 263 / 263; tsc clean; lint 0 errors on the changed files; build OK.
+  Not yet checked in a browser with real accounts (needs migration 18 on the database).
+
 ## 2026-12-05: admin announcements: Publish explains itself, page picker, phone-notification box (owner screenshot)
 **Report:** an admin could not publish (the Publish button stayed grey) and the "Also send as a phone notification"
 box would not take a click.

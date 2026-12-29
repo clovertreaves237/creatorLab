@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { VideoData } from "@/lib/constants/creators";
 import { X, PenLine, Calendar, Clock, Eye, ThumbsUp, MessageSquare } from "lucide-react";
 import Link from "next/link";
@@ -8,12 +8,18 @@ import { VideoAnalysisModal } from "./VideoAnalysisModal";
 import { YouTubePlayer, youtubeIdFromEmbed } from "./YouTubePlayer";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { useDismiss } from "@/components/ui/useDismiss";
+import { ShareVideoButton } from "@/components/share/ShareButton";
+import { VideoComments } from "@/components/comments/VideoComments";
 
 interface VideoModalProps {
   video: VideoData | null;
   creatorName: string;
   nicheId: string;
   onClose: () => void;
+  /** Visible CreatorLab comments after the thread loads (keeps the badge on the card in step). */
+  onCommentCount?: (videoId: string, count: number) => void;
+  /** "comments": open scrolled to the discussion (the comment button on a card). */
+  focus?: "comments";
 }
 
 /**
@@ -21,11 +27,17 @@ interface VideoModalProps {
  * FR-19: TikTok official embed & YouTube iframe embed playing directly on CreatorLab page.
  * FR-20: 'Hidden' stat display when platform hides metrics.
  */
-export function VideoModal({ video, creatorName, nicheId, onClose }: VideoModalProps) {
+export function VideoModal({ video, creatorName, nicheId, onClose, onCommentCount, focus }: VideoModalProps) {
   const { t } = useLanguage();
   const [showAnalysis, setShowAnalysis] = useState(false);
   // X, Escape, tap outside and the phone's Back button all close the video and return to the list of videos
   const close = useDismiss(Boolean(video), onClose);
+  const videoId = video?.id;
+  useEffect(() => {
+    if (!videoId || focus !== "comments") return;
+    const id = window.setTimeout(() => document.getElementById(`comments-${videoId}`)?.scrollIntoView({ block: "start" }), 80);
+    return () => window.clearTimeout(id);
+  }, [videoId, focus]);
   if (!video) return null;
   const isYouTube = video.embed_url.includes("youtube");
 
@@ -48,6 +60,7 @@ export function VideoModal({ video, creatorName, nicheId, onClose }: VideoModalP
           <h3 className="min-w-0 flex-1 truncate font-bold text-ink text-sm">
             {creatorName} &bull; {video.title}
           </h3>
+          <ShareVideoButton videoId={video.id} nicheId={nicheId} title={video.title} creatorName={creatorName} variant="icon" />
           <button
             type="button"
             onClick={close}
@@ -164,6 +177,13 @@ export function VideoModal({ video, creatorName, nicheId, onClose }: VideoModalP
               </p>
             )}
           </div>
+
+          {/* CreatorLab discussion: tagged comments from creators in this niche */}
+          <VideoComments
+            videoId={video.id}
+            nicheId={nicheId}
+            onCount={onCommentCount ? (n) => onCommentCount(video.id, n) : undefined}
+          />
         </div>
 
         {/* Modal footer with Remix CTA */}

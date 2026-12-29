@@ -105,6 +105,14 @@ from public.announcements a order by a.published_at desc;
 -- Devices with phone notifications on
 select count(*) as devices, count(distinct user_id) as users from public.push_subscriptions;
 
+-- Video comments: per tag and per niche, last 30 days (needs migration 18)
+select cr.niche_id, c.tag, count(*) as comments, count(distinct c.user_id) as people
+from public.video_comments c join public.videos v on v.video_id = c.video_id join public.creators cr on cr.id = v.creator_id
+where c.created_at > now() - interval '30 days' and c.hidden_at is null group by 1, 2 order by 1, 3 desc;
+
+-- Shares (activity events; via = share_menu or copy_link)
+select metadata->>'via' as via, count(*) from public.activity_events where event_type = 'video_shared' group by 1;
+
 -- Niche popularity (saved niches)
 select niche_id, count(*) as users from public.user_niches group by 1 order by 2 desc;
 ```

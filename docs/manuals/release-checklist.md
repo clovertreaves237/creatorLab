@@ -146,3 +146,16 @@ Before testing: apply `supabase/migrations/20261207000001_announcements_push.sql
       returns to the theme's colour; "+" with a bright yellow is darkened and says so; reload keeps the colour; another
       device signed in gets it
 - [ ] Every theme still looks right with each accent; nothing overlaps at 360 px (settings panel scrolls on phones)
+
+## Video comments and sharing (2026-12-29)
+Before testing: apply `supabase/migrations/20261211000001_video_comments.sql` (the last SELECT shows four `true`).
+- [ ] Creators card: speech bubble with a count and a Share icon next to "Why this worked"; nothing overflows at 360 px
+- [ ] Speech bubble opens the video window scrolled to "Discussion"
+- [ ] Post needs a tag (Hook, Structure, Idea I'll try, Question); empty text, over 500 characters and a link are refused with a clear message
+- [ ] A posted comment appears at the top; the card count goes up after closing; the tag filter shows only that tag
+- [ ] An account that did not save the video's niche can read but sees "Add <niche> to your niches to join this discussion"
+- [ ] Delete own comment (asks first); Report someone else's (pick a reason; shows "Reported. Thank you."); own comments have no Report
+- [ ] Curator account: Hide / Show again on any comment in the window; the author still sees it marked hidden; others do not
+- [ ] Admin -> Comments: Reported (most reported first, with reasons), Hidden, Latest; Hide with a reason, Show again, Delete; Audit log has comment_hidden / comment_shown
+- [ ] Share on a phone opens the share menu (WhatsApp...); on a computer "Link copied"; the link opens the same video on CreatorLab, also for an account with other niches and after signing in; closing removes `video=` from the address
+- [ ] French: every new label is French after switching language; all three themes look right

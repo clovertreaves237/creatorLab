@@ -38,6 +38,11 @@ const sections: LegalSection[] = [
             to it. Only you can see them, and you can rename or delete any chat at any time.
           </li>
           <li>
+            <strong>Your comments on videos:</strong> the comments you post under a curated video, with their tag and time.
+            Unlike chats, comments are <strong>visible to everyone signed in to CreatorLab</strong>, with your display name and
+            profile photo. If you report a comment, we keep the report and its reason so the team can check it.
+          </li>
+          <li>
             <strong>Usage data:</strong> simple activity events such as pages you open, scripts written or the
             &ldquo;Why this worked&rdquo; analysis you open, with the time. We use them to show your activity and to understand how
             CreatorLab is used.
@@ -209,6 +214,9 @@ const sections: LegalSection[] = [
           <li>
             <strong>Delete your chats</strong> in the Creator Engine at any time (open a chat&apos;s menu, then Delete). Its
             messages are removed for good.
+          </li>
+          <li>
+            <strong>Delete your comments</strong> under any video at any time (Delete under your comment).
           </li>
           <li>
             <strong>Delete your account</strong> from the <Link href="/account">account page</Link>. Your data is then removed

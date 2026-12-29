@@ -97,6 +97,21 @@ export const HELP_ARTICLES: HelpArticle[] = [
     ],
   },
   {
+    id: "comments-sharing",
+    category: "videos",
+    title: "Comments and sharing",
+    summary: "Talk about a video with creators in your niche, and send a video to a friend so it opens on CreatorLab.",
+    points: [
+      "Every video card shows how many comments it has. Tap the speech bubble to open the video at its discussion.",
+      "Each comment says what it is about: Hook, Structure, Idea I'll try or Question. Tap a tag above the thread to see only those comments.",
+      "Comments are short (500 characters), text only, with no links, so the thread stays about the video.",
+      "To post, the video's niche must be one of your niches. Everyone signed in can read.",
+      "Delete your own comment any time. Report a comment that is off topic, spam or rude; the CreatorLab team checks reports and can hide comments.",
+      "Tap Share on a card or in the video window. On a phone your share menu opens (WhatsApp, Telegram, SMS...); on a computer the link is copied. The link opens that exact video on CreatorLab, with its comments and \"Why this worked\".",
+    ],
+    link: { label: "Open Creators", href: "/creators" },
+  },
+  {
     id: "creator-engine",
     category: "engine",
     title: "Writing scripts in the Creator Engine",

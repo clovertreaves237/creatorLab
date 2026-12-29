@@ -9,7 +9,8 @@ import { VideoModal } from "@/components/creators/VideoModal";
 import { VideoAnalysisModal } from "@/components/creators/VideoAnalysisModal";
 import { YouTubePlayer, youtubeIdFromEmbed } from "@/components/creators/YouTubePlayer";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
-import { Play, ExternalLink, ChevronRight, PenLine, Loader2, Calendar, Eye, ThumbsUp, Award, Search, Heart, ShieldCheck, Pencil, Trash2, Lock } from "lucide-react";
+import { Play, ExternalLink, ChevronRight, PenLine, Loader2, Calendar, Eye, ThumbsUp, Award, Search, Heart, ShieldCheck, Pencil, Trash2, Lock, MessageSquare } from "lucide-react";
+import { ShareVideoButton } from "@/components/share/ShareButton";
 import Link from "next/link";
 import { track } from "@/lib/activity/track";
 import { useEntitlement } from "@/components/billing/useEntitlement";
@@ -63,7 +64,42 @@ function CreatorsContent() {
   const [selectedVideo, setSelectedVideo] = useState<{
     video: VideoData;
     creatorName: string;
+    /** Shared links can open a video from another niche: its comments and drafts follow the video's own niche. */
+    nicheId?: string;
+    focus?: "comments";
   } | null>(null);
+
+  // CreatorLab comments per video (badge on each card), kept in step when a thread is opened
+  const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
+  const onCommentCount = useCallback((videoId: string, n: number) => setCommentCounts((c) => (c[videoId] === n ? c : { ...c, [videoId]: n })), []);
+
+  // Shared link: /creators?niche=..&video=<id> opens that exact video (fetched by id, so it works even when the
+  // video is not in the loaded page or the person follows other niches). Closing removes ?video= from the address.
+  const sharedVideoId = searchParams.get("video");
+  const [sharedError, setSharedError] = useState<string | null>(null);
+  const openedShared = useRef<string | null>(null);
+  useEffect(() => {
+    if (!sharedVideoId || openedShared.current === sharedVideoId) return;
+    openedShared.current = sharedVideoId;
+    setSharedError(null);
+    fetch(`/api/videos/${encodeURIComponent(sharedVideoId)}`, { cache: "no-store" })
+      .then(async (r) => {
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.video) throw new Error(j.error || "This video is no longer on CreatorLab.");
+        setSelectedVideo({ video: j.video, creatorName: j.creatorName || "", nicheId: j.nicheId });
+        track("video_played", { nicheId: j.nicheId, target: j.video.title, metadata: { creator: j.creatorName, via: "shared_link" } });
+      })
+      .catch((err) => setSharedError(err?.message || "This video is no longer on CreatorLab."));
+  }, [sharedVideoId]);
+  const closeVideo = () => {
+    setSelectedVideo(null);
+    if (searchParams.get("video")) {
+      const q = new URLSearchParams(searchParams.toString());
+      q.delete("video");
+      openedShared.current = null;
+      router.replace(`/creators?${q.toString()}`, { scroll: false });
+    }
+  };
 
   // Selected video for FR-38 'Why this worked' Analysis Modal
   const [analyzingVideo, setAnalyzingVideo] = useState<{
@@ -111,15 +147,17 @@ function CreatorsContent() {
   useEffect(() => {
     if (!savedLoaded || savedNiches.length === 0) return;
     const remembered = readActiveNiche();
+    // A shared link keeps its video while the page moves to one of the person's own niches
+    const keepVideo = sharedVideoId ? `&video=${encodeURIComponent(sharedVideoId)}` : "";
     if (!nicheParam && remembered && savedNiches.includes(remembered) && remembered !== currentNicheId) {
-      router.replace(`/creators?niche=${remembered}`);
+      router.replace(`/creators?niche=${remembered}${keepVideo}`);
       return;
     }
     if (!savedNiches.includes(currentNicheId)) {
       const first = ALLOWED_NICHES.find((n) => savedNiches.includes(n.id))?.id || savedNiches[0];
-      router.replace(`/creators?niche=${first}`);
+      router.replace(`/creators?niche=${first}${keepVideo}`);
     }
-  }, [savedLoaded, savedNiches, currentNicheId, nicheParam, router]);
+  }, [savedLoaded, savedNiches, currentNicheId, nicheParam, router, sharedVideoId]);
 
   // Outliers come from the server, already filtered by plan (locked cards carry no creator or video data).
   // Paged per platform (12 per page), cached per niche + platform (stale-while-revalidate), next page
@@ -226,6 +264,25 @@ function CreatorsContent() {
   const [expandedCreator, setExpandedCreator] = useState<string | null>(null);
 
   const activeCreators = activePlatform === "youtube" ? finalYoutube : finalTiktok;
+
+  // Comment badges: one request for every video on the loaded cards (max 100), refreshed when more cards load
+  const cardVideoIds = activeCreators
+    .flatMap((c) => (c.locked ? [] : c.videos.map((v) => v.id)))
+    .slice(0, 100)
+    .join(",");
+  useEffect(() => {
+    if (!cardVideoIds) return;
+    let cancelled = false;
+    fetch(`/api/comments/counts?ids=${encodeURIComponent(cardVideoIds)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled && j?.counts) setCommentCounts((c) => ({ ...c, ...j.counts }));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [cardVideoIds]);
 
   // Curators and admins can edit or delete a posted video right from its card (role comes from the database).
   const [canManage, setCanManage] = useState(false);
@@ -414,6 +471,14 @@ function CreatorsContent() {
       {/* CREATORS GRID (Dynamically curated from Curator Portal)        */}
       {/* ============================================================== */}
       {upgradeModal}
+      {sharedError && (
+        <p role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink bg-hl-yellow px-4 py-3 text-sm font-semibold text-ink">
+          <span>{t(sharedError)}</span>
+          <button type="button" onClick={() => setSharedError(null)} className="text-xs font-bold underline">
+            {t("Close")}
+          </button>
+        </p>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {loadingCurated && activeCreators.length === 0 ? (
           [0, 1, 2].map((i) => (
@@ -708,24 +773,47 @@ function CreatorsContent() {
                       <span className="text-[10px] text-pencil-light tabular-nums">as of {mainVideo.stats.as_of}</span>
                     </div>
 
-                    {/* FR-38: 'Why this worked' button */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        track("why_this_worked_opened", { nicheId: currentNicheId, target: mainVideo.title, metadata: { creator: creator.display_name } });
-                        setAnalyzingVideo({
-                          video: mainVideo,
-                          creatorName: creator.display_name,
-                        });
-                      }}
-                      className="w-full mt-2.5 py-1.5 px-3 rounded-xl bg-hl-yellow hover:bg-hl-tape border-2 border-ink text-ink text-xs font-bold transition-all flex items-center justify-center gap-1.5 "
-                      title={t("Why this video worked")}
-                    >
-                      <PenLine className="w-3.5 h-3.5 text-ink" />
-                      {/* Why this worked (FR-38) */}
-                      <span>{t("Why this worked")}</span>
-                    </button>
+                    {/* FR-38: 'Why this worked', then the discussion and sharing for this video */}
+                    <div className="mt-2.5 flex items-stretch gap-2">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          track("why_this_worked_opened", { nicheId: currentNicheId, target: mainVideo.title, metadata: { creator: creator.display_name } });
+                          setAnalyzingVideo({
+                            video: mainVideo,
+                            creatorName: creator.display_name,
+                          });
+                        }}
+                        className="flex-1 min-h-[36px] py-1.5 px-3 rounded-xl bg-hl-yellow hover:bg-hl-tape border-2 border-ink text-ink text-xs font-bold transition-all flex items-center justify-center gap-1.5 "
+                        title={t("Why this video worked")}
+                      >
+                        <PenLine className="w-3.5 h-3.5 text-ink" />
+                        {/* Why this worked (FR-38) */}
+                        <span>{t("Why this worked")}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedVideo({ video: mainVideo, creatorName: creator.display_name, focus: "comments" });
+                        }}
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border-2 border-ink bg-white px-3 text-xs font-bold text-ink transition-colors hover:bg-paper"
+                        title={t("Open the discussion on this video")}
+                        aria-label={t("Discussion: {n} comments", { n: commentCounts[mainVideo.id] ?? 0 })}
+                      >
+                        <MessageSquare className="h-3.5 w-3.5" />
+                        <span className="tabular-nums">{commentCounts[mainVideo.id] ?? 0}</span>
+                      </button>
+                      <ShareVideoButton
+                        videoId={mainVideo.id}
+                        nicheId={activeNiche.id}
+                        title={mainVideo.title}
+                        creatorName={creator.display_name}
+                        variant="icon"
+                        className="h-auto min-h-[36px]"
+                      />
+                    </div>
 
                     {/* Curator / admin only: edit or delete this posted video */}
                     {canManage && (
@@ -871,8 +959,10 @@ function CreatorsContent() {
       <VideoModal
         video={selectedVideo?.video || null}
         creatorName={selectedVideo?.creatorName || ""}
-        nicheId={activeNiche.id}
-        onClose={() => setSelectedVideo(null)}
+        nicheId={selectedVideo?.nicheId || activeNiche.id}
+        focus={selectedVideo?.focus}
+        onClose={closeVideo}
+        onCommentCount={onCommentCount}
       />
 
       {/* ============================================================== */}
