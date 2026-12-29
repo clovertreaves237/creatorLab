@@ -107,7 +107,9 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
       q.delete("video");
       openedShared.current = null;
       const rest = q.toString();
-      router.replace(rest ? `${feedPath}?${rest}` : feedPath, { scroll: false });
+      // The window's own Back entry is removed first (history.back in useDismiss); clean the address after it,
+      // otherwise the browser puts "?video=" back and a reload would reopen the video
+      window.setTimeout(() => router.replace(rest ? `${feedPath}?${rest}` : feedPath, { scroll: false }), 120);
     }
   };
 
@@ -504,7 +506,8 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
         track("why_this_worked_opened", { nicheId: currentNicheId, target: item.video.title, metadata: { creator: item.creator.display_name } });
         setAnalyzingVideo({ video: item.video, creatorName: item.creator.display_name });
       }}
-      onComments={() => setSelectedVideo({ video: item.video, creatorName: item.creator.display_name, focus: "comments" })}
+      // Comments open in a sheet (bottom sheet on phones, side panel on wide screens), without leaving the feed
+      onComments={() => setWatchSheet({ video: item.video, creator: item.creator })}
       onToggleSave={() => toggleSave(item.video.id)}
       onPickMore={(id) => setPickedVideo((prev) => ({ ...prev, [item.creator.id]: id }))}
       onEdit={() =>
@@ -712,7 +715,7 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
           onWatched={markWatched}
         />
       )}
-      <Sheet open={Boolean(watchSheet)} onClose={() => setWatchSheet(null)} title={t("Discussion")}>
+      <Sheet open={Boolean(watchSheet)} onClose={() => setWatchSheet(null)} title={watchSheet ? watchSheet.video.title : t("Discussion")}>
         {watchSheet && <VideoComments videoId={watchSheet.video.id} nicheId={activeNiche.id} onCount={(n) => onCommentCount(watchSheet.video.id, n)} />}
       </Sheet>
 

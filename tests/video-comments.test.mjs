@@ -22,8 +22,8 @@ test("Video comments and sharing", async (t) => {
     assert.equal(C.validateComment(null, "Good hook").ok, false, "a tag is required");
     assert.equal(C.validateComment("random", "Good hook").ok, false);
     assert.equal(C.validateComment("hook", " a ").ok, false, "too short");
-    assert.equal(C.validateComment("hook", "x".repeat(501)).ok, false, "too long");
-    assert.equal(C.validateComment("try", "x".repeat(500)).ok, true);
+    assert.equal(C.validateComment("hook", "ab ".repeat(168)).ok, false, "too long");
+    assert.equal(C.validateComment("try", "ab ".repeat(166) + "ab").ok, true);
     for (const link of ["see https://spam.example", "go to www.example.org", "visit mysite.com now"]) {
       assert.equal(C.validateComment("question", link).ok, false, link);
     }
@@ -31,12 +31,16 @@ test("Video comments and sharing", async (t) => {
   });
 
   await t.test("2. Share link opens the exact video on CreatorLab, never YouTube", () => {
-    assert.equal(C.videoShareUrl("https://creator-lab-beta.vercel.app/", "tech-news", "abc123XYZ_-"), "https://creator-lab-beta.vercel.app/niches/tech-news?video=abc123XYZ_-");
+    assert.equal(C.videoShareUrl("https://creator-lab-beta.vercel.app/", "tech-news", "abc123XYZ_-"), "https://creator-lab-beta.vercel.app/niches/tech-news/v/abc123XYZ_-");
     assert.equal(C.isVideoId("dQw4w9WgXcQ"), true);
     assert.equal(C.isVideoId("7301234567890123456"), true);
     assert.equal(C.isVideoId("../etc"), false);
-    assert.match(share, /navigator\.share\(\{ title, text, url \}\)/, "phones: the phone's own share menu");
-    assert.match(share, /navigator\.clipboard\.writeText\(url\)/, "computers: copy the link");
+    // Redesign Phase 3: phone share menu, else a small menu with WhatsApp, Copy link (toast) and More options
+    assert.ok(share.includes("await navigator.share({ title, text: text(), url: url() });"), "phones: the phone's own share menu");
+    assert.ok(share.includes("await navigator.clipboard.writeText(text);"), "copy the link");
+    assert.ok(share.includes('toast(t("Link copied"));'), "instant feedback");
+    assert.ok(share.includes("href={whatsappShareUrl(text(), url())}"), "quick WhatsApp share");
+    assert.equal(C.whatsappShareUrl("Look", "https://x.test/niches/a/v/b"), "https://wa.me/?text=Look%20https%3A%2F%2Fx.test%2Fniches%2Fa%2Fv%2Fb");
     assert.match(share, /AbortError/, "closing the share menu is not an error");
     assert.match(share, /track\("video_shared"/);
   });
@@ -77,9 +81,9 @@ test("Video comments and sharing", async (t) => {
   await t.test("6. UI: thread in the video window, filter by tag, count + share on every card", () => {
     assert.match(modal, /<VideoComments/);
     assert.match(modal, /<ShareVideoButton[^>]*variant="icon"/);
-    assert.match(thread, /role="tablist" aria-label=\{t\("Filter comments"\)\}/);
+    assert.ok(thread.includes('role="toolbar" aria-label={t("Filter comments")}'));
     assert.match(thread, /Add \{niche\} to your niches to join this discussion\./);
-    assert.match(creators, /focus: "comments"/);
+    assert.ok(creators.includes("onComments={() => setWatchSheet({ video: item.video, creator: item.creator })}"), "comments open in a sheet");
     assert.match(creators, /\/api\/comments\/counts\?ids=/);
     for (const f of [thread, share]) {
       assert.doesNotMatch(f, /gradient|backdrop-blur|Sparkles|animate-pulse|hover:scale|#[0-9a-f]{6}\b/i, "sketchbook rules");

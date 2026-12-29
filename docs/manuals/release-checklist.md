@@ -180,3 +180,14 @@ Before testing: apply `supabase/migrations/20261212000001_learning_layer_saved_w
 - [ ] Watch: one video per screen, swipe / arrow keys, only one plays, rail buttons work, comments open in a sheet, X / Escape / Back close; the mode is remembered
 - [ ] Data saver on (phone): Watch mode waits for a tap
 - [ ] New account setup screen: new styles, finishes into the feed
+
+## Redesign Phase 3: linking, sharing, commenting
+Before testing: apply `supabase/migrations/20261213000001_comment_replies_edits.sql` (three `true`).
+- [ ] **TikTok on a real phone and a real computer:** a TikTok video plays in the video window, in Watch mode and on a shared page (muted at first; the speaker turns sound on); if TikTok shows its app screen, "Not playing? Open on TikTok" works
+- [ ] Share on a phone opens the share menu; on a computer: Share on WhatsApp, Copy link ("Link copied"), More options
+- [ ] Paste a shared link in WhatsApp: the preview shows the title and the picture
+- [ ] Open a shared link in a private window: the video plays, the sign-up box shows; after sign-up and setup the same video opens
+- [ ] Signed in, open a shared link: the video window opens in the feed; closing it leaves `/niches/<niche>`
+- [ ] Comment button on a card: bottom sheet on a phone (swipe down closes), side panel on a computer
+- [ ] Reply under a comment (no reply under a reply), edit own (shows "edited"), delete, report; the same text twice is refused
+- [ ] Another account's new comment appears within about 20 seconds without reloading

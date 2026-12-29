@@ -38,9 +38,13 @@ export const COMMENT_MAX = 500;
 
 export interface ThreadComment {
   id: string;
-  tag: CommentTag;
+  /** Replies (migration 20) point at a top-level comment; null or missing = top-level */
+  parent_id?: string | null;
+  /** Replies have no tag */
+  tag: CommentTag | null;
   body: string;
   created_at: string;
+  edited_at?: string | null;
   hidden: boolean;
   hidden_reason: string | null;
   mine: boolean;
@@ -58,22 +62,45 @@ export const isReportReason = (v: unknown): v is ReportReason => typeof v === "s
 /** Links are not allowed: the thread stays about the video, not a door to somewhere else. */
 const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|me|ly|tv|app|link|xyz|info|biz)\b)/i;
 
-/** Validates a new comment. Returns the cleaned body or the English error to show. */
-export function validateComment(tag: unknown, body: unknown): { ok: true; tag: CommentTag; body: string } | { ok: false; error: string } {
-  if (!isCommentTag(tag)) return { ok: false, error: "Pick what your comment is about." };
-  const text = typeof body === "string" ? body.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim() : "";
+/** Cleans comment text: invisible and control characters out, line breaks normalised, no long runs of one character. */
+export function cleanCommentText(body: unknown): string {
+  if (typeof body !== "string") return "";
+  return body
+    .replace(/[​-‏‪-‮⁠-⁤﻿]/g, "")
+    .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/(.)\1{9,}/gu, "$1$1$1")
+    .trim();
+}
+
+/** Checks the text only (replies and edits have no tag). Returns the cleaned body or the English error to show. */
+export function validateCommentBody(body: unknown): { ok: true; body: string } | { ok: false; error: string } {
+  const text = cleanCommentText(body);
   if (text.length < COMMENT_MIN) return { ok: false, error: "Write a few words first." };
   if (text.length > COMMENT_MAX) return { ok: false, error: "Keep it under 500 characters." };
   if (LINK.test(text)) return { ok: false, error: "Links are not allowed in comments. Keep it about this video." };
-  return { ok: true, tag, body: text };
+  return { ok: true, body: text };
+}
+
+/** Validates a new top-level comment (it needs a tag). */
+export function validateComment(tag: unknown, body: unknown): { ok: true; tag: CommentTag; body: string } | { ok: false; error: string } {
+  if (!isCommentTag(tag)) return { ok: false, error: "Pick what your comment is about." };
+  const b = validateCommentBody(body);
+  return b.ok ? { ok: true, tag, body: b.body } : b;
 }
 
 /** Video ids: YouTube (11 chars) or TikTok (digits); anything else is refused before reaching the database. */
 export const isVideoId = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_-]{6,40}$/.test(v);
 
-/** The link people share: opens that exact video on CreatorLab (comments and "Why this worked" included). */
+/** The stable link people share (redesign Phase 3): /niches/<niche>/v/<id>. Opens for anyone, signed in or not. */
 export function videoShareUrl(origin: string, nicheId: string, videoId: string): string {
-  return `${origin.replace(/\/$/, "")}/niches/${encodeURIComponent(nicheId)}?video=${encodeURIComponent(videoId)}`;
+  return `${origin.replace(/\/$/, "")}/niches/${encodeURIComponent(nicheId)}/v/${encodeURIComponent(videoId)}`;
+}
+
+/** WhatsApp share address (very common in Cameroon): opens WhatsApp with the text and the link ready to send. */
+export function whatsappShareUrl(text: string, url: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
 }
 
 /** Short "3 min ago" style time, English (the UI translates the units). */

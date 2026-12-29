@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireRole, hasRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 import { takeToken } from "@/lib/http/rate-limit";
-import { isMissingTable, isReportReason } from "@/lib/comments/shared";
+import { isMissingTable, isReportReason, validateCommentBody } from "@/lib/comments/shared";
 
 export const dynamic = "force-dynamic";
 const isUuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
@@ -60,4 +60,26 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   return NextResponse.json({ error: "Unknown action." }, { status: 400 });
+}
+
+/** PATCH /api/comments/<id> { body }  the author edits the text (migration 20); the thread shows "edited". */
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const gate = await requireRole("user");
+  if ("response" in gate) return gate.response;
+  const { id } = await params;
+  if (!isUuid(id)) return NextResponse.json({ error: "Unknown comment." }, { status: 400 });
+  if (!takeToken(`comment-edit:${gate.account.userId}`, 30, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many edits this hour. Please try again later." }, { status: 429 });
+  }
+  const payload = await request.json().catch(() => ({}));
+  const check = validateCommentBody(payload?.body);
+  if (!check.ok) return NextResponse.json({ error: check.error }, { status: 400 });
+  const db = await createClient();
+  const { error } = await db.rpc("edit_video_comment", { p_id: id, p_body: check.body });
+  if (error) {
+    if (/edit_video_comment|could not find the function|schema cache/i.test(error.message)) return NextResponse.json({ error: "Editing is being set up. Please try again later." }, { status: 503 });
+    if (/only edit your own/i.test(error.message)) return NextResponse.json({ error: "You can only edit your own comments." }, { status: 403 });
+    return NextResponse.json({ error: "Could not save. Please try again." }, { status: 500 });
+  }
+  return NextResponse.json({ edited: true });
 }

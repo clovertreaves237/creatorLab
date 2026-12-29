@@ -133,8 +133,10 @@ export async function middleware(request: NextRequest) {
   }
 
   // Protected application routes
+  // A shared video link (/niches/<niche>/v/<id>) opens for everyone, signed in or not (redesign Phase 3)
+  const isSharedVideo = /^\/niches\/[a-z0-9-]+\/v\/[A-Za-z0-9_-]{6,40}\/?$/.test(path);
   const isProtectedPath =
-    path.startsWith("/niches") ||
+    (path.startsWith("/niches") && !isSharedVideo) ||
     path.startsWith("/creators") ||
     path.startsWith("/search") ||
     path.startsWith("/script-generator") ||

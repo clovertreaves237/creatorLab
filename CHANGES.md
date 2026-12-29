@@ -21,6 +21,34 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-29: UI redesign, Phase 3: linking, sharing, commenting (local branch `ui-redesign`, not pushed)
+**Owner:** make sure TikTok videos play on CreatorLab; proceed with Phase 3.
+- **TikTok playback:** the player now uses exactly the address TikTok's official embed code (oEmbed) gives
+  (`src/lib/video/tiktok.ts`: embed_from=oembed, controls, progress bar, volume, fullscreen; muted autoplay, sound with
+  the speaker button), in the video window, Watch mode and the shared page, plus "Not playing? Open on TikTok".
+  Automated test browsers get TikTok's "Watch on the app" screen even for TikTok's own example video, so playback must
+  be confirmed on a real phone (owner check).
+- **Stable link per video** `/niches/<niche>/v/<id>` (`src/app/(main)/niches/[niche]/v/[id]/page.tsx`): signed in it opens
+  the video in the feed (closing returns to the feed, `?video=` removed); signed out the video plays with a sign-up
+  prompt (`src/components/feed/PublicVideo.tsx`); after sign-up and setup the person lands on that video. Only this page
+  is public (middleware); the feed still needs sign-in. A wrong niche in the address is corrected.
+- **Link previews** (Open Graph / Twitter): video title, curator note or description, thumbnail.
+- **Share:** phones = the phone's share menu; otherwise a small menu: Share on WhatsApp (wa.me), Copy link, More
+  options. Every copy shows a "Link copied" toast. Shared links use the new address.
+- **Comments:** the card's comment button opens a bottom sheet (phones) / side panel (desktop). Replies one level deep,
+  edit own ("edited"), delete, report, avatars, names and times, an empty state inviting the first comment; refresh
+  every 20 s while open and when the tab returns. Abuse limits: 20 comments an hour, 30 edits an hour, 2-500
+  characters, no links, invisible / control characters removed, long runs of one character shortened, the same text
+  twice on one video within 10 minutes refused. Admin moderation (Comments tab) shows replies too.
+- **Migration 20** `20261213000001_comment_replies_edits.sql` (additive): `parent_id`, `edited_at`, reply check (same
+  video, one level), `edit_video_comment()`, thread returns both. **Owner action: paste it in the SQL Editor.** Until
+  then replies and edits answer "being set up"; everything else works.
+- `src/lib/videos/public.ts` reads one video on the server (API + shared page).
+- `tests/linking-sharing.test.mjs` (6). `npm test` 292 / 292; tsc, lint, build OK. Checked in Chrome: signed-out link
+  plays with the sign-up box; previews carry title, description and thumbnail; signed-in link opens the video window and
+  closing returns to `/niches/branding-marketing`; share menu (WhatsApp, Copy link, More options) and toast; comments
+  as a 440 px side panel on desktop and a bottom sheet on a phone, Escape closes.
+
 ## 2026-12-29: UI redesign, Phase 2: the feed (local branch `ui-redesign`, not pushed)
 **Owner:** "drop the name there" (no niche title twice on phones), restyle the setup screen, update manuals as we go.
 - **Video-first cards** `src/components/feed/MediaCard.tsx`: thumbnail (16:9 YouTube, 4:5 TikTok; platform badge with

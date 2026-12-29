@@ -74,7 +74,7 @@ export function VideoModal({ video, creatorName, nicheId, onClose, onCommentCoun
               <Bookmark className="h-5 w-5" fill={saved ? "currentColor" : "none"} />
             </IconButton>
           )}
-          <ShareVideoButton videoId={video.id} nicheId={nicheId} title={video.title} creatorName={creatorName} variant="icon" className="h-11 w-11 border-0 bg-transparent hover:bg-ink/[0.06]" />
+          <ShareVideoButton videoId={video.id} nicheId={nicheId} title={video.title} creatorName={creatorName} variant="icon" menu="down" className="h-11 w-11 border-0 bg-transparent hover:bg-ink/[0.06]" />
           <button
             type="button"
             onClick={close}

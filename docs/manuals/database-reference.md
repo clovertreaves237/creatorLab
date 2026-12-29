@@ -30,6 +30,7 @@ that need it work). Re-check with the CHECK query at the end of each file.
 | `20261209000001_faqs.sql` | `faqs` (managed FAQ, English + French, placement, check date) + audit trigger; 15 starting answers | ✓ 2026-12-03 |
 | `20261208000001_catch_up_atomic_limit_analysis_cache.sql` | catch-up: atomic script limit functions (from 7) + `video_analyses` cache (9); not 7's read lock | ✓ 2026-12-03 |
 | `20261207000001_announcements_push.sql` | announcements, push_subscriptions, publish/stats/push functions, profiles.ui_accent (Phase 6) | ✓ 2026-12-03 |
+| `20261213000001_comment_replies_edits.sql` | `video_comments.parent_id` (one-level replies), `edited_at`; reply check trigger; `edit_video_comment()`; thread function returns both | **✗ not yet applied** (owner pastes it) |
 | `20261212000001_learning_layer_saved_watched.sql` | `videos.curator_note`, `videos.track`; `saved_videos`, `watched_videos` (owner only) | **✗ not yet applied** (owner pastes it; until then notes, tracks and Save stay hidden) |
 | `20261211000001_video_comments.sql` | `video_comments`, `video_comment_reports`; `can_comment_on_video()`, `video_comment_thread()`, `video_comment_counts()`, `moderate_video_comment()` (tagged comments on videos) | **✗ not yet applied** (owner pastes it; until then the thread says "Comments are being set up") |
 

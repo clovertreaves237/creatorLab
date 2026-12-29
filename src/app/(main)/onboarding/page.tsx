@@ -79,7 +79,13 @@ export default function OnboardingPage() {
         setError({ message: json.error || "Could not save your answers.", field: json.field });
         return;
       }
-      window.location.href = json.niches?.[0] ? `/niches/${json.niches[0]}` : "/niches";
+      // A video shared with them before they signed up opens first (redesign Phase 3), else their niche's feed
+      let pending = "";
+      try {
+        pending = localStorage.getItem("creatorlab:after-signup") || "";
+        localStorage.removeItem("creatorlab:after-signup");
+      } catch {}
+      window.location.href = /^\/niches\/[a-z0-9-]+\/v\/[A-Za-z0-9_-]{6,40}$/.test(pending) ? pending : json.niches?.[0] ? `/niches/${json.niches[0]}` : "/niches";
     } finally {
       setSaving(false);
     }
