@@ -36,7 +36,7 @@ test("Payments paused (PAYMENTS_ENABLED off)", async (t) => {
     const cards = O.lockOutliers(ranked, true, "youtube");
     assert.equal(cards.length, 5);
     assert.ok(cards.every((c) => c.locked === false && c.id), "no placeholders while unlocked");
-    const route = read("src/app/api/outliers/route.ts");
+    const route = ["src/app/api/outliers/route.ts", "src/lib/outliers/server.ts"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
     assert.match(route, /const unlocked = !paymentsEnabled\(\) \|\| plan !== "free";/);
     assert.match(route, /paymentsEnabled\(\)\s*\?\s*getPlan\(/, "no plan lookup while paused");
   });

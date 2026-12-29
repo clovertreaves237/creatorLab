@@ -13,6 +13,18 @@ import { HeaderSheet, useHeaderPanel } from "@/components/layout/HeaderSheet";
 import { useToast } from "@/components/ds";
 import { cn } from "@/lib/utils";
 
+// The header renders the switcher twice (desktop and phone): one request serves both, reused for 5 seconds
+let shared: { at: number; promise: Promise<string[]> } | null = null;
+function loadMyNiches(): Promise<string[]> {
+  if (shared && Date.now() - shared.at < 5000) return shared.promise;
+  const promise = fetch("/api/my-niches", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : { niches: [] }))
+    .then((j) => (Array.isArray(j.niches) ? (j.niches as string[]) : []))
+    .catch(() => []);
+  shared = { at: Date.now(), promise };
+  return promise;
+}
+
 /**
  * Header niche switcher (redesign Phase 1, FR-11): a compact pill with the current niche. It opens a floating card
  * from the top (like the bell and the colour palette; closes with X, tap outside, Escape, swipe and page change).
@@ -30,10 +42,7 @@ export function NicheSwitcher({ className }: { className?: string }) {
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    fetch("/api/my-niches", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { niches: [] }))
-      .then((j) => setSaved(Array.isArray(j.niches) ? j.niches : []))
-      .catch(() => setSaved([]));
+    loadMyNiches().then(setSaved);
   }, []);
   useEffect(() => {
     load();
@@ -59,6 +68,7 @@ export function NicheSwitcher({ className }: { className?: string }) {
       const res = await fetch("/api/my-niches", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ niche_id: id }) });
       if (!res.ok) throw new Error();
       setSaved((s) => Array.from(new Set([...(s || []), id])));
+      shared = null;
       track("niche_saved", { nicheId: id });
       go(id);
     } catch {

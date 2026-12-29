@@ -90,7 +90,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "Tap the bookmark to save a video; the Saved chip at the top shows your saved videos in this niche.",
       "A video you opened shows \"Watched\". When curators group videos into tracks (Hooks, Storytelling, Retention, Offers, Editing), the track chips show how many you watched, and a video's window suggests what is up next in its track.",
       "\"Make my own version\" sends the video to the Creator Engine, which drafts an original idea from it.",
-      "With your phone's data saver on, videos in Watch mode only start when you tap them.",
+      "Data saver (settings icon at the top, or your phone's own data saver): lighter pictures, and videos only start when you tap them. Use it on slow or expensive mobile data.",
     ],
     link: { label: "Open Creators", href: "/niches" },
   },

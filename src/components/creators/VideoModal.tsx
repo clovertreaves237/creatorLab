@@ -14,6 +14,7 @@ import { VideoComments } from "@/components/comments/VideoComments";
 import { Button, IconButton } from "@/components/ds";
 import { compactCount } from "@/lib/learning/tracks";
 import { tiktokIdFromEmbed, tiktokPlayerUrl } from "@/lib/video/tiktok";
+import { useDataSaver } from "@/lib/data-saver";
 
 type UpNext = VideoData & { creatorName?: string };
 
@@ -44,6 +45,7 @@ interface VideoModalProps {
 export function VideoModal({ video, creatorName, nicheId, onClose, onCommentCount, focus, upNext = [], onPlayNext, saved, canSave, onToggleSave }: VideoModalProps) {
   const { t } = useLanguage();
   const [showAnalysis, setShowAnalysis] = useState(false);
+  const dataSaver = useDataSaver(); // Data Saver: the video waits for a tap
   // X, Escape, tap outside and the phone's Back button all close the video and return to the list of videos
   const close = useDismiss(Boolean(video), onClose);
   const videoId = video?.id;
@@ -90,7 +92,7 @@ export function VideoModal({ video, creatorName, nicheId, onClose, onCommentCoun
           {/* FR-19 Embedded Player */}
           <div className={`relative overflow-hidden rounded-media bg-ink ${isYouTube ? "w-full aspect-video" : "mx-auto aspect-[9/16] h-[70dvh] max-h-[640px] max-w-full"}`}>
             {isYouTube ? (
-              <YouTubePlayer videoId={youtubeIdFromEmbed(video.embed_url, video.id)} title={video.title} thumbnailUrl={video.thumbnail_url} />
+              <YouTubePlayer videoId={youtubeIdFromEmbed(video.embed_url, video.id)} title={video.title} thumbnailUrl={video.thumbnail_url} autoplay={!dataSaver} />
             ) : (
               /* TikTok Embed or video player */
               <iframe
@@ -105,12 +107,12 @@ export function VideoModal({ video, creatorName, nicheId, onClose, onCommentCoun
 
           {/* Title, date, length, description */}
           <div>
-            <h2 className="text-h3 text-ink">{video.title}</h2>
+            <h2 className="text-h3 text-ink [overflow-wrap:anywhere]">{video.title}</h2>
             <p className="mt-1 text-small text-pencil">
               {t("Published {date}", { date: video.publish_date })}
               {video.duration_formatted ? ` · ${video.duration_formatted}` : ""}
             </p>
-            {video.short_description && <p className="mt-3 text-body leading-relaxed text-ink">{video.short_description}</p>}
+            {video.short_description && <p className="mt-3 text-body leading-relaxed text-ink [overflow-wrap:anywhere]">{video.short_description}</p>}
             {!isYouTube && video.video_url && (
               <a href={video.video_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-small font-bold text-accent underline underline-offset-4">
                 {t("Not playing? Open on TikTok")} <ExternalLink className="h-3.5 w-3.5" />
@@ -140,7 +142,7 @@ export function VideoModal({ video, creatorName, nicheId, onClose, onCommentCoun
 
           {/* The learning layer */}
           {video.curator_note && (
-            <p className="rounded-card bg-hl-yellow/50 px-4 py-3 font-serif text-body italic text-ink">
+            <p className="rounded-card bg-hl-yellow/50 px-4 py-3 font-serif text-body italic text-ink [overflow-wrap:anywhere]">
               <span className="font-sans text-small font-bold not-italic">{t("Why it's here")}:</span> {video.curator_note}
             </p>
           )}

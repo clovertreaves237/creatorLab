@@ -1,5 +1,6 @@
 "use client";
 
+import { sharedGetJson } from "@/lib/http/shared-get";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HeaderSheet, useHeaderPanel } from "@/components/layout/HeaderSheet";
@@ -18,9 +19,9 @@ export function NotificationBell() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/notifications?limit=15", { cache: "no-store" });
-      if (!res.ok) return;
-      const json = await res.json();
+      const res = await sharedGetJson("/api/notifications?limit=15");
+      if (!res.ok || !res.json) return;
+      const json = res.json;
       setItems(json.notifications || []);
       setUnread(json.unread || 0);
     } catch {

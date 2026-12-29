@@ -50,12 +50,12 @@ export function PublicVideo({ video, creatorName, nicheId, platform, locked }: {
         </a>
       )}
 
-      <h1 className="mt-5 text-h3 sm:text-h2">{video.title}</h1>
+      <h1 className="mt-5 text-h3 sm:text-h2 [overflow-wrap:anywhere]">{video.title}</h1>
       <p className="mt-1 text-small text-pencil tabular-nums">
         {creatorName} · {views ? t("{n} views", { n: views }) : t("Views hidden")} · {likes ? t("{n} likes", { n: likes }) : t("Likes hidden")}
       </p>
       {video.curator_note && (
-        <p className="mt-4 rounded-card bg-hl-yellow/50 px-4 py-3 font-serif text-body italic text-ink">
+        <p className="mt-4 rounded-card bg-hl-yellow/50 px-4 py-3 font-serif text-body italic text-ink [overflow-wrap:anywhere]">
           <span className="font-sans text-small font-bold not-italic">{t("Why it's here")}:</span> {video.curator_note}
         </p>
       )}

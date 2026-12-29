@@ -244,7 +244,7 @@ export function VideoComments({ videoId, nicheId, onCount }: VideoCommentsProps)
             </div>
           </div>
         ) : (
-          <p className="mt-1 whitespace-pre-line break-words text-body leading-relaxed text-ink">{c.body}</p>
+          <p className="mt-1 whitespace-pre-line text-body leading-relaxed text-ink [overflow-wrap:anywhere]">{c.body}</p>
         )}
 
         {c.hidden && (

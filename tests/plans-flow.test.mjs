@@ -70,7 +70,7 @@ test("Free vs paid experience", async (t) => {
   });
 
   await t.test("5. Outliers are filtered on the server, the browser no longer reads them directly", () => {
-    const route = read("src/app/api/outliers/route.ts");
+    const route = ["src/app/api/outliers/route.ts", "src/lib/outliers/server.ts"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
     assert.match(route, /requireRole\("user"\)/);
     assert.match(route, /lockOutliers\(/);
     assert.match(route, /createServiceClient\(\)/);
@@ -85,7 +85,7 @@ test("Free vs paid experience", async (t) => {
   });
 
   await t.test("5b. Outliers never go blank: service read falls back to the user's own access; errors are shown", () => {
-    const route = read("src/app/api/outliers/route.ts");
+    const route = ["src/app/api/outliers/route.ts", "src/lib/outliers/server.ts"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
     assert.match(route, /source = "session";\s+result = await readNiche\(await createClient\(\), nicheId\)/);
     assert.match(route, /console\.error\("\[outliers\] service read failed:"/);
     assert.match(route, /"X-Outliers-Source": source/);

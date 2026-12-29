@@ -92,7 +92,7 @@ export function MediaCard(p: MediaCardProps) {
       </button>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <h3 className="line-clamp-2 break-words text-title text-ink">{video.title}</h3>
+        <h3 className="line-clamp-2 text-title text-ink [overflow-wrap:anywhere]">{video.title}</h3>
 
         {/* Creator row */}
         <div className="flex min-w-0 items-center gap-2.5">
@@ -104,7 +104,7 @@ export function MediaCard(p: MediaCardProps) {
             <p className="flex min-w-0 items-center gap-1 text-caption text-pencil">
               <span className="truncate" title={t("checked {date}", { date: creator.followers_checked_on })}>
                 {creator.followers_formatted !== "Not shown" ? t("{n} followers", { n: creator.followers_formatted }) : creator.handle}
-                <span className="text-pencil-light"> ({t("checked {date}", { date: shortDate(creator.followers_checked_on) })})</span>
+                <span> ({t("checked {date}", { date: shortDate(creator.followers_checked_on) })})</span>
               </span>
               <span aria-hidden>·</span>
               <span className="inline-flex shrink-0 items-center text-score" title={t("Curated by {name}", { name: creator.curated_by })}>
@@ -133,7 +133,7 @@ export function MediaCard(p: MediaCardProps) {
         {/* Numbers (FR-18, FR-20: hidden numbers say so, never 0) */}
         <p className="text-small tabular-nums text-pencil">
           {views ? t("{n} views", { n: views }) : t("Views hidden")} · {likes ? t("{n} likes", { n: likes }) : t("Likes hidden")}
-          <span className="text-pencil-light" title={video.stats.as_of}> · {t("as of {date}", { date: shortDate(video.stats.as_of) })}</span>
+          <span title={video.stats.as_of}> · {t("as of {date}", { date: shortDate(video.stats.as_of) })}</span>
         </p>
 
         {(track || shownTags.length > 0) && (
@@ -150,7 +150,7 @@ export function MediaCard(p: MediaCardProps) {
 
         {/* The learning layer: why a curator put this video here */}
         {video.curator_note && (
-          <p className="rounded-control bg-hl-yellow/50 px-3 py-2 font-serif text-small italic leading-snug text-ink">
+          <p className="rounded-control bg-hl-yellow/50 px-3 py-2 font-serif text-small italic leading-snug text-ink [overflow-wrap:anywhere]">
             <span className="font-sans text-caption font-bold not-italic">{t("Why it's here")}:</span> {video.curator_note}
           </p>
         )}
@@ -186,7 +186,7 @@ export function MediaCard(p: MediaCardProps) {
         {/* More from this creator: a small horizontal row */}
         {p.more && p.more.length > 0 && (
           <div className="border-t border-line pt-3">
-            <p className="mb-2 text-caption font-bold text-pencil">{t("More from {name}", { name: creator.display_name })}</p>
+            <p className="mb-2 truncate text-caption font-bold text-pencil">{t("More from {name}", { name: creator.display_name })}</p>
             <div className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {p.more.map((v) => (
                 <button key={v.id} type="button" onClick={() => p.onPickMore?.(v.id)} className="w-32 shrink-0 text-left" title={v.title}>

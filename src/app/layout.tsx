@@ -6,7 +6,7 @@ import { FeedbackDialog } from "@/components/feedback/FeedbackDialog";
 import { FirstRunTour } from "@/components/help/FirstRunTour";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { HandDrawnFilters } from "@/components/ui/HandDrawn";
+import { HandDrawnFilters } from "@/components/ui/HandDrawnFilters";
 import { ActivityTracker } from "@/components/activity/ActivityTracker";
 import { Suspense } from "react";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme/themes";
@@ -77,7 +77,7 @@ export default async function RootLayout({
           <ActivityTracker />
         </Suspense>
         <Header />
-        <main className="flex-1 flex flex-col min-h-0">{children}</main>
+        <main className="flex-1 flex flex-col min-h-[calc(100dvh-5rem)]">{children}</main>
         <Footer />
         {/* Phase 5: feedback window and first-time tour, available on every page */}
         <FeedbackDialog />

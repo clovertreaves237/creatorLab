@@ -11,6 +11,7 @@ import { YouTubePlayer, youtubeIdFromEmbed } from "@/components/creators/YouTube
 import { ThumbImage } from "@/components/creators/ThumbImage";
 import { ShareVideoButton } from "@/components/share/ShareButton";
 import { cn } from "@/lib/utils";
+import { useDataSaver } from "@/lib/data-saver";
 import { tiktokIdFromEmbed, tiktokPlayerUrl } from "@/lib/video/tiktok";
 
 export interface WatchItem {
@@ -18,18 +19,8 @@ export interface WatchItem {
   creator: CreatorData;
 }
 
-/** Data Saver: the phone's "save data" setting, or the user's choice in CreatorLab (Phase 4 adds the switch). */
-export function useDataSaver() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const conn = (navigator as any).connection;
-    const read = () => setOn(Boolean(conn?.saveData) || localStorage.getItem("creatorlab:data-saver") === "1");
-    read();
-    conn?.addEventListener?.("change", read);
-    return () => conn?.removeEventListener?.("change", read);
-  }, []);
-  return on;
-}
+/** Data Saver (shared, src/lib/data-saver.ts): phone setting or the CreatorLab switch. */
+export { useDataSaver };
 
 /**
  * Watch mode (redesign Phase 2): full screen, one video per screen, swipe up for the next.
@@ -193,7 +184,7 @@ export function WatchMode({
               {/* Bottom info strip */}
               <div className="absolute inset-x-0 bottom-0 z-[5] bg-ink/75 px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pr-20 pt-3">
                 <p className="truncate text-small font-bold">{creator.display_name}</p>
-                <p className="mt-0.5 line-clamp-2 text-small text-white/90">{video.title}</p>
+                <p className="mt-0.5 line-clamp-2 text-small text-white/90 [overflow-wrap:anywhere]">{video.title}</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-caption">
                   {track && <span className="rounded-full bg-hl-yellow px-2 py-0.5 font-bold text-ink">{t(TRACK_LABEL[track])}</span>}
                   {(creator.criteria_checked || []).slice(0, 1).map((tag) => (
@@ -202,7 +193,7 @@ export function WatchMode({
                     </span>
                   ))}
                 </div>
-                {video.curator_note && <p className="mt-1.5 line-clamp-2 font-serif text-small italic text-hl-yellow">{video.curator_note}</p>}
+                {video.curator_note && <p className="mt-1.5 line-clamp-2 font-serif text-small italic text-hl-yellow [overflow-wrap:anywhere]">{video.curator_note}</p>}
                 {isTikTok && video.video_url && (
                   <a href={video.video_url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex min-h-[36px] items-center text-caption font-bold text-white underline underline-offset-4">
                     {t("Not playing? Open on TikTok")}

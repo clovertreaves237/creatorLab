@@ -1,11 +1,13 @@
 "use client";
 
+import { sharedGetJson } from "@/lib/http/shared-get";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HeaderSheet, useHeaderPanel } from "@/components/layout/HeaderSheet";
 import { Settings2, Check } from "lucide-react";
 import { THEMES, THEME_STORAGE_KEY, DEFAULT_THEME, isThemeId, type ThemeId } from "@/lib/theme/themes";
 import { ACCENTS, ACCENT_STORAGE_KEY, applyAccent, isHexColor, readableAccent } from "@/lib/theme/accent";
 import { useT } from "@/components/i18n/LanguageProvider";
+import { readDataSaverChoice, setDataSaverChoice, useDataSaver } from "@/lib/data-saver";
 
 /** Applies a theme to the whole site. The new theme spreads out in a circle from (x, y) when the browser supports it. */
 function applyTheme(id: ThemeId, origin?: { x: number; y: number }) {
@@ -52,8 +54,8 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
       local = localStorage.getItem(THEME_STORAGE_KEY);
     } catch {}
     if ((!local || !localAccent) && signedIn) {
-      fetch("/api/preferences", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
+      sharedGetJson("/api/preferences")
+        .then((r) => (r.ok ? r.json : null))
         .then((json) => {
           if (json && !localAccent && isHexColor(json.accent)) {
             applyAccent(json.accent);
@@ -229,7 +231,37 @@ export function ThemeSettings({ signedIn }: { signedIn: boolean }) {
           {accentNote && <p className="mt-2 text-[11px] text-ink">{t(accentNote)}</p>}
           {saved && <p className="mt-3 text-[11px] text-pencil">{t(saved)}</p>}
         </div>
+        <DataSaverSwitch />
       </HeaderSheet>
     </>
+  );
+}
+
+/** Data Saver switch (redesign Phase 4): saved on this device; the phone's own "save data" setting also turns it on. */
+function DataSaverSwitch() {
+  const t = useT();
+  const on = useDataSaver();
+  const [choice, setChoice] = useState(false);
+  useEffect(() => setChoice(readDataSaverChoice()), []);
+  return (
+    <div className="border-t border-line p-4">
+      <label className="flex min-h-[44px] cursor-pointer items-start justify-between gap-3">
+        <span>
+          <span className="block text-sm font-bold text-ink">{t("Data saver")}</span>
+          <span className="block text-xs text-pencil">{t("Smaller pictures and nothing plays by itself. For slow or expensive mobile data.")}</span>
+          {on && !choice && <span className="mt-1 block text-xs font-semibold text-ink">{t("On because your phone's data saver is on.")}</span>}
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={choice}
+          onChange={(e) => {
+            setChoice(e.target.checked);
+            setDataSaverChoice(e.target.checked);
+          }}
+          className="mt-1 h-5 w-5 shrink-0"
+        />
+      </label>
+    </div>
   );
 }

@@ -44,7 +44,7 @@ test("CreatorLab Functional Requirements: Niche Preferences (FR-8..12) & Creator
 
     assert.doesNotMatch(creatorsSource, /YOUTUBE_CREATORS_RAW|TIKTOK_CREATORS_RAW|CURATOR_PROFILES/, "No invented creators or curators");
     // Creators come from the database, read on the server and filtered by plan (/api/outliers)
-    assert.match(fs.readFileSync("src/app/api/outliers/route.ts", "utf8"), /\.from\("creators"\)/, "Creators come from the database");
+    assert.match(["src/app/api/outliers/route.ts", "src/lib/outliers/server.ts"].map((f) => fs.readFileSync(f, "utf8")).join("\n"), /\.from\("creators"\)/, "Creators come from the database");
     assert.match(creatorsPageSource, /fetch\(`\/api\/outliers\?\$\{q\}`/, "Creators page loads them from the server route");
     assert.doesNotMatch(creatorsPageSource, /getCuratedCreatorsForNiche/, "No baseline/demo creators merged in");
     // Redesign Phase 2: the two groups are filter chips with their counts (all cards in the niche)

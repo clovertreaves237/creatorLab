@@ -1,5 +1,6 @@
 "use client";
 
+import { sharedGetJson } from "@/lib/http/shared-get";
 import Link from "next/link";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { usePathname } from "next/navigation";
@@ -123,8 +124,8 @@ export function Header() {
       return;
     }
     const load = () =>
-      fetch("/api/me", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
+      sharedGetJson("/api/me")
+        .then((r) => (r.ok ? r.json : null))
         .then((me) => {
           if (!me) return;
           setStaff({ isCurator: Boolean(me.isCurator), adminPath: me.adminPath || null, plan: me.plan || "free" });
@@ -391,7 +392,8 @@ export function Header() {
       </HeaderSheet>
 
       {/* Phones: the niche switcher gets its own slim row on feed pages (no room next to the logo) */}
-      {user && pathname.startsWith("/niches/") && (
+      {/* Reserved on feed pages from the first paint (not only once sign-in is known), so nothing jumps */}
+      {pathname.startsWith("/niches/") && !pathname.includes("/v/") && (
         <div className="border-t border-line px-4 py-2 md:hidden">
           <NicheSwitcher />
         </div>

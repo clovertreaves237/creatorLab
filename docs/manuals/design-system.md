@@ -63,3 +63,15 @@ Redesigned screens use `src/components/ds` only.
    sideways.
 3. Keyboard only: every control reachable, focus visible.
 4. Reduced motion on: nothing animates.
+
+## Layout by screen width (redesign Phase 4)
+
+| Width | Feed |
+|---|---|
+| 320-767px (phones, Z Fold cover 344) | 1 column; niche switcher in its own row under the header; filters stick under it |
+| 768-1279px (tablet 820, Z Fold open 880) | 2 columns |
+| 1280-1535px (laptop) | 2 columns + side panel (niche, Saved, track progress) |
+| 1536px+ (1920 desktop) | 3 columns + side panel, page up to 1280px |
+
+Data Saver (settings switch or the phone's "save data"): lighter thumbnails, nothing plays by itself, less loading ahead.
+Checks: `npm run check:layout` and `npm run check:speed` (see Developer setup).

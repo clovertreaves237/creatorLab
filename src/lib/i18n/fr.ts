@@ -1287,4 +1287,13 @@ export const FR: Record<string, string> = {
   "That comment no longer exists.": "Ce commentaire n'existe plus.",
   "Reply under a comment (one level), edit your own comment (it then shows \"edited\") or delete it any time. Report a comment that is off topic, spam or rude; the CreatorLab team checks reports and can hide comments.": "Répondez sous un commentaire (un niveau), modifiez votre commentaire (il affiche alors « modifié ») ou supprimez-le quand vous voulez. Signalez un commentaire hors sujet, du spam ou impoli ; l'équipe CreatorLab vérifie les signalements et peut masquer des commentaires.",
   "Tap Share on a card or in the video window. On a phone your share menu opens (WhatsApp, Telegram, SMS...); on a computer choose Share on WhatsApp or Copy link. The link opens that exact video on CreatorLab, even for friends without an account, and shows its title and picture in the chat.": "Touchez Partager sur une carte ou dans la fenêtre vidéo. Sur téléphone, votre menu de partage s'ouvre (WhatsApp, Telegram, SMS...) ; sur ordinateur, choisissez Partager sur WhatsApp ou Copier le lien. Le lien ouvre exactement cette vidéo sur CreatorLab, même pour des amis sans compte, et affiche son titre et son image dans la discussion.",
+
+  // ---- Redesign Phase 4
+  "Data saver": "Économiseur de données",
+  "Learning tracks": "Parcours d'apprentissage",
+  "On because your phone's data saver is on.": "Activé car l'économiseur de données de votre téléphone est activé.",
+  "Smaller pictures and nothing plays by itself. For slow or expensive mobile data.": "Images plus légères et rien ne démarre tout seul. Pour une connexion lente ou chère.",
+  "This week's topics": "Sujets de la semaine",
+  "Videos you saved in this niche.": "Les vidéos enregistrées dans cette niche.",
+  "Data saver (settings icon at the top, or your phone's own data saver): lighter pictures, and videos only start when you tap them. Use it on slow or expensive mobile data.": "Économiseur de données (icône des réglages en haut, ou l'économiseur de votre téléphone) : images plus légères, et les vidéos ne démarrent que si vous les touchez. Utile avec une connexion lente ou chère.",
 };

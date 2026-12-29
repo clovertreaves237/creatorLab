@@ -21,6 +21,32 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-29: UI redesign, Phase 4: layout, speed, devices (local branch `ui-redesign`, not pushed)
+- **Wider screens:** 1 column on phones, 2 from 768px (tablet 820, unfolded Z Fold 880), 2 + a side panel from 1280px
+  (your niche, Change niche, this week's topics, Creator Engine, Saved count, progress bar per learning track), 3
+  columns from 1536px, page up to 1280px wide. Folding / unfolding adapts live.
+- **Data Saver** (settings panel switch, or the phone's own "save data"): lighter thumbnails (about half the pixels,
+  quality 35), nothing plays by itself (Watch mode and the video window wait for a tap), next page loaded 600px ahead
+  instead of 1500px. `src/lib/data-saver.ts`.
+- **Speed:** the feed's first 12 cards per platform are read on the server and arrive with the HTML
+  (`src/lib/outliers/server.ts`, shared with `/api/outliers`); the root layout no longer loads the animation library
+  on every page (SVG filters split into `HandDrawnFilters.tsx`); the header's twin desktop/phone parts share one request
+  each (`src/lib/http/shared-get.ts`); filter chips change at once and the cards follow (`startTransition`).
+- **No layout jumps:** the main area is at least one screen tall (the footer jumped while content loaded), and the
+  phone niche-switcher row is reserved from the first paint.
+- **Readability:** card dates use the darker grey (contrast about 7.6:1, was about 2.5:1); long unbroken words wrap
+  in titles, curator notes, descriptions and comments.
+- **New checks:** `npm run check:layout` (signs in as the test account, injects stress cards: long titles and names,
+  1.9M counts, 6 tags, long links; fails on sideways scroll or anything past the edge at 320, 344, 360, 390, 820, 880,
+  1440, 1920 and while folding 344 -> 880 -> 344 -> 880). `npm run check:speed` (mid-range phone on Fast 4G: CPU 4x
+  slower, 9 / 1.5 Mbit/s, 150 ms; LCP, CLS, tap response).
+- **Results (local server):** layout clean everywhere. Speed before -> after: feed LCP 10.4 s -> 3.5-3.9 s (target
+  2.5 s: **still missed**), CLS 0.099 -> 0.009, tap 352 -> 40 ms; shared video LCP 1.1-2.4 s, CLS 0.27 -> 0; landing
+  LCP 7.0 -> 1.0-1.3 s, CLS 0.21 -> 0. What holds the feed back: 265 KB of JavaScript on that page and the first
+  thumbnail going through the local image optimizer while ~6 small requests load. Lighthouse itself was not run (not
+  installed).
+- `npm test` 292 / 292; tsc, lint, build OK.
+
 ## 2026-12-29: TikTok plays on the page again (owner report)
 **Report:** "tiktok videos do not play on our site but are redirected to tiktok itself; before we started editing, it was playing."
 - Cause: Phase 3 switched the TikTok player to the oEmbed settings (embed_from=oembed, muted autoplay, extra controls). With them TikTok sent phones to TikTok instead of playing.

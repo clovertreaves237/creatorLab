@@ -107,3 +107,11 @@ Sharing the preview with testers:
   service key on the developer PC). Code must keep working when a migration is not applied yet (degrade gracefully).
 - After any user-visible change: update `src/lib/help/articles.ts` (in-app Help) and the User manual; after an admin
   change: the Admin manual. Keep [docs/manuals/README.md](README.md) "Current state" up to date.
+
+## Layout and speed checks (redesign Phase 4)
+
+Both need `npm run build` and `npx next start -p 3100` running, and `TEST_USER_EMAIL` / `TEST_USER_PASSWORD` in
+`.env.local` (a test account; the scripts never print them).
+- `npm run check:layout`: stress cards at 320, 344, 360, 390, 820, 880, 1440, 1920 and folding; exits 1 on sideways scroll.
+- `npm run check:speed`: mid-range phone on Fast 4G; LCP < 2.5 s, CLS < 0.1, tap < 200 ms; exits 1 when missed.
+Set `BASE_URL` to check another address.

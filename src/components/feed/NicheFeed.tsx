@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useState, useEffect, useCallback, useRef } from "react";
+import { sharedGetJson } from "@/lib/http/shared-get";
+import { Suspense, startTransition, useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ALLOWED_NICHES, getNicheById, isLiveNiche } from "@/lib/constants/niches";
 import { CreatorData, VideoData } from "@/lib/constants/creators";
@@ -19,6 +20,7 @@ import { useEntitlement } from "@/components/billing/useEntitlement";
 import { paymentsEnabled } from "@/lib/payments/flag";
 import { writeActiveNiche } from "@/lib/chat/client";
 import { nicheFeedPath } from "@/lib/niches/landing";
+import { useDataSaver } from "@/lib/data-saver";
 import { Button, Card, Chips, EmptyState, Modal, Segmented, Sheet, useToast } from "@/components/ds";
 import type { OutlierCard, UnlockedOutlier } from "@/lib/outliers/shape";
 import { appendPage, clearFeeds, feedKey, readFeed, writeFeed, type FeedPage } from "@/lib/outliers/feed-cache";
@@ -51,7 +53,10 @@ async function loadFavoritesFromAccount(): Promise<any[]> {
  * One niche's media feed at /niches/<niche> (redesign Phase 1: the niche comes from the address).
  * A niche the user has not saved still shows its content (deep link), with an "Add to my niches" bar.
  */
-function NicheFeedContent({ nicheId }: { nicheId: string }) {
+/** First page of both platforms, rendered on the server with the HTML (redesign Phase 4: no wait for JavaScript). */
+export type InitialFeeds = { youtube: FeedPage<OutlierCard> | null; tiktok: FeedPage<OutlierCard> | null };
+
+function NicheFeedContent({ nicheId, initialFeeds }: { nicheId: string; initialFeeds?: InitialFeeds | null }) {
   const { t, tx } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -126,7 +131,7 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
   // Dynamic Curated Creators loaded from Curator Portal (FR-44 & FR-45)
   // Custom mock cards are flagged out; only curators' entries appear
   const [, setCuratedList] = useState<CreatorData[]>([]);
-  const [loadingCurated, setLoadingCurated] = useState<boolean>(true);
+  const [loadingCurated, setLoadingCurated] = useState<boolean>(!(initialFeeds?.youtube || initialFeeds?.tiktok));
   const supabase = createClient();
 
   useEffect(() => {
@@ -198,10 +203,11 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
   // Paged per platform (12 per page), cached per niche + platform (stale-while-revalidate), next page
   // prefetched ~1500px before the end of the list.
   type Feed = FeedPage<OutlierCard>;
-  const [feeds, setFeeds] = useState<{ youtube: Feed | null; tiktok: Feed | null }>(() => ({
-    youtube: readFeed<OutlierCard>(feedKey(activeNiche.id, "youtube")),
-    tiktok: readFeed<OutlierCard>(feedKey(activeNiche.id, "tiktok")),
-  }));
+  const [feeds, setFeeds] = useState<{ youtube: Feed | null; tiktok: Feed | null }>(() =>
+    initialFeeds?.youtube || initialFeeds?.tiktok
+      ? { youtube: initialFeeds.youtube, tiktok: initialFeeds.tiktok }
+      : { youtube: readFeed<OutlierCard>(feedKey(activeNiche.id, "youtube")), tiktok: readFeed<OutlierCard>(feedKey(activeNiche.id, "tiktok")) }
+  );
   const [outliersError, setOutliersError] = useState(false);
   const loadingMore = useRef<Record<string, boolean>>({});
 
@@ -242,9 +248,18 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
       setLoadingCurated(false);
     }
   }, [activeNiche.id, fetchPage]);
+  // Cards already came with the page: keep them (and cache them) instead of fetching the same page again
+  const usedInitial = useRef(Boolean(initialFeeds?.youtube || initialFeeds?.tiktok));
   useEffect(() => {
+    if (usedInitial.current) {
+      usedInitial.current = false;
+      if (initialFeeds?.youtube) writeFeed(feedKey(activeNiche.id, "youtube"), initialFeeds.youtube);
+      if (initialFeeds?.tiktok) writeFeed(feedKey(activeNiche.id, "tiktok"), initialFeeds.tiktok);
+      setLoadingCurated(false);
+      return;
+    }
     loadOutliers();
-  }, [loadOutliers]);
+  }, [loadOutliers, initialFeeds, activeNiche.id]);
 
   const loadMore = useCallback(
     async (platform: "youtube" | "tiktok") => {
@@ -284,15 +299,17 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
 
   // Prefetch the next page well before the user reaches the end of the list
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const dataSaver = useDataSaver();
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el) return;
     const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && loadMore(activePlatform), {
-      rootMargin: "1500px 0px",
+      // Data Saver: load the next page later (less data used for videos the person may never reach)
+      rootMargin: dataSaver ? "600px 0px" : "1500px 0px",
     });
     io.observe(el);
     return () => io.disconnect();
-  }, [loadMore, activePlatform]);
+  }, [loadMore, activePlatform, dataSaver]);
 
   // Which video each card is showing (users can pick any of the creator's videos)
   const [pickedVideo, setPickedVideo] = useState<Record<string, string>>({});
@@ -334,8 +351,8 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [cardError, setCardError] = useState<{ id: string; message: string } | null>(null);
   useEffect(() => {
-    fetch("/api/me", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+    sharedGetJson("/api/me")
+      .then((r) => (r.ok ? r.json : null))
       .then((me) => setCanManage(Boolean(me?.isCurator)))
       .catch(() => {});
   }, []);
@@ -529,7 +546,7 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
   const chipValue = view === "platform" ? activePlatform : view;
 
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 text-left sm:pt-10">
+    <div className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 text-left sm:pt-10 2xl:max-w-7xl">
       {/* Niche title: on phones the header's niche switcher already names it (owner: no duplicate name) */}
       <h1 className="sr-only md:hidden">{tx(activeNiche.name)}</h1>
       <div className="mb-6 hidden flex-wrap items-end justify-between gap-x-4 gap-y-2 md:flex">
@@ -568,16 +585,22 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
         </p>
       )}
 
+      {/* Desktop (1280px+): the feed and a side panel with the niche, Saved and track progress */}
+      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start xl:gap-8">
+      <div className="min-w-0">
       {/* Sticky filters (FR-13: YouTube and TikTok are two distinct groups) + view controls */}
       <div className="sticky z-30 -mx-4 mb-6 border-b border-line bg-paper px-4 py-3" style={{ top: stickyTop }}>
         <Chips
           label={t("Filter videos")}
           value={chipValue}
           onChange={(v) => {
-            if (v === "youtube" || v === "tiktok") {
-              setActivePlatform(v);
-              setView("platform");
-            } else setView(v as View);
+            // The chip changes at once; redrawing the cards can follow (keeps taps under 200 ms on slow phones)
+            startTransition(() => {
+              if (v === "youtube" || v === "tiktok") {
+                setActivePlatform(v);
+                setView("platform");
+              } else setView(v as View);
+            });
             setInlinePlayingId(null);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
@@ -622,7 +645,7 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
       {/* ============================================================== */}
       {/* THE FEED                                                       */}
       {/* ============================================================== */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 2xl:grid-cols-3">
         {view !== "platform" ? (
           flatView.length === 0 ? (
             <Card className="col-span-full">
@@ -698,6 +721,59 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
       </div>
       {/* Prefetch trigger: the next page loads ~1500px before the user gets here */}
       <div ref={sentinelRef} aria-hidden className="h-px w-full" />
+      </div>
+
+      {/* Side panel (desktop only): where you are, your saved videos, your progress per track */}
+      <aside aria-label={t("Your niche")} className="sticky hidden space-y-4 xl:block" style={{ top: stickyTop + 16 }}>
+        <Card className="p-5">
+          <p className="text-caption font-bold text-pencil">{t("Your niche")}</p>
+          <p className="mt-1 text-title text-ink">{tx(activeNiche.name)}</p>
+          <div className="mt-3 flex flex-col gap-1 text-small font-semibold">
+            <Link href="/niches?change=1" className="inline-flex min-h-[36px] items-center text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+              {t("Change niche")}
+            </Link>
+            <Link href={`/search?niche=${activeNiche.id}`} className="inline-flex min-h-[36px] items-center text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+              {t("This week's topics")}
+            </Link>
+            <Link href={`/script-generator?niche=${activeNiche.id}`} className="inline-flex min-h-[36px] items-center text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+              {t("Open the Creator Engine")}
+            </Link>
+          </div>
+        </Card>
+        {canSave && (
+          <Card className="p-5">
+            <button type="button" onClick={() => setView("saved")} className="flex w-full items-center justify-between text-left">
+              <span className="text-title text-ink">{t("Saved")}</span>
+              <span className="text-title tabular-nums text-pencil">{flatAll.filter((i) => savedIds.has(i.video.id)).length}</span>
+            </button>
+            <p className="mt-1 text-small text-pencil">{t("Videos you saved in this niche.")}</p>
+          </Card>
+        )}
+        {tracksHere.length > 0 && (
+          <Card className="p-5">
+            <p className="text-title text-ink">{t("Learning tracks")}</p>
+            <ul className="mt-3 space-y-3">
+              {tracksHere.map((tr) => {
+                const pr = trackProgress(flatAll.map((i) => i.video), watchedIds, tr);
+                return (
+                  <li key={tr}>
+                    <button type="button" onClick={() => setView(tr)} className="w-full text-left">
+                      <span className="flex items-center justify-between text-small font-semibold text-ink">
+                        <span>{t(TRACK_LABEL[tr])}</span>
+                        <span className="tabular-nums text-pencil">{pr.watched}/{pr.total}</span>
+                      </span>
+                      <span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-paper-deep">
+                        <span className="block h-full rounded-full bg-ink" style={{ width: `${pr.total ? Math.round((pr.watched / pr.total) * 100) : 0}%` }} />
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        )}
+      </aside>
+      </div>
 
       {/* Watch mode: full screen, one video per screen */}
       {mode === "watch" && watchItems.length > 0 && (
@@ -774,7 +850,7 @@ function NicheFeedContent({ nicheId }: { nicheId: string }) {
 }
 
 /** The feed for /niches/<niche>. useSearchParams (shared links) needs a Suspense boundary. */
-export function NicheFeed({ nicheId }: { nicheId: string }) {
+export function NicheFeed({ nicheId, initialFeeds }: { nicheId: string; initialFeeds?: InitialFeeds | null }) {
   const { t } = useLanguage();
   return (
     <Suspense
@@ -784,7 +860,7 @@ export function NicheFeed({ nicheId }: { nicheId: string }) {
         </div>
       }
     >
-      <NicheFeedContent key={nicheId} nicheId={nicheId} />
+      <NicheFeedContent key={nicheId} nicheId={nicheId} initialFeeds={initialFeeds} />
     </Suspense>
   );
 }

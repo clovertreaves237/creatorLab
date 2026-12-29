@@ -23,7 +23,7 @@ test("Fast outlier feed", async (t) => {
   });
 
   await t.test("2. API: cursor pages are slices of the same ranked, plan-locked list (no card lost or reordered)", () => {
-    const route = read("src/app/api/outliers/route.ts");
+    const route = ["src/app/api/outliers/route.ts", "src/lib/outliers/server.ts"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
     assert.match(route, /const list = platform === "youtube" \? youtube : tiktok;/);
     assert.match(route, /list\.slice\(cursor, cursor \+ limit\)/);
     assert.match(route, /nextCursor: next < list\.length \? String\(next\) : null/);
@@ -32,7 +32,7 @@ test("Fast outlier feed", async (t) => {
 
   await t.test("3. Page: prefetch 1500px ahead, cached instantly, skeletons, lazy sized thumbnails", () => {
     const page = ["src/components/feed/NicheFeed.tsx", "src/components/feed/MediaCard.tsx", "src/components/feed/WatchMode.tsx"].map(read).join("\n");
-    assert.match(page, /rootMargin: "1500px 0px"/);
+    assert.ok(page.includes('rootMargin: dataSaver ? "600px 0px" : "1500px 0px"'), "1500px ahead; 600px with Data Saver");
     assert.match(page, /const PAGE_SIZE = 12;/);
     assert.match(page, /readFeed<OutlierCard>\(feedKey\(niche, "youtube"\)\)/);
     // Redesign Phase 2: skeleton cards take the final card shape (no layout jump)

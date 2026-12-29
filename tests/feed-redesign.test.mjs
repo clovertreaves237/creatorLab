@@ -33,11 +33,11 @@ test("Feed redesign (Phase 2)", async (t) => {
     assert.match(sql, /char_length\(curator_note\) <= 160/);
     assert.equal((sql.match(/using \(user_id = auth\.uid\(\)\) with check \(user_id = auth\.uid\(\)\)/g) || []).length, 2);
     assert.doesNotMatch(sql, /\bdrop table\b|\bupdate public\.videos\b|niche_id/i, "no stored data changed, no niche moved");
-    assert.match(read("src/app/api/outliers/route.ts"), /if \(first\.error && \/curator_note\|track\|column\/i\.test/, "works before the migration");
+    assert.match(["src/app/api/outliers/route.ts", "src/lib/outliers/server.ts"].map((f) => fs.readFileSync(f, "utf8")).join("\n"), /if \(first\.error && \/curator_note\|track\|column\/i\.test/, "works before the migration");
   });
 
   await t.test("4. Card order: thumbnail, title, creator, numbers, tags, why it's here, actions; staff actions in a menu", () => {
-    const order = ["<ThumbImage", "line-clamp-2 break-words text-title", "<Avatar", "{n} views", "TRACK_TONE[track]", "video.curator_note &&", 'variant="highlight"', '{t("Make my own version")}'].map((k) => card.indexOf(k));
+    const order = ["<ThumbImage", "line-clamp-2 text-title text-ink [overflow-wrap:anywhere]", "<Avatar", "{n} views", "TRACK_TONE[track]", "video.curator_note &&", 'variant="highlight"', '{t("Make my own version")}'].map((k) => card.indexOf(k));
     order.forEach((i, n) => assert.ok(i > 0 && (n === 0 || i > order[n - 1]), `order at ${n}`));
     assert.ok(card.includes("{p.canManage && ("), "Edit / Delete only for curators and admins");
     assert.ok(card.includes("<Menu"), "in the overflow menu");
@@ -47,7 +47,7 @@ test("Feed redesign (Phase 2)", async (t) => {
 
   await t.test("5. Watch mode: one player at a time, data saver, closes every way, mode remembered", () => {
     assert.ok(watch.includes("const play = isActive && (!dataSaver || tapped === video.id);"), "only the video on screen plays");
-    assert.ok(watch.includes("Boolean(conn?.saveData)"), "respects the phone's data saver");
+    assert.ok(read("src/lib/data-saver.ts").includes("Boolean(conn?.saveData)") && watch.includes("useDataSaver"), "respects the phone's data saver");
     assert.ok(watch.includes("snap-y snap-mandatory"));
     assert.ok(watch.includes("useDismiss(true, onClose)"), "Escape and Back");
     assert.ok(feed.includes('localStorage.setItem("creatorlab:view-mode", m);'));

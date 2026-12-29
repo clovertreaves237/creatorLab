@@ -191,3 +191,9 @@ Before testing: apply `supabase/migrations/20261213000001_comment_replies_edits.
 - [ ] Comment button on a card: bottom sheet on a phone (swipe down closes), side panel on a computer
 - [ ] Reply under a comment (no reply under a reply), edit own (shows "edited"), delete, report; the same text twice is refused
 - [ ] Another account's new comment appears within about 20 seconds without reloading
+
+## Redesign Phase 4: layout, speed, devices
+- [ ] `npm run check:layout` passes; `npm run check:speed` numbers recorded in CHANGES.md
+- [ ] Tablet / unfolded Fold: 2 columns; laptop: side panel with niche, Saved and track progress
+- [ ] Settings -> Data saver on: thumbnails lighter, Watch mode and the video window wait for a tap
+- [ ] No jump of the footer or the niche row while a page loads
