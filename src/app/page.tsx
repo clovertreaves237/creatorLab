@@ -124,7 +124,7 @@ export default function HomePage() {
               {t("9 TikTok and 9 YouTube creators in every niche, hand-picked by our curators against written criteria.")}
             </SketchCard>
             <SketchCard title={t("Fresh Topics")} icon={<Search className="h-6 w-6" />} delay={0.08}>
-              {t("Search any topic and get up to 10 results from the last 7 days, most recent first.")}
+              {t("Search any topic and get up to 10 real results from the last 24 hours to 30 days, most recent first.")}
             </SketchCard>
             <SketchCard title={t("Ready Scripts")} icon={<FileText className="h-6 w-6" />} delay={0.16}>
               {t("Ask the Creator Engine for a script of any length, from 15 seconds to 30 minutes, built from our written training rules.")}
@@ -210,7 +210,7 @@ export default function HomePage() {
                   `${pricing.freeScriptsPerDay === 1 ? "1 script" : `${pricing.freeScriptsPerDay} scripts`} every 24 hours`,
                   `Up to ${pricing.freeSoundsPerHour} background sounds an hour`,
                   "All live niches and curated creators",
-                  "7-day topic search and “Why this worked”",
+                  "Topic search (24 hours to 30 days) and “Why this worked”",
                 ].map((f) => (
                   <li key={f} className="flex gap-2.5">
                     <CheckMark />

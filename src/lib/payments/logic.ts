@@ -103,7 +103,7 @@ export function planCatalog(s: BillingSettings): PlanInfo[] {
         scriptsLine(s.dailyScriptLimit),
         `Up to ${s.creatorSoundsPerHour} background sounds an hour`,
         "All live niches and curated creators",
-        "7-day topic search and “Why this worked”",
+        "Topic search (24 hours to 30 days) and “Why this worked”",
         "Permanent, private script history",
       ],
     },

@@ -50,7 +50,7 @@ Key folders: `src/app` (pages + API), `src/components` (UI), `src/lib` (logic), 
 | **Shared video page (public)** | /niches/<niche>/v/<id> | `src/app/(main)/niches/[niche]/v/[id]`, `src/components/feed/PublicVideo.tsx`, `src/lib/videos/public.ts` | **New (redesign Phase 3)**: plays for signed-out visitors, link previews |
 | **Share a video** | Creators card and video window (Share) | `src/components/share/ShareButton.tsx`, `src/app/api/videos/[id]` (opens `/creators?niche=..&video=..`) | **New (2026-12-29)**; phone share menu or copied link |
 | Pen icon draft | Creators card | `src/app/api/video-draft` | Live; open to all |
-| Topic search (7 days) | /search, Creator Engine | `src/app/api/search`, `src/lib/search/niche-query.ts` | Live; every search anchored to the user's niche, off-niche results dropped (2026-12-05) |
+| Topic search (period filter: 24 h to 30 days, 7 by default) | /search (Topics tab), Creator Engine (7 days) | `src/app/api/search`, `src/lib/search/niche-query.ts` | Live; every search anchored to the user's niche, off-niche results dropped (2026-12-05) |
 | **Creator Engine chat** | /script-generator | `src/app/api/chats/**`, `src/lib/chat/*`, `src/components/engine/*` | **New (Phase 2)** |
 | Old one-shot script API | (no UI now) | `src/app/api/scripts/generate` | Kept for compatibility |
 | Background sound for a script | Creator Engine | `src/app/api/sound/compose`, `src/lib/sound` | Live |

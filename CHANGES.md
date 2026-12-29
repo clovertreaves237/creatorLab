@@ -21,6 +21,21 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-29: Topics (search) rebuilt: real data, a period filter (owner request)
+**Owner:** "restyle it to capture real data ... as for the seven days, we should have a filter there and not a static value."
+- **Period filter:** 24 hours, 3, 7 (default), 14 or 30 days (`SEARCH_PERIODS`, `?days=` on `/api/search` and in the page
+  address). YouTube's date limit, the web-search prompt, the filters and the cache all follow it; no fixed 7 days left.
+- **Real data only:** a web article without a real publish date is now left out (it used to be stamped with today's date
+  and shown as "Today"). Only YouTube videos and links Google Search actually returned. "Today / Yesterday / N days
+  ago" follow the calendar date shown next to them (`src/lib/search/dates.ts`; yesterday evening was "Today").
+- **Page restyled** (`src/app/(main)/search/page.tsx`): title Topics, one search box, chips for niche (when you have
+  several), period and source type, Newest first / By source, result cards with source, type, real date, title link
+  (new tab), snippet, "Use in Creator Engine" and "Copy snippet"; honest empty state with one tap to a longer period;
+  overclaiming copy removed ("verified African & global creator media"). Landing text and plan list updated.
+- Note shown today: articles, blogs and newsletters need Google Search in the Gemini plan; without it the page shows
+  real YouTube videos only.
+- Help Center topic "Topics" (English + French). `tests/topics-search.test.mjs` (5). `npm test` 298 / 298.
+
 ## 2026-12-29: UI redesign, Phase 5: docs, screenshots, What's new draft (local branch `ui-redesign`, not pushed)
 - **Screenshots** `docs/screenshots/<size>/<screen>.jpg`: 9 screens (niche picker, feed, comments, video window, Watch
   mode, Creator Engine, profile, Help, shared video signed out) at phone 390, Z Fold cover 344, Z Fold open 880, tablet

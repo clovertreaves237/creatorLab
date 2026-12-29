@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { searchTopics } from "@/lib/search/engine";
-import { SourceType } from "@/lib/types/search";
+import { DEFAULT_PERIOD, isSearchPeriod, SourceType } from "@/lib/types/search";
 import { requireRole } from "@/lib/auth/roles";
 import { takeToken } from "@/lib/http/rate-limit";
 
@@ -26,6 +26,9 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const query = (searchParams.get("q") || searchParams.get("topic") || "").slice(0, 200);
     const nicheId = (searchParams.get("niche") || "").slice(0, 64) || undefined;
+    // Owner 2026-12-29: the period is a filter (?days=1|3|7|14|30, 7 by default), not a fixed 7 days
+    const rawDays = searchParams.get("days");
+    const days = isSearchPeriod(rawDays) ? Number(rawDays) : DEFAULT_PERIOD;
     const rawType = searchParams.get("type") || "all";
     const filterType = (["all", "news", "blogs", "documentaries", "newsletters"].includes(rawType) ? rawType : "all") as SourceType | "all";
     const apiKey =
@@ -38,12 +41,14 @@ export async function GET(request: NextRequest) {
       nicheId,
       sourceType: filterType,
       apiKey: apiKey || undefined,
+      days,
     });
 
     return NextResponse.json({
       query,
       nicheId,
       filterType,
+      days,
       totalResults,
       groups,
       results,

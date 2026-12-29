@@ -79,6 +79,20 @@ export const HELP_ARTICLES: HelpArticle[] = [
     link: { label: "Open Creators", href: "/niches" },
   },
   {
+    id: "topics",
+    category: "videos",
+    title: "Topics: what is being published now",
+    summary: "Real, recent videos and articles about your niche, with their real dates.",
+    points: [
+      "Open Topics in the bottom bar (or the menu). Type a topic, or leave the box empty to see your niche's latest.",
+      "Choose the period: the last 24 hours, 3, 7, 14 or 30 days. If nothing came out in that period, one tap searches a longer one.",
+      "Filter by source: news, blogs, videos or newsletters. See the results newest first, or grouped by source.",
+      "Every result is real: YouTube videos, and web articles Google actually found. Each shows its real publish date and opens the original in a new tab.",
+      "Tap \"Use in Creator Engine\" to turn a result into a script. Your searches are not saved.",
+    ],
+    link: { label: "Open Topics", href: "/search" },
+  },
+  {
     id: "feed-watch",
     category: "videos",
     title: "Feed, Watch mode, Saved and tracks",

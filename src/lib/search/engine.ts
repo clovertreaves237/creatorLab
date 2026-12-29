@@ -1,10 +1,12 @@
-import { SearchResultItem, SourceGroup, SourceType } from "@/lib/types/search";
+import { DEFAULT_PERIOD, SearchResultItem, SourceGroup, SourceType } from "@/lib/types/search";
 import { youtubeKey } from "@/lib/youtube";
 import { getAiSettings, modelUrl } from "@/lib/ai/config";
 import { belongsToNiche, nicheQuery } from "./niche-query";
+import { relative } from "./dates";
 
 /**
- * Topic search: REAL results only, from the last 7 days. No invented articles.
+ * Topic search: REAL results only, from the chosen period (1, 3, 7, 14 or 30 days; 7 by default). No invented
+ * articles and no invented dates: a web result without a real publish date is left out.
  *
  * Sources:
  *  1. YouTube Data API (search, last 7 days): real recent videos -> "documentaries" (videos and explainers).
@@ -28,7 +30,7 @@ interface TopicSeed {
 }
 
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const CACHE_MS = 10 * 60 * 1000;
 const cache = new Map<string, { at: number; seeds: TopicSeed[]; notes: string[] }>();
 
@@ -37,16 +39,16 @@ const decode = (s: string) =>
   s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 
 /** Real recent videos from YouTube (100 quota units per search, cached 10 minutes). */
-async function searchYouTube(q: string): Promise<TopicSeed[]> {
+async function searchYouTube(q: string, days: number): Promise<TopicSeed[]> {
   const key = youtubeKey();
   if (!key) return [];
   const params = new URLSearchParams({
     part: "snippet",
     type: "video",
     q,
-    maxResults: "15",
+    maxResults: days > 7 ? "25" : "15",
     order: "relevance",
-    publishedAfter: new Date(Date.now() - WEEK_MS).toISOString(),
+    publishedAfter: new Date(Date.now() - days * DAY_MS).toISOString(),
     relevanceLanguage: "en",
     safeSearch: "moderate",
     key,
@@ -81,9 +83,10 @@ function typeOfSite(h: string): SourceType {
 }
 
 /** Real web articles through Gemini + Google Search grounding. Returns [] when the plan does not allow it. */
-async function searchWeb(q: string, apiKey: string): Promise<TopicSeed[]> {
+async function searchWeb(q: string, apiKey: string, days: number): Promise<TopicSeed[]> {
+  const span = days === 1 ? "the last 24 hours" : `the last ${days} days`;
   const prompt =
-    `Use Google Search to find up to 8 articles, blog posts or newsletter issues published in the last 7 days about: ${q}. ` +
+    `Use Google Search to find up to 8 articles, blog posts or newsletter issues published in ${span} about: ${q}. ` +
     `Answer ONLY with a JSON array: [{"title":"...","source":"publication name","url":"https://...","published":"YYYY-MM-DD","summary":"one or two sentences"}]. ` +
     `Use only pages you actually found in the search results. Never invent a link.`;
   const ai = await getAiSettings();
@@ -122,8 +125,10 @@ async function searchWeb(q: string, apiKey: string): Promise<TopicSeed[]> {
       const h = host(it.url);
       return [...grounded].some((g) => h === g || h.endsWith("." + g) || g.endsWith("." + h));
     })
+    // No real publish date = left out (never stamped with today's date)
+    .filter((it) => /^\d{4}-\d{2}-\d{2}/.test(it.published || "") && !Number.isNaN(new Date(it.published).getTime()))
     .map((it) => {
-      const published = /^\d{4}-\d{2}-\d{2}/.test(it.published || "") ? new Date(it.published).toISOString() : new Date().toISOString();
+      const published = new Date(it.published).toISOString();
       return {
         title: String(it.title),
         sourceName: String(it.source || host(it.url)),
@@ -134,11 +139,7 @@ async function searchWeb(q: string, apiKey: string): Promise<TopicSeed[]> {
         url: it.url,
       };
     })
-    .filter((s) => s.daysAgo <= 7);
-}
-
-function relative(days: number) {
-  return days === 0 ? "Today" : days === 1 ? "Yesterday" : `${days} days ago`;
+    .filter((s) => s.daysAgo <= days && new Date(s.publishedAt).getTime() <= Date.now() + DAY_MS);
 }
 
 export async function searchTopics(params: {
@@ -146,6 +147,8 @@ export async function searchTopics(params: {
   nicheId?: string;
   sourceType?: "all" | SourceType;
   apiKey?: string;
+  /** Period in days (1, 3, 7, 14, 30). */
+  days?: number;
 }): Promise<{
   results: SearchResultItem[];
   groups: SourceGroup[];
@@ -155,22 +158,23 @@ export async function searchTopics(params: {
   const typed = (params.query || "").trim();
   const nicheId = params.nicheId || "";
   const filterType = params.sourceType || "all";
+  const days = params.days || DEFAULT_PERIOD;
   // Always anchored to the niche: "Write a 60 second script on how I grow on TikTok" in Content Creation ->
   // "grow tiktok content creator|youtuber|tiktok creator"
   const { q, keywords } = nicheQuery(typed, nicheId);
 
-  const key = `${q}|${nicheId}`;
+  const key = `${q}|${nicheId}|${days}`;
   let entry = cache.get(key);
   if (!entry || Date.now() - entry.at > CACHE_MS) {
     const notes: string[] = [];
     const [yt, web] = await Promise.all([
-      searchYouTube(q).catch((e) => {
+      searchYouTube(q, days).catch((e) => {
         console.error("[search] YouTube:", e.message);
         notes.push("YouTube results are unavailable right now.");
         return [] as TopicSeed[];
       }),
       params.apiKey
-        ? searchWeb(q, params.apiKey).catch((e) => {
+        ? searchWeb(q, params.apiKey, days).catch((e) => {
             if (e.message === "web-search-not-in-plan") {
               notes.push("Articles, blogs and newsletters need Google Search in the Gemini plan. Showing recent YouTube videos only.");
             } else console.error("[search] web:", e.message);
@@ -190,7 +194,7 @@ export async function searchTopics(params: {
     if (seenTitles.has(titleKey)) return false;
     seenTitles.add(titleKey);
     if (!belongsToNiche(`${seed.title} ${seed.snippet} ${seed.sourceName}`, nicheId, keywords)) return false;
-    return seed.daysAgo <= 7;
+    return seed.daysAgo <= days;
   });
   matched.sort((a, b) => a.daysAgo - b.daysAgo);
   matched = matched.slice(0, 10);
@@ -201,7 +205,7 @@ export async function searchTopics(params: {
     sourceName: seed.sourceName,
     sourceType: seed.sourceType,
     publishDate: seed.publishedAt,
-    relativeTime: relative(seed.daysAgo),
+    relativeTime: relative(seed.publishedAt),
     // FR-27: short snippet only
     snippet: seed.snippet.length > 250 ? seed.snippet.slice(0, 247) + "..." : seed.snippet,
     url: seed.url,
