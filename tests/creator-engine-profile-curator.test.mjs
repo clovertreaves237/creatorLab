@@ -173,7 +173,7 @@ test("User Profile & Operations Dashboard: /profile page holds niches, history, 
 });
 
 test("Curator & Creators: TikTok direct link behind thumbnail vs YouTube platform frame", () => {
-  const creatorsPagePath = path.join(rootDir, "src", "app", "(main)", "creators", "page.tsx");
+  const creatorsPagePath = path.join(rootDir, "src", "components", "feed", "NicheFeed.tsx");
   const creatorsContent = fs.readFileSync(creatorsPagePath, "utf-8");
 
   // TikTok link opens in new tab; YouTube opens VideoModal

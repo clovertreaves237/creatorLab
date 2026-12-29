@@ -42,7 +42,7 @@ Key folders: `src/app` (pages + API), `src/components` (UI), `src/lib` (logic), 
 | Sign up / sign in (email, Google), email verification | /signup, /signin | `src/app/(auth)`, `src/app/(auth)/callback/route.ts` | Live + update (callback fix for preview) |
 | Onboarding questions + niches | /onboarding | `src/app/api/onboarding` | Live |
 | Niches (save / remove) | /niches | `src/app/(main)/niches` | Live |
-| Outlier cards per niche | /creators | `src/app/api/outliers`, `src/lib/outliers` | Update: **all cards open to everyone** (Phase 1) |
+| Outlier cards per niche | /niches/<niche> (old /creators links forward); niche picker /niches?change=1; header niche switcher | `src/app/api/outliers`, `src/lib/outliers` | Update: **all cards open to everyone** (Phase 1) |
 | Video window and player | Creators card (thumbnail, Watch on page) | `src/components/creators/VideoModal.tsx`, `YouTubePlayer.tsx`, `src/components/ui/useDismiss.ts` | Live; YouTube plays on the page (privacy player, inline on phones), notice when a channel blocks other sites; X, tap outside, Escape, Back close it |
 | "Why this worked" | Creators card | `src/app/api/video-analysis`, `src/lib/analysis` | Live; open to all; reads fall back to the user's access if the service key is rejected; each AI model capped (14 s) so a model that hangs is skipped; cache fills once the service key works |
 | **Video comments (tagged)** | Creators card (speech bubble + count), video window "Discussion"; Admin > Comments | `src/components/comments/VideoComments.tsx`, `src/app/api/videos/[id]/comments`, `src/app/api/comments/**`, `src/lib/comments/shared.ts`, migration 18 | **New (2026-12-29)**; waits for migration 18 |

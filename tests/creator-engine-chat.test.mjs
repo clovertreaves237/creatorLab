@@ -146,7 +146,9 @@ test("Creator Engine chat (Phase 2)", async (t) => {
     assert.match(read("src/app/api/chats/route.ts"), /\.eq\("niche_id", niche\)/, "each niche keeps its own chats");
     assert.match(read("src/app/api/my-niches/route.ts"), /isLiveNiche\(niche\)/);
     // No default niche: the Creators page follows the user's remembered or first saved niche
-    assert.match(read("src/app/(main)/creators/page.tsx"), /const remembered = readActiveNiche\(\);/);
+    // Redesign Phase 1: the feed remembers the niche on screen; /niches opens on the remembered niche
+    assert.ok(read("src/components/feed/NicheFeed.tsx").includes("if (savedLoaded && isSavedNiche) writeActiveNiche(currentNicheId);"));
+    assert.ok(read("src/lib/niches/landing.ts").includes("if (remembered && live.includes(remembered)) return remembered;"));
   });
 
   await t.test("9. Typing: native spellcheck, autocorrect, autocapitalize, suggestions", () => {

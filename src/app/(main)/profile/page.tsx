@@ -689,7 +689,7 @@ export default function ProfilePage() {
 
                   <div className="flex items-center gap-2 pt-3 border-t border-line">
                     <Link
-                      href={`/creators?niche=${niche.id}`}
+                      href={`/niches/${niche.id}`}
                       className="flex-1 py-2 px-3 rounded-xl bg-ink hover:bg-ink-soft text-white text-xs font-bold transition-all text-center flex items-center justify-center gap-1.5"
                     >
                       <span>{t("Open Creators")}</span>
@@ -731,7 +731,7 @@ export default function ProfilePage() {
               </p>
             </div>
             <Link
-              href="/creators"
+              href="/niches"
               className="px-3 py-1.5 rounded-xl bg-white border-2 border-ink text-xs text-accent hover:border-ink font-semibold transition-all"
             >
               {t("Browse 9x9 Creators")}
@@ -851,7 +851,7 @@ export default function ProfilePage() {
                         {c.platform === "youtube" ? "YouTube" : "TikTok"} · {getNicheById(c.niche_id)?.name}
                       </span>
                     </span>
-                    <Link href={`/creators?niche=${c.niche_id}`} className="sk-btn shrink-0 px-2.5 py-1 text-xs">
+                    <Link href={`/niches/${c.niche_id}`} className="sk-btn shrink-0 px-2.5 py-1 text-xs">
                       {t("View")}
                     </Link>
                   </li>

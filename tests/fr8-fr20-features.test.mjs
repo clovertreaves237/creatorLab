@@ -16,26 +16,31 @@ test("CreatorLab Functional Requirements: Niche Preferences (FR-8..12) & Creator
 
   // Test 2: FR-9 & FR-12 - Save and Remove Niche Preferences
   await t.test("2. FR-9 & FR-12: Save and Remove Niche Preferences in user_niches", () => {
-    const nichesPageSource = fs.readFileSync("src/app/(main)/niches/page.tsx", "utf8");
+    // Redesign Phase 1: the niche picker (first visit and "Change niche")
+    const nichesPageSource = fs.readFileSync("src/components/niches/NichePicker.tsx", "utf8");
     assert.match(nichesPageSource, /toggleSaveNiche/, "Must contain toggleSaveNiche function");
     assert.match(nichesPageSource, /\.from\("user_niches"\)[\s\S]*?\.insert/, "FR-9: Must insert into user_niches");
     assert.match(nichesPageSource, /\.from\("user_niches"\)[\s\S]*?\.delete/, "FR-12: Must delete from user_niches");
+    assert.match(nichesPageSource, /Keep at least one niche/, "FR-12: the last niche cannot be removed");
   });
 
-  // Test 3: FR-10 & FR-11 - Open Saved Niche and 1-Click Switcher
+  // Test 3: FR-10 & FR-11 - Open Saved Niche and 1-Click Switcher (redesign Phase 1: header switcher)
   await t.test("3. FR-10 & FR-11: Niche Switcher Without Losing Saved List", () => {
-    const creatorsPageSource = fs.readFileSync("src/app/(main)/creators/page.tsx", "utf8");
-    // Personalisation: the switcher lists only the niches the user chose (never every niche on one page)
-    assert.match(creatorsPageSource, /const myNiches = ALLOWED_NICHES\.filter\(\(n\) => savedNiches\.includes\(n\.id\)\)/, "Switcher is limited to the user's niches");
-    assert.match(creatorsPageSource, /myNiches\.map/, "Must render 1-click Niche Switcher tabs");
-    assert.match(creatorsPageSource, /savedNiches\.includes/, "Must indicate saved status on switcher pills");
-    assert.match(creatorsPageSource, /router\.push\(`\/creators\?niche=\$\{n\.id\}`\)/, "1-click navigation without losing state");
+    const page = fs.readFileSync("src/app/(main)/niches/page.tsx", "utf8");
+    const switcher = fs.readFileSync("src/components/niches/NicheSwitcher.tsx", "utf8");
+    // FR-10: /niches opens straight on a saved niche's feed; the picker only without one or on "Change niche"
+    assert.ok(page.includes("if (!changing && target) redirect(nicheFeedPath(target, video));"));
+    // FR-11: the header switcher lists only the user's own niches and goes to the feed in one tap
+    assert.ok(switcher.includes("const mine = ALLOWED_NICHES.filter((n) => saved.includes(n.id));"), "Switcher is limited to the user's niches");
+    assert.ok(switcher.includes("router.push(nicheFeedPath(id));"), "1-click navigation, no picker page in between");
+    assert.ok(switcher.includes('toast(t("Now viewing {niche}"'), "confirmation toast");
+    assert.match(fs.readFileSync("src/components/layout/Header.tsx", "utf8"), /<NicheSwitcher/);
   });
 
   // Test 4: FR-13 - Two Groups with 9 Creators Each
   await t.test("4. FR-13: Real curated creators in two groups (YouTube & TikTok), no hard-coded creators", () => {
     const creatorsSource = fs.readFileSync("src/lib/constants/creators.ts", "utf8");
-    const creatorsPageSource = fs.readFileSync("src/app/(main)/creators/page.tsx", "utf8");
+    const creatorsPageSource = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
 
     assert.doesNotMatch(creatorsSource, /YOUTUBE_CREATORS_RAW|TIKTOK_CREATORS_RAW|CURATOR_PROFILES/, "No invented creators or curators");
     // Creators come from the database, read on the server and filtered by plan (/api/outliers)
@@ -50,7 +55,7 @@ test("CreatorLab Functional Requirements: Niche Preferences (FR-8..12) & Creator
   // Test 5: FR-14 & FR-15 - Creator Card Metadata & Ranking Score
   await t.test("5. FR-14 & FR-15: Creator Metadata & Engagement Score Ranking", () => {
     const creatorsSource = fs.readFileSync("src/lib/constants/creators.ts", "utf8");
-    const creatorsPageSource = fs.readFileSync("src/app/(main)/creators/page.tsx", "utf8");
+    const creatorsPageSource = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
 
     // FR-14 fields
     assert.match(creatorsPageSource, /creator\.display_name/, "Must show display_name");
@@ -66,7 +71,7 @@ test("CreatorLab Functional Requirements: Niche Preferences (FR-8..12) & Creator
 
   // Test 6: FR-17 - Duration Filter Tabs
   await t.test("6. FR-17: Duration Tabs ('Last 14 days' TikTok, 'Last 30 days' YouTube, 'Best performing' both)", () => {
-    const creatorsPageSource = fs.readFileSync("src/app/(main)/creators/page.tsx", "utf8");
+    const creatorsPageSource = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
     assert.match(creatorsPageSource, /Best Performing \(FR-17\)/, "Best performing tab must exist");
     assert.match(creatorsPageSource, /Last 30 Days \(FR-17\)/, "YouTube Last 30 Days must exist");
     assert.match(creatorsPageSource, /Last 14 Days \(FR-17\)/, "TikTok Last 14 Days must exist");
@@ -88,7 +93,7 @@ test("CreatorLab Functional Requirements: Niche Preferences (FR-8..12) & Creator
   // Test 8: FR-20 - Platform Hidden Stat Handling
   await t.test("8. FR-20: 'Hidden' Stat Display When Platform Hides Metric", () => {
     const videoModalSource = fs.readFileSync("src/components/creators/VideoModal.tsx", "utf8");
-    const creatorsPageSource = fs.readFileSync("src/app/(main)/creators/page.tsx", "utf8");
+    const creatorsPageSource = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
 
     assert.match(videoModalSource, /video\.stats\.views !== null[\s\S]*?Hidden/, "Modal must display 'Hidden' when views are null");
     assert.match(videoModalSource, /video\.stats\.likes !== null[\s\S]*?Hidden/, "Modal must display 'Hidden' when likes are null");

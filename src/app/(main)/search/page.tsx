@@ -103,7 +103,7 @@ function SearchContent() {
           </Link>
           <span>/</span>
           <Link
-            href={`/creators?niche=${selectedNiche}`}
+            href={`/niches/${selectedNiche}`}
             className="hover:text-ink transition-colors"
           >
             {activeNiche.name} Creators

@@ -9,7 +9,7 @@ const sql = read("supabase/migrations/20261211000001_video_comments.sql");
 const thread = read("src/components/comments/VideoComments.tsx");
 const share = read("src/components/share/ShareButton.tsx");
 const modal = read("src/components/creators/VideoModal.tsx");
-const creators = read("src/app/(main)/creators/page.tsx");
+const creators = read("src/components/feed/NicheFeed.tsx");
 const postApi = read("src/app/api/videos/[id]/comments/route.ts");
 const oneApi = read("src/app/api/comments/[id]/route.ts");
 const videoApi = read("src/app/api/videos/[id]/route.ts");
@@ -31,7 +31,7 @@ test("Video comments and sharing", async (t) => {
   });
 
   await t.test("2. Share link opens the exact video on CreatorLab, never YouTube", () => {
-    assert.equal(C.videoShareUrl("https://creator-lab-beta.vercel.app/", "tech-news", "abc123XYZ_-"), "https://creator-lab-beta.vercel.app/creators?niche=tech-news&video=abc123XYZ_-");
+    assert.equal(C.videoShareUrl("https://creator-lab-beta.vercel.app/", "tech-news", "abc123XYZ_-"), "https://creator-lab-beta.vercel.app/niches/tech-news?video=abc123XYZ_-");
     assert.equal(C.isVideoId("dQw4w9WgXcQ"), true);
     assert.equal(C.isVideoId("7301234567890123456"), true);
     assert.equal(C.isVideoId("../etc"), false);
@@ -44,7 +44,8 @@ test("Video comments and sharing", async (t) => {
   await t.test("3. Shared links: the page opens that video, keeps it through niche redirects, and cleans the address on close", () => {
     assert.match(creators, /const sharedVideoId = searchParams\.get\("video"\);/);
     assert.match(creators, /fetch\(`\/api\/videos\/\$\{encodeURIComponent\(sharedVideoId\)\}`/);
-    assert.match(creators, /router\.replace\(`\/creators\?niche=\$\{first\}\$\{keepVideo\}`\)/);
+    assert.ok(read("src/app/(main)/creators/page.tsx").includes("redirect(nicheFeedPath(niche, video))"), "old /creators?niche=&video= links keep their video");
+    assert.ok(read("src/app/(main)/niches/page.tsx").includes("redirect(nicheFeedPath(target, video))"), "a video link without a niche opens on the user's niche");
     assert.match(creators, /q\.delete\("video"\);/);
     assert.match(creators, /nicheId=\{selectedVideo\?\.nicheId \|\| activeNiche\.id\}/, "comments follow the video's own niche");
     assert.match(videoApi, /requireRole\("user"\)/);

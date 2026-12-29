@@ -8,7 +8,7 @@ const player = read("src/components/creators/YouTubePlayer.tsx");
 const modal = read("src/components/creators/VideoModal.tsx");
 const analysis = read("src/components/creators/VideoAnalysisModal.tsx");
 const dismiss = read("src/components/ui/useDismiss.ts");
-const page = read("src/app/(main)/creators/page.tsx");
+const page = read("src/components/feed/NicheFeed.tsx");
 const insight = read("src/lib/analysis/insight-server.ts");
 const { FR } = await import("../src/lib/i18n/fr.ts");
 

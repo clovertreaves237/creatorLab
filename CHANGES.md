@@ -21,6 +21,31 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-29: UI redesign, Phase 1: niche flow (local branch `ui-redesign`, not pushed)
+**Brief:** pick a niche once, then go straight to content; a niche switcher in the header; no picker page in between.
+- **The feed moved to `/niches/<niche>`** (`src/app/(main)/niches/[niche]/page.tsx`, code in
+  `src/components/feed/NicheFeed.tsx`, moved from the Creators page with its history). `/creators?niche=..[&video=..]`
+  forwards there, so shared and bookmarked links keep working.
+- **`/niches`** (server page) goes straight to the user's niche: the one they viewed last (cookie
+  `creatorlab_niche`, set with the existing "active niche"), else their first saved niche. The picker shows only
+  without a saved niche or with `?change=1` ("Change niche"). Sign-in and the app home already land on `/niches`.
+- **Picker** `src/components/niches/NichePicker.tsx`: one screen, a description per niche, built from the design
+  system. Tap a niche: saved and opened. Change mode: open, add, or remove (X; one live niche always stays). The old
+  4-step wizard (features that do not exist) and the invented "9 TikTok / 9 YouTube creators" count are gone.
+- **Header switcher** `src/components/niches/NicheSwitcher.tsx`: a pill with the current niche (next to the logo
+  from 768px; its own slim row under the header on phone feed pages). Opens a floating card from the top (same panel
+  as the bell: X, outside, Escape, swipe, page change). Choosing a niche opens its feed with a "Now viewing ..." toast;
+  other live niches can be added from the list. `GET /api/my-niches` lists the saved niches. Header link "Niches" is
+  now "Videos". The tabs on the feed are gone.
+- **Deep link to a niche the user has not saved** shows it (no forced redirect) with "Add to my niches".
+- **Scroll position per niche** (this browser tab, `sessionStorage`); restored when coming back.
+- Group counts no longer show "(0)" while videos are still loading.
+- Links across the app point to `/niches/...`. Help topic "Switching niches" rewritten (English + French).
+- `tests/niche-flow.test.mjs` (6); FR-8..12 tests updated to the new flow. `npm test` 277 / 277; tsc, lint, build OK.
+  Journey checked in Chrome as the test account at 390 and 1440 px: `/niches` and `/` open the feed, an old
+  `/creators?niche=tech-news` link opens Tech News with "Add to my niches", the switcher opens and closes with Escape,
+  the picker opens a niche with the toast; no sideways scroll at 320, 344, 360, 390, 880, 1440.
+
 ## 2026-12-29: UI redesign, Phase 0: design system (local branch `ui-redesign`, not pushed)
 **Brief:** modern, premium, unique redesign in phases (audit first, stop after each phase). Owner decisions
 2026-12-29: no dark mode (three bright themes stay); only shared video links open for signed-out visitors; header

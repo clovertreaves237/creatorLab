@@ -24,7 +24,7 @@ const STEPS = [
     icon: PlayCircle,
     title: "Study the outliers",
     body: "Open a niche, then Creators. Switch between YouTube and TikTok, and tap a video to watch it right on the page.",
-    cta: { label: "Open Creators", href: "/creators" },
+    cta: { label: "Open Creators", href: "/niches" },
   },
   {
     icon: PenLine,

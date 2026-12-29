@@ -159,3 +159,12 @@ Before testing: apply `supabase/migrations/20261211000001_video_comments.sql` (t
 - [ ] Admin -> Comments: Reported (most reported first, with reasons), Hidden, Latest; Hide with a reason, Show again, Delete; Audit log has comment_hidden / comment_shown
 - [ ] Share on a phone opens the share menu (WhatsApp...); on a computer "Link copied"; the link opens the same video on CreatorLab, also for an account with other niches and after signing in; closing removes `video=` from the address
 - [ ] French: every new label is French after switching language; all three themes look right
+
+## Redesign Phase 1: niche flow
+- [ ] New account: after the setup questions the feed of the chosen niche opens (no picker in between)
+- [ ] Signed in: `/`, `/niches` and sign-in open the niche used last; the picker never shows by itself
+- [ ] Header pill (under the header on phones): lists my niches; choosing one opens its feed with "Now viewing ..."; another live niche can be added; X, outside, Escape and swipe close it
+- [ ] "Change niche": picker with my niches marked; open / add / remove (the last niche cannot be removed)
+- [ ] An old link `/creators?niche=tech-news` (niche not saved) opens Tech News with "Add to my niches"; adding works
+- [ ] Scroll down a niche, switch to another, switch back: same place
+- [ ] Shared video links still open the video; all three themes; no sideways scroll at 320 px

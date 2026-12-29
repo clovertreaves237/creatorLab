@@ -75,7 +75,7 @@ export default function OnboardingPage() {
         setError({ message: json.error || "Could not save your answers.", field: json.field });
         return;
       }
-      window.location.href = `/creators?niche=${json.niches?.[0] || "branding-marketing"}`;
+      window.location.href = json.niches?.[0] ? `/niches/${json.niches[0]}` : "/niches";
     } finally {
       setSaving(false);
     }

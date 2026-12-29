@@ -186,7 +186,7 @@ export default function CuratorPortalPage() {
     const id = params.get("editVideo");
     if (!id) return;
     const from = params.get("from");
-    if (from && from.startsWith("/creators")) setReturnTo(from);
+    if (from && (from.startsWith("/niches/") || from.startsWith("/creators"))) setReturnTo(from);
     (async () => {
       const { data, error } = await supabase
         .from("videos")
@@ -388,7 +388,7 @@ export default function CuratorPortalPage() {
 
           <div className="flex items-center gap-2">
             <Link
-              href="/creators"
+              href="/niches"
               className="px-3.5 py-1.5 rounded-xl bg-white border-2 border-ink hover:border-accent/50 text-xs font-semibold text-accent hover:text-ink transition-colors"
             >
               View Live Creators

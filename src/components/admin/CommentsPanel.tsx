@@ -101,7 +101,7 @@ export function CommentsPanel() {
                   <span>· {new Date(c.created_at).toLocaleString()}</span>
                   <span>
                     · on{" "}
-                    <Link href={`/creators?video=${encodeURIComponent(c.video_id)}`} className="text-accent underline underline-offset-2">
+                    <Link href={`/niches?video=${encodeURIComponent(c.video_id)}`} className="text-accent underline underline-offset-2">
                       {c.video?.title || c.video_id}
                     </Link>
                   </span>

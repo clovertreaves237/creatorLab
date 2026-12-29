@@ -23,6 +23,8 @@ export function writeActiveNiche(id: string) {
   } catch {
     /* private mode: ignore */
   }
+  // Also a cookie, so the server can open /niches straight on this niche (redesign Phase 1)
+  document.cookie = `creatorlab_niche=${encodeURIComponent(id)}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
 }
 
 /** Reads a newline-delimited JSON response, calling onEvent for each event. */

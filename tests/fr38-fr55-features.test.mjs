@@ -26,7 +26,7 @@ test("CreatorLab Requirements: Video Analysis (FR-38..43), Curator & Admin (FR-4
   // Test 2: FR-38 & FR-39 - 'Why this worked' Button & On-Demand Run
   // -------------------------------------------------------------
   await t.test("2. FR-38 & FR-39: 'Why this worked' button appears on each card, runs only on click", () => {
-    const creatorsPageSource = fs.readFileSync("src/app/(main)/creators/page.tsx", "utf8");
+    const creatorsPageSource = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
     const modalSource = fs.readFileSync("src/components/creators/VideoAnalysisModal.tsx", "utf8");
 
     // FR-38

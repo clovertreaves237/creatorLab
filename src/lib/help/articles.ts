@@ -53,10 +53,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: "switch-niche",
     category: "start",
     title: "Switching niches",
-    summary: "Your niches decide what you see. Add or remove them any time.",
+    summary: "Your niches decide what you see. Pick once, switch in one tap, add or remove any time.",
     points: [
-      "On the Niches page, tap the bookmark on a niche to add it to your niches, or tap it again to remove it.",
-      "In the Creator Engine, tap the niche name: choose \"Everywhere\" (Creators opens on it too) or \"Only here\", and add it to your niches if it is new.",
+      "You pick a niche once. After that, CreatorLab always opens straight on the videos of the niche you used last.",
+      "To switch, tap the niche name at the top of the page (under the header on phones) and choose another of your niches. You can add a new niche from the same list.",
+      "\"Change niche\" on the videos page opens the full list: open a niche, add one, or remove one with the X (at least one stays).",
+      "Each niche remembers where you were in its videos, so switching back brings you to the same place.",
+      "In the Creator Engine, tap the niche name: choose \"Everywhere\" (the videos open on it too) or \"Only here\", and add it to your niches if it is new.",
       "Each niche keeps its own chats. Switching hides the others; switching back brings them back.",
     ],
     link: { label: "Open Niches", href: "/niches" },
@@ -74,7 +77,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "A few creators only allow their video to play on YouTube itself. CreatorLab then says so and offers \"Open on YouTube (new tab)\"; CreatorLab stays open.",
       "Save creators to your favourites with the heart.",
     ],
-    link: { label: "Open Creators", href: "/creators" },
+    link: { label: "Open Creators", href: "/niches" },
   },
   {
     id: "why-this-worked",
@@ -109,7 +112,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "Delete your own comment any time. Report a comment that is off topic, spam or rude; the CreatorLab team checks reports and can hide comments.",
       "Tap Share on a card or in the video window. On a phone your share menu opens (WhatsApp, Telegram, SMS...); on a computer the link is copied. The link opens that exact video on CreatorLab, with its comments and \"Why this worked\".",
     ],
-    link: { label: "Open Creators", href: "/creators" },
+    link: { label: "Open Creators", href: "/niches" },
   },
   {
     id: "creator-engine",
@@ -248,16 +251,16 @@ export function startSuggestions(
   const niche = nicheName || t("your niche");
   const v = { niche };
   const byGoal: Record<string, { title: string; body: string; href: string }> = {
-    followers: { title: t("Grow your followers"), body: t("Watch the top 3 creators in {niche}, open \"Why this worked\", then ask the Creator Engine for 5 hook ideas.", v), href: "/creators" },
+    followers: { title: t("Grow your followers"), body: t("Watch the top 3 creators in {niche}, open \"Why this worked\", then ask the Creator Engine for 5 hook ideas.", v), href: "/niches" },
     customers: { title: t("Get more customers"), body: t("Ask the Creator Engine for a 30 second script that sells your product to people in your city, with a WhatsApp call to action."), href: "/script-generator" },
     brand: { title: t("Build your personal brand"), body: t("Ask for a 60 second \"my story\" script, then a series of 3 videos that show what you stand for."), href: "/script-generator" },
-    scripting: { title: t("Write better scripts"), body: t("Open \"Why this worked\" on 3 videos in {niche}, then use the pen icon to write your own version of one.", v), href: "/creators" },
+    scripting: { title: t("Write better scripts"), body: t("Open \"Why this worked\" on 3 videos in {niche}, then use the pen icon to write your own version of one.", v), href: "/niches" },
     monetize: { title: t("Make money from content"), body: t("Ask the Creator Engine how creators in {niche} make money, then for a script that presents your offer.", v), href: "/script-generator" },
   };
   const picks = goals.map((g) => byGoal[g]).filter(Boolean);
   if (picks.length) return picks.slice(0, 3);
   return [
-    { title: t("Start with the outliers"), body: t("Open Creators in {niche} and watch two top videos.", v), href: "/creators" },
+    { title: t("Start with the outliers"), body: t("Open Creators in {niche} and watch two top videos.", v), href: "/niches" },
     { title: t("Write your first script"), body: t("Use the pen icon on a video you like, or describe your idea in the Creator Engine."), href: "/script-generator" },
   ];
 }

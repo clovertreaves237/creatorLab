@@ -18,8 +18,9 @@ test("CreatorLab Requirements: Navbar (7-Day Removal), Topic Search (FR-21..27),
   // Test 2: FR-21 - Search Page Reachable from Creator and Niche Pages
   // -------------------------------------------------------------
   await t.test("2. FR-21: Search page reachable from creator page and niche page", () => {
-    const creatorsSource = fs.readFileSync("src/app/(main)/creators/page.tsx", "utf8");
-    const nichesSource = fs.readFileSync("src/app/(main)/niches/page.tsx", "utf8");
+    const creatorsSource = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
+    // Redesign Phase 1: the niche page IS the niche feed (/niches/<niche>)
+    const nichesSource = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
     const searchPageSource = fs.readFileSync("src/app/(main)/search/page.tsx", "utf8");
 
     assert.match(creatorsSource, /\/search\?niche=/, "Creator page must have direct link to /search with niche param");

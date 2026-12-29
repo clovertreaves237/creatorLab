@@ -31,7 +31,7 @@ test("Fast outlier feed", async (t) => {
   });
 
   await t.test("3. Page: prefetch 1500px ahead, cached instantly, skeletons, lazy sized thumbnails", () => {
-    const page = read("src/app/(main)/creators/page.tsx");
+    const page = read("src/components/feed/NicheFeed.tsx");
     assert.match(page, /rootMargin: "1500px 0px"/);
     assert.match(page, /const PAGE_SIZE = 12;/);
     assert.match(page, /readFeed<OutlierCard>\(feedKey\(niche, "youtube"\)\)/);

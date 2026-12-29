@@ -76,7 +76,7 @@ test("Free vs paid experience", async (t) => {
     assert.match(route, /createServiceClient\(\)/);
     // Payments paused (PAYMENTS_ENABLED off) unlocks everyone; with payments on, only paid plans unlock.
     assert.match(route, /const unlocked = !paymentsEnabled\(\) \|\| plan !== "free";/);
-    const page = read("src/app/(main)/creators/page.tsx");
+    const page = read("src/components/feed/NicheFeed.tsx");
     assert.match(page, /fetch\(`\/api\/outliers\?\$\{q\}`/);
     assert.doesNotMatch(page, /\.from\("creators"\)/, "creators page must not query the database directly");
     assert.match(page, /openUpgrade\("UPGRADE"\)/, "locked cards open the plan picker");
@@ -89,7 +89,7 @@ test("Free vs paid experience", async (t) => {
     assert.match(route, /source = "session";\s+result = await readNiche\(await createClient\(\), nicheId\)/);
     assert.match(route, /console\.error\("\[outliers\] service read failed:"/);
     assert.match(route, /"X-Outliers-Source": source/);
-    const page = read("src/app/(main)/creators/page.tsx");
+    const page = read("src/components/feed/NicheFeed.tsx");
     assert.match(page, /setOutliersError\(true\); \/\/ a real error, not "no creators"/);
     assert.match(page, /We couldn(&apos;|')t load the creators/);
     assert.match(read("src/lib/supabase/service.ts"), /SUPABASE_SERVICE_ROLE_KEY \|\| process\.env\.SUPABASE_SERVICE_KEY/);

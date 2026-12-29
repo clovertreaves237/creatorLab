@@ -15,7 +15,7 @@ test("Announcement panel explains itself", async (t) => {
   });
 
   await t.test("2. The link is picked from CreatorLab's pages (no hand-typed paths)", () => {
-    for (const page of ['"/creators"', '"/script-generator"', '"/help"']) assert.ok(panel.includes(`value: ${page}`), page);
+    for (const page of ['"/niches"', '"/script-generator"', '"/help"']) assert.ok(panel.includes(`value: ${page}`), page);
     assert.match(panel, /Another address\.\.\./);
   });
 

@@ -24,3 +24,14 @@ export async function POST(request: NextRequest) {
   }
   return NextResponse.json({ added: !existing, niche_id: niche });
 }
+
+/** GET /api/my-niches  the user's saved live niches (header niche switcher). */
+export async function GET() {
+  const gate = await requireRole("user");
+  if ("response" in gate) return gate.response;
+  const db = await createClient();
+  const { data, error } = await db.from("user_niches").select("niche_id").eq("user_id", gate.account.userId);
+  if (error) return NextResponse.json({ niches: [] });
+  const niches = ((data as { niche_id: string }[] | null) || []).map((r) => r.niche_id).filter((id) => isLiveNiche(id));
+  return NextResponse.json({ niches }, { headers: { "Cache-Control": "private, no-store" } });
+}

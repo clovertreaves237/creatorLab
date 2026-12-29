@@ -27,7 +27,7 @@ const audienceName = (a: string) => (a === "all" ? "Everyone" : a === "curators"
 /** Pages an announcement can open (picked from a list, so no one has to type a path). */
 const LINK_PAGES: { value: string; label: string }[] = [
   { value: "", label: "What's new page (default)" },
-  { value: "/creators", label: "Creators (outlier videos, Why this worked, pen icon)" },
+  { value: "/niches", label: "Videos (the user's niche feed: outlier videos, Why this worked, pen icon)" },
   { value: "/script-generator", label: "Creator Engine" },
   { value: "/niches", label: "Niches" },
   { value: "/search", label: "Topic search" },
@@ -166,7 +166,7 @@ export function AnnouncementsPanel() {
             {linkChoice === OTHER && (
               <label className="block text-xs font-bold text-ink">
                 Address
-                <input className="sk-input mt-1 w-full" value={link} maxLength={300} onChange={(e) => setLink(e.target.value)} placeholder="/creators or https://..." autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+                <input className="sk-input mt-1 w-full" value={link} maxLength={300} onChange={(e) => setLink(e.target.value)} placeholder="/niches or https://..." autoCapitalize="none" autoCorrect="off" spellCheck={false} />
                 <span className="font-normal text-pencil">A CreatorLab page starting with / (no spaces), or an https:// address.</span>
               </label>
             )}

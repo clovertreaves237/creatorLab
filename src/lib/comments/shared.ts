@@ -73,8 +73,7 @@ export const isVideoId = (v: unknown): v is string => typeof v === "string" && /
 
 /** The link people share: opens that exact video on CreatorLab (comments and "Why this worked" included). */
 export function videoShareUrl(origin: string, nicheId: string, videoId: string): string {
-  const q = new URLSearchParams({ niche: nicheId, video: videoId });
-  return `${origin.replace(/\/$/, "")}/creators?${q.toString()}`;
+  return `${origin.replace(/\/$/, "")}/niches/${encodeURIComponent(nicheId)}?video=${encodeURIComponent(videoId)}`;
 }
 
 /** Short "3 min ago" style time, English (the UI translates the units). */
