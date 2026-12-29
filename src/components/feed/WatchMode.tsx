@@ -11,6 +11,7 @@ import { YouTubePlayer, youtubeIdFromEmbed } from "@/components/creators/YouTube
 import { ThumbImage } from "@/components/creators/ThumbImage";
 import { ShareVideoButton } from "@/components/share/ShareButton";
 import { cn } from "@/lib/utils";
+import { tiktokIdFromEmbed, tiktokPlayerUrl } from "@/lib/video/tiktok";
 
 export interface WatchItem {
   video: VideoData;
@@ -137,7 +138,7 @@ export function WatchMode({
                 {play ? (
                   isTikTok ? (
                     <iframe
-                      src={`${video.embed_url}&autoplay=1`}
+                      src={tiktokPlayerUrl(tiktokIdFromEmbed(video.embed_url, video.id), { autoplay: true })}
                       title={video.title}
                       allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
                       allowFullScreen
@@ -202,6 +203,11 @@ export function WatchMode({
                   ))}
                 </div>
                 {video.curator_note && <p className="mt-1.5 line-clamp-2 font-serif text-small italic text-hl-yellow">{video.curator_note}</p>}
+                {isTikTok && video.video_url && (
+                  <a href={video.video_url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex min-h-[36px] items-center text-caption font-bold text-white underline underline-offset-4">
+                    {t("Not playing? Open on TikTok")}
+                  </a>
+                )}
               </div>
             </section>
           );

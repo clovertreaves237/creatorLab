@@ -13,6 +13,7 @@ import { ShareVideoButton } from "@/components/share/ShareButton";
 import { VideoComments } from "@/components/comments/VideoComments";
 import { Button, IconButton } from "@/components/ds";
 import { compactCount } from "@/lib/learning/tracks";
+import { tiktokIdFromEmbed, tiktokPlayerUrl } from "@/lib/video/tiktok";
 
 type UpNext = VideoData & { creatorName?: string };
 
@@ -92,7 +93,13 @@ export function VideoModal({ video, creatorName, nicheId, onClose, onCommentCoun
               <YouTubePlayer videoId={youtubeIdFromEmbed(video.embed_url, video.id)} title={video.title} thumbnailUrl={video.thumbnail_url} />
             ) : (
               /* TikTok Embed or video player */
-              <iframe src={video.embed_url} title={video.title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen className="h-full w-full border-0" />
+              <iframe
+                src={tiktokPlayerUrl(tiktokIdFromEmbed(video.embed_url, video.id), { autoplay: true })}
+                title={video.title}
+                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
             )}
           </div>
 
@@ -106,7 +113,7 @@ export function VideoModal({ video, creatorName, nicheId, onClose, onCommentCoun
             {video.short_description && <p className="mt-3 text-body leading-relaxed text-ink">{video.short_description}</p>}
             {!isYouTube && video.video_url && (
               <a href={video.video_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-small font-bold text-accent underline underline-offset-4">
-                {t("Open on TikTok")} <ExternalLink className="h-3.5 w-3.5" />
+                {t("Not playing? Open on TikTok")} <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
           </div>

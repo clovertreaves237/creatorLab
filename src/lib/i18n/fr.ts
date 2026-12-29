@@ -1260,4 +1260,5 @@ export const FR: Record<string, string> = {
   "A video you opened shows \"Watched\". When curators group videos into tracks (Hooks, Storytelling, Retention, Offers, Editing), the track chips show how many you watched, and a video's window suggests what is up next in its track.": "Une vidéo ouverte affiche « Vue ». Quand les curateurs regroupent les vidéos en parcours (Accroches, Narration, Rétention, Offres, Montage), les filtres de parcours montrent combien vous en avez vu, et la fenêtre d'une vidéo propose la suivante dans son parcours.",
   "\"Make my own version\" sends the video to the Creator Engine, which drafts an original idea from it.": "« Faire ma propre version » envoie la vidéo au Moteur Créateur, qui en tire une idée originale.",
   "With your phone's data saver on, videos in Watch mode only start when you tap them.": "Avec l'économiseur de données du téléphone, les vidéos du mode Regarder ne démarrent que si vous les touchez.",
+  "Not playing? Open on TikTok": "La vidéo ne démarre pas ? Ouvrir sur TikTok",
 };

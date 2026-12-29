@@ -6,6 +6,7 @@
  * Every other card is a placeholder that carries NOTHING but its rank and platform.
  */
 import type { CreatorData, VideoData } from "../constants/creators";
+import { tiktokPlayerUrl } from "../video/tiktok.ts";
 
 export interface LockedOutlier {
   locked: true;
@@ -40,7 +41,7 @@ export function mapCreatorRows(rows: any[], now: number = Date.now()): CreatorDa
         embed_url:
           v.platform === "youtube"
             ? `https://www.youtube-nocookie.com/embed/${v.video_id}`
-            : `https://www.tiktok.com/player/v1/${v.video_id}?music_info=1&description=1&rel=0`,
+            : tiktokPlayerUrl(v.video_id),
         is_best_performing: true,
         curator_note: typeof v.curator_note === "string" && v.curator_note.trim() ? v.curator_note.trim() : null,
         track: typeof v.track === "string" && v.track ? v.track : null,
