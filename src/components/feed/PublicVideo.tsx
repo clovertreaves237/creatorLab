@@ -34,7 +34,7 @@ export function PublicVideo({ video, creatorName, nicheId, platform, locked }: {
           video.thumbnail_url && <ThumbImage src={video.thumbnail_url} alt="" sizes="100vw" priority />
         ) : isTikTok ? (
           <iframe
-            src={tiktokPlayerUrl(tiktokIdFromEmbed(video.embed_url, video.id), { autoplay: true })}
+            src={tiktokPlayerUrl(tiktokIdFromEmbed(video.embed_url, video.id))}
             title={video.title}
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
             allowFullScreen

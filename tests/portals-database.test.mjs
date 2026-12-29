@@ -66,12 +66,12 @@ test("Portals walkthrough: database-backed, live, real data", async (t) => {
   await t.test("6. TikTok videos play on the page; favourites are saved on the account", () => {
     const page = ["src/components/feed/NicheFeed.tsx", "src/components/feed/MediaCard.tsx", "src/components/feed/WatchMode.tsx", "src/components/creators/VideoModal.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
     // TikTok embed URL is built where outlier cards are shaped (server side)
-    // TikTok's official embedded player (same address as TikTok's oEmbed), muted autoplay, never re-hosted
+    // TikTok's embedded player exactly as before the redesign (it played on the page). Owner 2026-12-29: the oEmbed
+    // extras (embed_from, muted autoplay) sent phones to TikTok instead, so they must not come back.
     assert.match(fs.readFileSync("src/lib/outliers/shape.ts", "utf8"), /tiktokPlayerUrl\(v\.video_id\)/);
     const tk = fs.readFileSync("src/lib/video/tiktok.ts", "utf8");
-    assert.match(tk, /https:\/\/www\.tiktok\.com\/player\/v1\//);
-    assert.match(tk, /embed_from: "oembed"/);
-    assert.match(tk, /q\.set\("muted", "1"\)/, "autoplay only works muted");
+    assert.ok(tk.includes("https://www.tiktok.com/player/v1/${encodeURIComponent(videoId)}?music_info=1&description=1&rel=0"));
+    assert.doesNotMatch(tk.split("*/").slice(1).join("*/"), /embed_from|autoplay|muted/, "no autoplay or oEmbed extras in the code");
     assert.match(fs.readFileSync("src/components/creators/VideoModal.tsx", "utf8"), /Not playing\? Open on TikTok/, "a way out if TikTok shows its app screen");
     assert.doesNotMatch(page, /localStorage\.setItem\("creatorlab_favorite_creators"/);
     assert.match(page, /\/api\/favorites/);

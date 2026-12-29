@@ -21,6 +21,11 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-29: TikTok plays on the page again (owner report)
+**Report:** "tiktok videos do not play on our site but are redirected to tiktok itself; before we started editing, it was playing."
+- Cause: Phase 3 switched the TikTok player to the oEmbed settings (embed_from=oembed, muted autoplay, extra controls). With them TikTok sent phones to TikTok instead of playing.
+- Fix: `src/lib/video/tiktok.ts` builds exactly the original address again (`/player/v1/<id>?music_info=1&description=1&rel=0`), no autoplay, in the video window, Watch mode and the shared page. "Not playing? Open on TikTok" stays. A test keeps the extras from coming back.
+
 ## 2026-12-29: UI redesign, Phase 3: linking, sharing, commenting (local branch `ui-redesign`, not pushed)
 **Owner:** make sure TikTok videos play on CreatorLab; proceed with Phase 3.
 - **TikTok playback:** the player now uses exactly the address TikTok's official embed code (oEmbed) gives

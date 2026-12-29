@@ -138,7 +138,7 @@ export function WatchMode({
                 {play ? (
                   isTikTok ? (
                     <iframe
-                      src={tiktokPlayerUrl(tiktokIdFromEmbed(video.embed_url, video.id), { autoplay: true })}
+                      src={tiktokPlayerUrl(tiktokIdFromEmbed(video.embed_url, video.id))}
                       title={video.title}
                       allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
                       allowFullScreen
