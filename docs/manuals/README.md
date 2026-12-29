@@ -1,15 +1,15 @@
 # CreatorLab documentation
 
 Start here. This page tells you **what to read for your role**, and gives the current state of the product at a glance.
-Last updated: 2026-12-29 (UI redesign, phases 0-5, on the local branch `ui-redesign`, not yet pushed).
+Last updated: 2026-12-29 (UI redesign released to the live site: app-like design, niche flow, feed and Watch mode, sharing and comments, Topics with a period filter).
 
 ## Current state at a glance
 
 | Area | State (2026-12-05) |
 |---|---|
-| Live site | https://creator-lab-beta.vercel.app, deployed from GitHub `main` (Vercel). **Runs the open-platform update** (released 2026-12-05): all six phases, language switch, managed FAQ, AI settings, header panel and video fixes. |
-| Work in progress | **UI redesign** on the local branch `ui-redesign` (design system, niche flow, feed and Watch mode, sharing and comments, devices and speed, screenshots). Not pushed: waits for the owner's approval. Screenshots of every screen at five device sizes: `docs/screenshots/`. Draft "What's new" entry: `docs/whats-new-redesign-draft.md`. Preview through a Cloudflare tunnel (see Developer setup). |
-| Database | One Supabase project (live). The update's migrations 10 to 15 are applied to it (additive, the live site keeps working); 16 (FAQ) applied 2026-12-03; 17 (AI settings) applied 2026-12-03. **18 (video comments, 2026-12-29) not yet applied**: until the owner pastes it, the video window says "Comments are being set up" and sharing works. |
+| Live site | https://creator-lab-beta.vercel.app, deployed from GitHub `main` (Vercel). **Runs the UI redesign** (released 2026-12-29) on top of the open-platform update. |
+| Work in progress | Small fixes go straight to `main` after the owner asks to push. Screenshots of every screen at five device sizes: `docs/screenshots/`. What's new draft to publish: `docs/whats-new-redesign-draft.md`. Preview through a Cloudflare tunnel (see Developer setup); TikTok may refuse to play on tunnel domains. |
+| Database | One Supabase project (live). Migrations up to 20 are applied (18 comments, 19 saved / watched / curator notes and tracks, 20 replies and edits: all 2026-12-29). |
 | Payments | Paused behind `PAYMENTS_ENABLED` (off). Code, tables and records kept. See `PAYMENTS_README.md`. |
 | Phases | 1 payments paused ✓ · 2 Creator Engine chat ✓ · 3 profile & personalization ✓ · 4 learning from usage ✓ · 5 Help Center & feedback ✓ · 6 update notifications + accent colours ✓ |
 | Known gaps | The server database key on Vercel may be wrong: Admin portal → Overview shows "Server database key: working" or how to fix it. Until it works, "Why this worked" is generated each time (not saved). Phone notifications need the push keys on Vercel (Overview says which are missing). Two YouTube videos can only play on YouTube itself. Details: [Project history](project-history.md#open-items). |

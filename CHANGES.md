@@ -21,6 +21,13 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-29: UI redesign released (owner: "push now to github")
+- The `ui-redesign` branch (phases 0-5, the owner review, TikTok player fix, Topics rebuild) merged into `main` and
+  pushed; Vercel deploys `main` to https://creator-lab-beta.vercel.app. Migrations 18, 19 and 20 were already applied on
+  live. No new environment variables are needed.
+- To check on the live site: TikTok videos play on the page (the test tunnel domain may have been refused by TikTok);
+  then publish the What's new draft (`docs/whats-new-redesign-draft.md`) from Admin -> Announcements.
+
 ## 2026-12-29: Topics (search) rebuilt: real data, a period filter (owner request)
 **Owner:** "restyle it to capture real data ... as for the seven days, we should have a filter there and not a static value."
 - **Period filter:** 24 hours, 3, 7 (default), 14 or 30 days (`SEARCH_PERIODS`, `?days=` on `/api/search` and in the page
@@ -36,7 +43,7 @@ Newest entries at the top of each section.
   real YouTube videos only.
 - Help Center topic "Topics" (English + French). `tests/topics-search.test.mjs` (5). `npm test` 298 / 298.
 
-## 2026-12-29: UI redesign, Phase 5: docs, screenshots, What's new draft (local branch `ui-redesign`, not pushed)
+## 2026-12-29: UI redesign, Phase 5: docs, screenshots, What's new draft (released 2026-12-29)
 - **Screenshots** `docs/screenshots/<size>/<screen>.jpg`: 9 screens (niche picker, feed, comments, video window, Watch
   mode, Creator Engine, profile, Help, shared video signed out) at phone 390, Z Fold cover 344, Z Fold open 880, tablet
   820 and desktop 1440, by `npm run screenshots` (`scripts/capture-screenshots.mjs`) with the test account. The
@@ -65,7 +72,7 @@ ran on live (all true).
   means a blank page).
 - `npm test` 292 / 292; build OK; checked at 390, 820 and 1440 px.
 
-## 2026-12-29: UI redesign, Phase 4: layout, speed, devices (local branch `ui-redesign`, not pushed)
+## 2026-12-29: UI redesign, Phase 4: layout, speed, devices (released 2026-12-29)
 - **Wider screens:** 1 column on phones, 2 from 768px (tablet 820, unfolded Z Fold 880), 2 + a side panel from 1280px
   (your niche, Change niche, this week's topics, Creator Engine, Saved count, progress bar per learning track), 3
   columns from 1536px, page up to 1280px wide. Folding / unfolding adapts live.
@@ -96,7 +103,7 @@ ran on live (all true).
 - Cause: Phase 3 switched the TikTok player to the oEmbed settings (embed_from=oembed, muted autoplay, extra controls). With them TikTok sent phones to TikTok instead of playing.
 - Fix: `src/lib/video/tiktok.ts` builds exactly the original address again (`/player/v1/<id>?music_info=1&description=1&rel=0`), no autoplay, in the video window, Watch mode and the shared page. "Not playing? Open on TikTok" stays. A test keeps the extras from coming back.
 
-## 2026-12-29: UI redesign, Phase 3: linking, sharing, commenting (local branch `ui-redesign`, not pushed)
+## 2026-12-29: UI redesign, Phase 3: linking, sharing, commenting (released 2026-12-29)
 **Owner:** make sure TikTok videos play on CreatorLab; proceed with Phase 3.
 - **TikTok playback:** the player now uses exactly the address TikTok's official embed code (oEmbed) gives
   (`src/lib/video/tiktok.ts`: embed_from=oembed, controls, progress bar, volume, fullscreen; muted autoplay, sound with
@@ -124,7 +131,7 @@ ran on live (all true).
   closing returns to `/niches/branding-marketing`; share menu (WhatsApp, Copy link, More options) and toast; comments
   as a 440 px side panel on desktop and a bottom sheet on a phone, Escape closes.
 
-## 2026-12-29: UI redesign, Phase 2: the feed (local branch `ui-redesign`, not pushed)
+## 2026-12-29: UI redesign, Phase 2: the feed (released 2026-12-29)
 **Owner:** "drop the name there" (no niche title twice on phones), restyle the setup screen, update manuals as we go.
 - **Video-first cards** `src/components/feed/MediaCard.tsx`: thumbnail (16:9 YouTube, 4:5 TikTok; platform badge with
   the rank, duration, "Watched"), title (2 lines), creator row (initials, name, followers with check date, curated
@@ -154,7 +161,7 @@ ran on live (all true).
   build OK. Chrome as the test account: 6 cards, video window opens / closes, Watch mode opens with one player, next
   video keeps one player, Escape closes; nothing past the edge at 320, 344, 360, 390, 880, 1440.
 
-## 2026-12-29: UI redesign, Phase 1: niche flow (local branch `ui-redesign`, not pushed)
+## 2026-12-29: UI redesign, Phase 1: niche flow (released 2026-12-29)
 **Brief:** pick a niche once, then go straight to content; a niche switcher in the header; no picker page in between.
 - **The feed moved to `/niches/<niche>`** (`src/app/(main)/niches/[niche]/page.tsx`, code in
   `src/components/feed/NicheFeed.tsx`, moved from the Creators page with its history). `/creators?niche=..[&video=..]`
@@ -179,7 +186,7 @@ ran on live (all true).
   `/creators?niche=tech-news` link opens Tech News with "Add to my niches", the switcher opens and closes with Escape,
   the picker opens a niche with the toast; no sideways scroll at 320, 344, 360, 390, 880, 1440.
 
-## 2026-12-29: UI redesign, Phase 0: design system (local branch `ui-redesign`, not pushed)
+## 2026-12-29: UI redesign, Phase 0: design system (released 2026-12-29)
 **Brief:** modern, premium, unique redesign in phases (audit first, stop after each phase). Owner decisions
 2026-12-29: no dark mode (three bright themes stay); only shared video links open for signed-out visitors; header
 panels stay floating cards from the top, content sheets (comments, Why this worked, share) are bottom sheets on phones

@@ -1,7 +1,7 @@
 # "What's new" draft: the new CreatorLab (NOT published)
 
 For the owner to publish in Admin portal -> Announcements. Fields match the form (title, description, link).
-Facts only; every feature below exists on the `ui-redesign` branch. Publish only after that branch is live.
+Facts only; every feature below is live since 2026-12-29 (redesign released). Publish when you are ready.
 
 ## English
 
