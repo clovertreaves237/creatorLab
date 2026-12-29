@@ -42,6 +42,8 @@ export function mapCreatorRows(rows: any[], now: number = Date.now()): CreatorDa
             ? `https://www.youtube-nocookie.com/embed/${v.video_id}`
             : `https://www.tiktok.com/player/v1/${v.video_id}?music_info=1&description=1&rel=0`,
         is_best_performing: true,
+        curator_note: typeof v.curator_note === "string" && v.curator_note.trim() ? v.curator_note.trim() : null,
+        track: typeof v.track === "string" && v.track ? v.track : null,
         days_ago: daysAgo,
         stats: {
           views: snap.views ?? null,

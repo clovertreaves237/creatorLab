@@ -174,13 +174,14 @@ test("User Profile & Operations Dashboard: /profile page holds niches, history, 
 
 test("Curator & Creators: TikTok direct link behind thumbnail vs YouTube platform frame", () => {
   const creatorsPagePath = path.join(rootDir, "src", "components", "feed", "NicheFeed.tsx");
-  const creatorsContent = fs.readFileSync(creatorsPagePath, "utf-8");
+  const creatorsContent = ["src/components/feed/NicheFeed.tsx", "src/components/feed/MediaCard.tsx", "src/components/feed/WatchMode.tsx", "src/components/creators/VideoModal.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
 
   // TikTok link opens in new tab; YouTube opens VideoModal
   assert.match(
     creatorsContent,
-    /activePlatform === "tiktok"[\s\S]*?window\.open[\s\S]*?_blank/,
-    "Clicking TikTok video must open creator's TikTok link in a new tab"
+    // Redesign Phase 2: TikTok videos play on CreatorLab; the video window links to TikTok in a new tab
+    /!isYouTube && video\.video_url[\s\S]*?href=\{video\.video_url\} target="_blank"/,
+    "A TikTok video can be opened on TikTok in a new tab"
   );
   assert.match(
     creatorsContent,

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { SourceTemplates } from "@/components/curator/SourceTemplates";
 import { recordUpload } from "@/lib/uploads/record";
 import { CreatorList, type ListCreator, type ListVideo } from "@/components/curator/CreatorList";
+import { TRACKS, TRACK_LABEL, TRACK_HINT } from "@/lib/learning/tracks";
 
 const CURATION_CRITERIA_OPTIONS = [
   "Consistent Posting (>=2 videos/week)",
@@ -60,6 +61,9 @@ export default function CuratorPortalPage() {
   const [videoId, setVideoId] = useState("");
   const [videoTitle, setVideoTitle] = useState("");
   const [videoDescription, setVideoDescription] = useState("");
+  // Learning layer (redesign Phase 2): "Why it's here" and the learning track
+  const [curatorNote, setCuratorNote] = useState("");
+  const [videoTrack, setVideoTrack] = useState("");
   const [publishDate, setPublishDate] = useState(new Date().toISOString().split("T")[0]);
   const [videoUrl, setVideoUrl] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
@@ -163,6 +167,20 @@ export default function CuratorPortalPage() {
     setVideoId(v.video_id);
     setVideoTitle(v.title);
     setVideoDescription(v.description_summary || "");
+    setCuratorNote("");
+    setVideoTrack("");
+    // The learning fields are read separately (they exist only after migration 19)
+    supabase
+      .from("videos")
+      .select("curator_note, track")
+      .eq("video_id", v.video_id)
+      .maybeSingle()
+      .then(({ data }: { data: any }) => {
+        if (data) {
+          setCuratorNote(data.curator_note || "");
+          setVideoTrack(data.track || "");
+        }
+      });
     setThumbnailUrl(v.thumbnail_url || "");
     setDurationSeconds(v.duration_seconds > 0 ? String(v.duration_seconds) : "");
     setPublishDate(String(v.published_at).slice(0, 10));
@@ -331,6 +349,8 @@ export default function CuratorPortalPage() {
           platform: videoPlatform,
           title: videoTitle,
           description: videoDescription,
+          curator_note: curatorNote,
+          track: videoTrack,
           publish_date: publishDate,
           video_url: videoUrl,
           thumbnail_url: thumbnailUrl || (videoPlatform === "youtube" ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : undefined),
@@ -350,6 +370,8 @@ export default function CuratorPortalPage() {
       setVideoId("");
       setVideoTitle("");
       setVideoDescription("");
+      setCuratorNote("");
+      setVideoTrack("");
       setVideoUrl("");
       setThumbnailUrl("");
       setViews("");
@@ -699,6 +721,39 @@ export default function CuratorPortalPage() {
                   </label>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Learning layer: shown on the video card and used for "Up next in this track". Nothing shows until filled. */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="curator-note" className="text-xs font-bold text-ink block mb-2">Why it&apos;s here (one line, shown on the card)</label>
+              <input
+                id="curator-note"
+                value={curatorNote}
+                onChange={(e) => setCuratorNote(e.target.value.slice(0, 160))}
+                maxLength={160}
+                placeholder="e.g. Opens with the result, then shows the steps. Copy the first 3 seconds."
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-ink text-ink text-xs focus:outline-none focus:border-accent"
+              />
+              <p className="mt-1 text-[11px] text-pencil">{curatorNote.length} / 160. Write what to learn from it, in your own words.</p>
+            </div>
+            <div>
+              <label htmlFor="video-track" className="text-xs font-bold text-ink block mb-2">Learning track</label>
+              <select
+                id="video-track"
+                value={videoTrack}
+                onChange={(e) => setVideoTrack(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-ink text-ink text-xs focus:outline-none focus:border-accent"
+              >
+                <option value="">No track</option>
+                {TRACKS.map((tr) => (
+                  <option key={tr} value={tr}>
+                    {TRACK_LABEL[tr]}: {TRACK_HINT[tr]}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-[11px] text-pencil">Videos in the same track are suggested as &quot;Up next&quot;.</p>
             </div>
           </div>
 

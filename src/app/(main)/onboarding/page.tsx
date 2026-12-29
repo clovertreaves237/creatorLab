@@ -5,6 +5,10 @@ import { Check, Lock } from "lucide-react";
 import { ALLOWED_NICHES, isLiveNiche } from "@/lib/constants/niches";
 import { ONBOARDING_OPTIONS } from "@/lib/constants/onboarding";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { Button } from "@/components/ds";
+
+/** Inputs in the design-system style (redesign) */
+const INPUT = "h-11 w-full rounded-control border-2 border-ink/80 bg-white px-3.5 text-body text-ink placeholder:text-pencil-light hover:border-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/40";
 
 type Option = { value: string; label: string; hint?: string };
 
@@ -82,12 +86,12 @@ export default function OnboardingPage() {
   };
 
   const fieldError = (field: string) =>
-    error?.field === field ? <p className="mt-2 text-sm text-red-700">{error.message}</p> : null;
+    error?.field === field ? <p role="alert" className="mt-2 text-small font-semibold text-danger">{t(error.message)}</p> : null;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 sm:px-8 py-12 sm:py-16">
       <span className="sk-pill mb-6">{t("Account setup")}</span>
-      <h1 className="text-4xl sm:text-5xl">
+      <h1 className="text-h1 sm:text-display">
         {lang === "fr" ? "Parlez-nous de " : "Tell us about "}<span className="hl-yellow">{t("you.")}</span>
       </h1>
       <p className="mt-4 text-lg text-pencil">
@@ -99,7 +103,7 @@ export default function OnboardingPage() {
           <div className="flex max-w-sm items-center gap-2">
             <span className="text-lg text-pencil">@</span>
             <input
-              className="sk-input"
+              className={INPUT}
               value={username}
               onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ""))}
               placeholder={t("your_name")}
@@ -131,15 +135,15 @@ export default function OnboardingPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             <label className="block text-sm font-bold text-ink">
               {t("Country")}
-              <input className="sk-input mt-2" value={country} onChange={(e) => setCountry(e.target.value)} maxLength={60} />
+              <input className={`${INPUT} mt-2`} value={country} onChange={(e) => setCountry(e.target.value)} maxLength={60} />
             </label>
             <label className="block text-sm font-bold text-ink">
               {t("City")}
-              <input className="sk-input mt-2" value={city} onChange={(e) => setCity(e.target.value)} placeholder={t("Buea, Douala…")} maxLength={60} />
+              <input className={`${INPUT} mt-2`} value={city} onChange={(e) => setCity(e.target.value)} placeholder={t("Buea, Douala…")} maxLength={60} />
             </label>
             <label className="block text-sm font-bold text-ink">
               {t("Language")}
-              <select className="sk-input mt-2" value={language} onChange={(e) => setLanguage(e.target.value)}>
+              <select className={`${INPUT} mt-2`} value={language} onChange={(e) => setLanguage(e.target.value)}>
                 {ONBOARDING_OPTIONS.language.map((o) => (
                   <option key={o.value} value={o.value}>
                     {t(o.label)}
@@ -166,12 +170,12 @@ export default function OnboardingPage() {
                   aria-pressed={on}
                   disabled={comingSoon}
                   onClick={() => toggle(niches, niche.id, setNiches)}
-                  className={`flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-colors ${
+                  className={`flex min-h-[88px] items-start gap-3 rounded-card border-2 p-4 text-left shadow-e1 transition-colors duration-1 ${
                     comingSoon
-                      ? "cursor-not-allowed border-dashed border-line bg-paper text-pencil-light"
+                      ? "cursor-not-allowed border-dashed border-line bg-paper text-pencil-light shadow-none"
                       : on
                       ? "border-ink bg-ink text-white"
-                      : "border-ink bg-white text-ink hover:bg-paper-deep"
+                      : "border-line bg-white text-ink hover:border-ink"
                   }`}
                 >
                   <span
@@ -182,7 +186,7 @@ export default function OnboardingPage() {
                     {comingSoon ? <Lock className="h-3 w-3" /> : on ? <Check className="h-3.5 w-3.5" /> : null}
                   </span>
                   <span>
-                    <span className="block font-bold">{niche.name}</span>
+                    <span className="block text-title">{tx(niche.name)}</span>
                     <span className={`block text-sm ${on ? "text-white/75" : comingSoon ? "text-pencil-light" : "text-pencil"}`}>
                       {comingSoon ? t("Coming soon") : tx(niche.description)}
                     </span>
@@ -194,11 +198,11 @@ export default function OnboardingPage() {
           {fieldError("niches")}
         </Question>
 
-        {error && !error.field && <p className="text-sm text-red-700">{error.message}</p>}
+        {error && !error.field && <p role="alert" className="text-small font-semibold text-danger">{t(error.message)}</p>}
         <div className="flex flex-wrap items-center gap-4 border-t border-line pt-8">
-          <button type="submit" disabled={saving || !loaded} className="sk-btn-ink px-8 py-3.5 text-base">
+          <Button type="submit" variant="primary" size="lg" loading={saving} disabled={!loaded}>
             {saving ? t("Saving…") : t("Finish setup")}
-          </button>
+          </Button>
           <p className="text-sm text-pencil">{t("You can change these later in your profile.")}</p>
         </div>
       </form>
@@ -210,11 +214,11 @@ function Question({ n, title, hint, children }: { n: number; title: string; hint
 
   return (
     <fieldset>
-      <legend className="mb-1 text-xl font-extrabold text-ink">
+      <legend className="mb-1 text-h3 text-ink">
         <span className="mr-2 text-pencil-light tabular-nums">{n}.</span>
         {title}
       </legend>
-      {hint && <p className="mb-4 text-sm text-pencil">{hint}</p>}
+      {hint && <p className="mb-4 text-small text-pencil">{hint}</p>}
       {!hint && <div className="mb-4" />}
       {children}
     </fieldset>
@@ -233,7 +237,7 @@ function ChoiceGrid({ options, selected, onPick }: { options: readonly Option[];
             key={o.value}
             aria-pressed={on}
             onClick={() => onPick(o.value)}
-            className={`rounded-xl border-2 border-ink p-4 text-left transition-colors ${on ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
+            className={`min-h-[64px] rounded-card border-2 p-4 text-left transition-colors duration-1 ${on ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink"}`}
           >
             <span className="block font-bold">{o.label}</span>
             {o.hint && <span className={`block text-sm ${on ? "text-white/75" : "text-pencil"}`}>{t(o.hint)}</span>}
@@ -256,7 +260,7 @@ function ChipGroup({ options, selected, onToggle }: { options: readonly Option[]
             key={o.value}
             aria-pressed={on}
             onClick={() => onToggle(o.value)}
-            className={`rounded-full border-2 border-ink px-4 py-2 text-sm font-semibold transition-colors ${on ? "bg-ink text-white" : "bg-white text-ink hover:bg-paper-deep"}`}
+            className={`min-h-[44px] rounded-full border-2 px-4 text-small font-bold transition-colors duration-1 ${on ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink"}`}
           >
             {t(o.label)}
           </button>

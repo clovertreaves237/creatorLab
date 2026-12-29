@@ -31,13 +31,16 @@ test("Fast outlier feed", async (t) => {
   });
 
   await t.test("3. Page: prefetch 1500px ahead, cached instantly, skeletons, lazy sized thumbnails", () => {
-    const page = read("src/components/feed/NicheFeed.tsx");
+    const page = ["src/components/feed/NicheFeed.tsx", "src/components/feed/MediaCard.tsx", "src/components/feed/WatchMode.tsx"].map(read).join("\n");
     assert.match(page, /rootMargin: "1500px 0px"/);
     assert.match(page, /const PAGE_SIZE = 12;/);
     assert.match(page, /readFeed<OutlierCard>\(feedKey\(niche, "youtube"\)\)/);
-    assert.match(page, /key=\{`skeleton-\$\{i\}`\} aria-hidden className="h-\[520px\]/);
+    // Redesign Phase 2: skeleton cards take the final card shape (no layout jump)
+    assert.ok(page.includes("<MediaCardSkeleton key={`skeleton-${i}`} />"));
+    assert.ok(page.includes('<Card aria-hidden className="overflow-hidden">'));
     assert.match(page, /contentVisibility: "auto"/);
-    assert.match(page, /<ThumbImage[\s\S]{0,400}priority=\{rankIndex === 0\}/);
+    assert.ok(page.includes("priority: rankIndex === 0"), "first card's thumbnail loads first");
+    assert.match(page, /<ThumbImage[\s\S]{0,200}priority=\{p\.priority\}/);
     assert.doesNotMatch(page, /<img\s+src=\{mainVideo\.thumbnail_url\}/, "no full-size main thumbnails");
     const thumb = read("src/components/creators/ThumbImage.tsx");
     assert.match(thumb, /loading=\{priority \? "eager" : "lazy"\}/);

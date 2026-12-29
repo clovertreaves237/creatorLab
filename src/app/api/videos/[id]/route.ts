@@ -10,12 +10,15 @@ import { isVideoId } from "@/lib/comments/shared";
 
 export const dynamic = "force-dynamic";
 
-const SELECT = `id, niche_id, platform, display_name, handle, profile_url, followers, followers_checked_on, criteria_checked, curated_by, curated_on,
-  videos!inner ( video_id, platform, title, description_summary, published_at, duration_seconds, thumbnail_url, video_url,
+const selectFor = (learning: boolean) => `id, niche_id, platform, display_name, handle, profile_url, followers, followers_checked_on, criteria_checked, curated_by, curated_on,
+  videos!inner ( video_id, platform, title, description_summary, published_at, duration_seconds, thumbnail_url, video_url,${learning ? " curator_note, track," : ""}
            video_snapshots ( views, likes, comments, snapshot_at ) )`;
 
-function readVideo(db: SupabaseClient, videoId: string) {
-  return db.from("creators").select(SELECT).eq("active", true).eq("videos.video_id", videoId).limit(1);
+async function readVideo(db: SupabaseClient, videoId: string) {
+  const run = (learning: boolean) => db.from("creators").select(selectFor(learning)).eq("active", true).eq("videos.video_id", videoId).limit(1);
+  const first = await run(true);
+  if (first.error && /curator_note|track|column/i.test(first.error.message)) return run(false);
+  return first;
 }
 
 /**

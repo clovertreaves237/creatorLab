@@ -64,7 +64,7 @@ test("Portals walkthrough: database-backed, live, real data", async (t) => {
   });
 
   await t.test("6. TikTok videos play on the page; favourites are saved on the account", () => {
-    const page = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
+    const page = ["src/components/feed/NicheFeed.tsx", "src/components/feed/MediaCard.tsx", "src/components/feed/WatchMode.tsx", "src/components/creators/VideoModal.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
     // TikTok embed URL is built where outlier cards are shaped (server side)
     assert.match(fs.readFileSync("src/lib/outliers/shape.ts", "utf8"), /tiktok\.com\/player\/v1\//);
     assert.doesNotMatch(page, /localStorage\.setItem\("creatorlab_favorite_creators"/);

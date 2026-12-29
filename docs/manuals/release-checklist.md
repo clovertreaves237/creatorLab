@@ -168,3 +168,15 @@ Before testing: apply `supabase/migrations/20261211000001_video_comments.sql` (t
 - [ ] An old link `/creators?niche=tech-news` (niche not saved) opens Tech News with "Add to my niches"; adding works
 - [ ] Scroll down a niche, switch to another, switch back: same place
 - [ ] Shared video links still open the video; all three themes; no sideways scroll at 320 px
+
+## Redesign Phase 2: the feed
+Before testing: apply `supabase/migrations/20261212000001_learning_layer_saved_watched.sql` (four `true`).
+- [ ] Cards: thumbnail, title, creator (followers with check date), numbers like 4.1M, tags +N, actions in one row, "Make my own version"; nothing cut or past the edge at 320 px
+- [ ] No niche title on phones; title + "Change niche" from tablet width
+- [ ] Chips: YouTube / TikTok counts, Saved (after migration), track chips only when curators set tracks; Best / 30 days
+- [ ] Save a video: toast, Saved chip lists it, reload keeps it; opening a video marks it Watched
+- [ ] Curator: video form has "Why it's here" and "Learning track"; after saving, the card shows the note and the track chip appears; Up next in this track in the video window
+- [ ] Curator "..." menu: Edit opens the form; Delete asks first
+- [ ] Watch: one video per screen, swipe / arrow keys, only one plays, rail buttons work, comments open in a sheet, X / Escape / Back close; the mode is remembered
+- [ ] Data saver on (phone): Watch mode waits for a tap
+- [ ] New account setup screen: new styles, finishes into the feed

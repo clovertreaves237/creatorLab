@@ -11,12 +11,17 @@ import { lockOutliers, mapCreatorRows } from "@/lib/outliers/shape";
 
 export const dynamic = "force-dynamic";
 
-const SELECT = `id, niche_id, platform, display_name, handle, profile_url, followers, followers_checked_on, criteria_checked, curated_by, curated_on,
-  videos ( video_id, platform, title, description_summary, published_at, duration_seconds, thumbnail_url, video_url,
+const selectFor = (learning: boolean) => `id, niche_id, platform, display_name, handle, profile_url, followers, followers_checked_on, criteria_checked, curated_by, curated_on,
+  videos ( video_id, platform, title, description_summary, published_at, duration_seconds, thumbnail_url, video_url,${learning ? " curator_note, track," : ""}
            video_snapshots ( views, likes, comments, snapshot_at ) )`;
 
-function readNiche(db: SupabaseClient, nicheId: string) {
-  return db.from("creators").select(SELECT).eq("niche_id", nicheId).eq("active", true).order("curated_on", { ascending: false });
+/** Reads a niche with the learning layer (migration 19); before that migration, without it (same cards, no notes). */
+async function readNiche(db: SupabaseClient, nicheId: string) {
+  const run = (learning: boolean) =>
+    db.from("creators").select(selectFor(learning)).eq("niche_id", nicheId).eq("active", true).order("curated_on", { ascending: false });
+  const first = await run(true);
+  if (first.error && /curator_note|track|column/i.test(first.error.message)) return run(false);
+  return first;
 }
 
 /**

@@ -21,6 +21,36 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-29: UI redesign, Phase 2: the feed (local branch `ui-redesign`, not pushed)
+**Owner:** "drop the name there" (no niche title twice on phones), restyle the setup screen, update manuals as we go.
+- **Video-first cards** `src/components/feed/MediaCard.tsx`: thumbnail (16:9 YouTube, 4:5 TikTok; platform badge with
+  the rank, duration, "Watched"), title (2 lines), creator row (initials, name, followers with check date, curated
+  mark, favourite heart), short numbers (4.1M views, 21.3K; "Views hidden" never 0), up to 2 tags + "+N", the curator's
+  "Why it's here", one action row (Why this worked, Save, Comment with count, Share) and a quiet "Make my own version"
+  (the pen flow). Curator / admin Edit and Delete moved to a "..." menu; delete asks in a window. "More from <creator>"
+  is a small horizontal row. One column on phones, 2 from 768px, 3 from 1280px. Skeletons have the card's shape.
+- **Sticky filters** under the header: YouTube / TikTok (FR-13, with counts), Saved, and one chip per learning track
+  that has videos ("Hooks 2/5" = watched / total); Best performing / last 30 (14) days (FR-17); Feed / Watch switch.
+  Phones get short labels so the controls fit.
+- **Watch mode** `src/components/feed/WatchMode.tsx`: full screen, one video per screen with snap scrolling (arrow
+  keys on computers); only the video on screen has a player (official YouTube / TikTok), so one plays at a time and
+  it stops off screen; next thumbnail loaded ahead; Data Saver (phone setting) = tap to play; right rail (Save, Comment
+  in a sheet, Share, Why this worked, Make my own version), bottom strip (creator, title, track, note); X / Escape /
+  Back close it. The mode is remembered on the device.
+- **Video window** restyled: Save and Share in the top bar, one row of numbers (no boxes in boxes), "Why it's here",
+  "Up next in this track", "Open on TikTok", footer Why this worked + Make my own version.
+- **Learning layer (migration 19, `20261212000001_learning_layer_saved_watched.sql`, additive):** `videos.curator_note`
+  (max 160) and `videos.track` (hook, storytelling, retention, offers, editing), filled by curators in the video form
+  (new fields "Why it's here" and "Learning track"); `saved_videos` and `watched_videos` (owner only) behind
+  `/api/library`. Before the migration everything works: notes, tracks and Save simply stay hidden.
+  **Owner action: paste migration 19 in the Supabase SQL Editor.**
+- No niche title on phones (the header switcher names it). Setup screen restyled (lighter outlines until chosen,
+  design-system inputs and button, niche cards like the picker, error colour token).
+- Help Center topic "Feed, Watch mode, Saved and tracks" (English + French).
+- `tests/feed-redesign.test.mjs` (7); feed tests now read the feed + card files. `npm test` 285 / 285; tsc, lint,
+  build OK. Chrome as the test account: 6 cards, video window opens / closes, Watch mode opens with one player, next
+  video keeps one player, Escape closes; nothing past the edge at 320, 344, 360, 390, 880, 1440.
+
 ## 2026-12-29: UI redesign, Phase 1: niche flow (local branch `ui-redesign`, not pushed)
 **Brief:** pick a niche once, then go straight to content; a niche switcher in the header; no picker page in between.
 - **The feed moved to `/niches/<niche>`** (`src/app/(main)/niches/[niche]/page.tsx`, code in

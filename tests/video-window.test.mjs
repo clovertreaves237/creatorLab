@@ -8,7 +8,7 @@ const player = read("src/components/creators/YouTubePlayer.tsx");
 const modal = read("src/components/creators/VideoModal.tsx");
 const analysis = read("src/components/creators/VideoAnalysisModal.tsx");
 const dismiss = read("src/components/ui/useDismiss.ts");
-const page = read("src/components/feed/NicheFeed.tsx");
+const page = ["src/components/feed/NicheFeed.tsx", "src/components/feed/MediaCard.tsx", "src/components/feed/WatchMode.tsx"].map(read).join("\n");
 const insight = read("src/lib/analysis/insight-server.ts");
 const { FR } = await import("../src/lib/i18n/fr.ts");
 
@@ -44,7 +44,7 @@ test("Video window and video buttons", async (t) => {
 
   await t.test("5. Both 'draft from this video' buttons open the same Creator Engine draft", () => {
     assert.match(modal, /\/script-generator\?fromVideo=\$\{encodeURIComponent\(video\.id\)\}/);
-    assert.match(page, /\/script-generator\?fromVideo=\$\{encodeURIComponent\(mainVideo\.id\)\}/);
+    assert.match(page, /\/script-generator\?fromVideo=\$\{encodeURIComponent\(video\.id\)\}/, "card and watch mode: Make my own version");
     assert.doesNotMatch(modal, /script-generator\?topic=/);
   });
 });

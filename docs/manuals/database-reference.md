@@ -30,6 +30,7 @@ that need it work). Re-check with the CHECK query at the end of each file.
 | `20261209000001_faqs.sql` | `faqs` (managed FAQ, English + French, placement, check date) + audit trigger; 15 starting answers | ✓ 2026-12-03 |
 | `20261208000001_catch_up_atomic_limit_analysis_cache.sql` | catch-up: atomic script limit functions (from 7) + `video_analyses` cache (9); not 7's read lock | ✓ 2026-12-03 |
 | `20261207000001_announcements_push.sql` | announcements, push_subscriptions, publish/stats/push functions, profiles.ui_accent (Phase 6) | ✓ 2026-12-03 |
+| `20261212000001_learning_layer_saved_watched.sql` | `videos.curator_note`, `videos.track`; `saved_videos`, `watched_videos` (owner only) | **✗ not yet applied** (owner pastes it; until then notes, tracks and Save stay hidden) |
 | `20261211000001_video_comments.sql` | `video_comments`, `video_comment_reports`; `can_comment_on_video()`, `video_comment_thread()`, `video_comment_counts()`, `moderate_video_comment()` (tagged comments on videos) | **✗ not yet applied** (owner pastes it; until then the thread says "Comments are being set up") |
 
 Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (curated creators).
@@ -49,6 +50,7 @@ Seed data: `supabase/seed.sql` (niches), `supabase/seed/real_creators_*.sql` (cu
 | `curated_examples` | review queue + approved library (anonymized; status pending / approved / rejected) | everyone signed in reads approved; admins read all and review through functions; author columns never readable |
 | `feedback` | bug reports, ideas, questions, praise, help-topic votes, script thumbs-down reasons; status and team reply | users send and read their own; admins read all and reply through `respond_feedback` |
 | `faqs` | Landing page and Help Center questions and answers (English, optional French), where they show, order, published, last checked | everyone (also signed out) reads published ones; admins add/edit/delete; changes audited by trigger |
+| `saved_videos`, `watched_videos` | a user's saved videos; the first time a user opened a video (watched state, track progress) | owner only (read, add, remove) |
 | `video_comments` | tagged comments on curated videos (tag hook / structure / try / question, 2-500 characters, hidden_at / hidden_by / hidden_reason) | signed-in users read visible ones (author and staff also see hidden); users who saved the video's niche post their own (staff always); author or staff delete; staff hide/show only through `moderate_video_comment` (audited) |
 | `video_comment_reports` | one report per user per comment (reason off_topic / spam / rude / other) | users report others' comments; staff read all, reporters read their own; cleared when staff show a comment again |
 | `announcements` | "What's new" entries (title, description, link, audience, reach, push counts) | everyone signed in reads; admins publish through `publish_announcement` |

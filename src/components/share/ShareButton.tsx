@@ -5,6 +5,7 @@ import { Check, Share2 } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { track } from "@/lib/activity/track";
 import { videoShareUrl } from "@/lib/comments/shared";
+import { cn } from "@/lib/utils";
 
 interface ShareVideoButtonProps {
   videoId: string;
@@ -80,8 +81,8 @@ export function ShareVideoButton({ videoId, nicheId, title, creatorName, variant
         title={t("Share this video")}
         className={
           variant === "icon"
-            ? `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white text-ink transition-colors hover:bg-paper ${className}`
-            : `inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-ink bg-white px-4 text-xs font-bold text-ink transition-colors hover:bg-paper ${className}`
+            ? cn("inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white text-ink transition-colors hover:bg-paper", className)
+            : cn("inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-ink bg-white px-4 text-xs font-bold text-ink transition-colors hover:bg-paper", className)
         }
       >
         {copied ? <Check className="h-3.5 w-3.5 text-score" strokeWidth={3} /> : <Share2 className="h-3.5 w-3.5" />}

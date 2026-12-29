@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 import { parseYouTubeId, fetchYouTubeVideos, youtubeKey } from "@/lib/youtube";
+import { isTrack } from "@/lib/learning/tracks";
 
 /**
  * FR-45: Curators shall be able to enter video data: title, description, publish date, URL, views, likes, comments, and check date.
@@ -90,12 +91,16 @@ export async function POST(request: NextRequest) {
       video_url: String(video_url).trim(),
     };
 
-    // Upsert video record
-    const { data: videoData, error: videoError } = await db
-      .from("videos")
-      .upsert(videoPayload)
-      .select()
-      .single();
+    // Learning layer (migration 19): "Why it's here" (max 160) and the learning track. Empty = cleared.
+    const learning: Record<string, string | null> = {};
+    if ("curator_note" in body) learning.curator_note = typeof body.curator_note === "string" && body.curator_note.trim() ? body.curator_note.trim().slice(0, 160) : null;
+    if ("track" in body) learning.track = isTrack(body.track) ? body.track : null;
+
+    // Upsert video record (without the learning fields if migration 19 is not applied yet)
+    let { data: videoData, error: videoError } = await db.from("videos").upsert({ ...videoPayload, ...learning }).select().single();
+    if (videoError && Object.keys(learning).length && /curator_note|track|column/i.test(videoError.message)) {
+      ({ data: videoData, error: videoError } = await db.from("videos").upsert(videoPayload).select().single());
+    }
 
     if (videoError) throw videoError;
 

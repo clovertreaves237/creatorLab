@@ -40,22 +40,23 @@ test("CreatorLab Functional Requirements: Niche Preferences (FR-8..12) & Creator
   // Test 4: FR-13 - Two Groups with 9 Creators Each
   await t.test("4. FR-13: Real curated creators in two groups (YouTube & TikTok), no hard-coded creators", () => {
     const creatorsSource = fs.readFileSync("src/lib/constants/creators.ts", "utf8");
-    const creatorsPageSource = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
+    const creatorsPageSource = ["src/components/feed/NicheFeed.tsx", "src/components/feed/MediaCard.tsx", "src/components/feed/WatchMode.tsx", "src/components/creators/VideoModal.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
 
     assert.doesNotMatch(creatorsSource, /YOUTUBE_CREATORS_RAW|TIKTOK_CREATORS_RAW|CURATOR_PROFILES/, "No invented creators or curators");
     // Creators come from the database, read on the server and filtered by plan (/api/outliers)
     assert.match(fs.readFileSync("src/app/api/outliers/route.ts", "utf8"), /\.from\("creators"\)/, "Creators come from the database");
     assert.match(creatorsPageSource, /fetch\(`\/api\/outliers\?\$\{q\}`/, "Creators page loads them from the server route");
     assert.doesNotMatch(creatorsPageSource, /getCuratedCreatorsForNiche/, "No baseline/demo creators merged in");
-    assert.match(creatorsPageSource, /YouTube Group \((\{youtubeTotal\}|\{count\}\)", \{ count: youtubeTotal)/, "YouTube group count visible (all cards in the niche)");
-    assert.match(creatorsPageSource, /TikTok Group \((\{tiktokTotal\}|\{count\}\)", \{ count: tiktokTotal)/, "TikTok group count visible (all cards in the niche)");
+    // Redesign Phase 2: the two groups are filter chips with their counts (all cards in the niche)
+    assert.ok(creatorsPageSource.includes('{ value: "youtube", label: "YouTube", count: feeds.youtube ? youtubeTotal : undefined }'), "YouTube group count visible");
+    assert.ok(creatorsPageSource.includes('{ value: "tiktok", label: "TikTok", count: feeds.tiktok ? tiktokTotal : undefined }'), "TikTok group count visible");
     assert.ok(fs.existsSync("scripts/build-creators-seed.cjs"), "Source-list importer exists");
   });
 
   // Test 5: FR-14 & FR-15 - Creator Card Metadata & Ranking Score
   await t.test("5. FR-14 & FR-15: Creator Metadata & Engagement Score Ranking", () => {
     const creatorsSource = fs.readFileSync("src/lib/constants/creators.ts", "utf8");
-    const creatorsPageSource = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
+    const creatorsPageSource = ["src/components/feed/NicheFeed.tsx", "src/components/feed/MediaCard.tsx", "src/components/feed/WatchMode.tsx", "src/components/creators/VideoModal.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
 
     // FR-14 fields
     assert.match(creatorsPageSource, /creator\.display_name/, "Must show display_name");
@@ -71,7 +72,7 @@ test("CreatorLab Functional Requirements: Niche Preferences (FR-8..12) & Creator
 
   // Test 6: FR-17 - Duration Filter Tabs
   await t.test("6. FR-17: Duration Tabs ('Last 14 days' TikTok, 'Last 30 days' YouTube, 'Best performing' both)", () => {
-    const creatorsPageSource = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
+    const creatorsPageSource = ["src/components/feed/NicheFeed.tsx", "src/components/feed/MediaCard.tsx", "src/components/feed/WatchMode.tsx", "src/components/creators/VideoModal.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
     assert.match(creatorsPageSource, /Best Performing \(FR-17\)/, "Best performing tab must exist");
     assert.match(creatorsPageSource, /Last 30 Days \(FR-17\)/, "YouTube Last 30 Days must exist");
     assert.match(creatorsPageSource, /Last 14 Days \(FR-17\)/, "TikTok Last 14 Days must exist");
@@ -93,7 +94,7 @@ test("CreatorLab Functional Requirements: Niche Preferences (FR-8..12) & Creator
   // Test 8: FR-20 - Platform Hidden Stat Handling
   await t.test("8. FR-20: 'Hidden' Stat Display When Platform Hides Metric", () => {
     const videoModalSource = fs.readFileSync("src/components/creators/VideoModal.tsx", "utf8");
-    const creatorsPageSource = fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8");
+    const creatorsPageSource = ["src/components/feed/NicheFeed.tsx", "src/components/feed/MediaCard.tsx", "src/components/feed/WatchMode.tsx", "src/components/creators/VideoModal.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
 
     assert.match(videoModalSource, /video\.stats\.views !== null[\s\S]*?Hidden/, "Modal must display 'Hidden' when views are null");
     assert.match(videoModalSource, /video\.stats\.likes !== null[\s\S]*?Hidden/, "Modal must display 'Hidden' when likes are null");

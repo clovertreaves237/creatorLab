@@ -20,6 +20,10 @@ export interface VideoData {
   embed_url: string;
   is_best_performing: boolean;
   days_ago: number;
+  /** "Why it's here": one line by a curator (migration 19). Null = not written yet, nothing is shown. */
+  curator_note?: string | null;
+  /** Learning track (hook, storytelling, retention, offers, editing). Null = in no track. */
+  track?: string | null;
   stats: {
     views: number | null; // null = 'Hidden' (FR-20)
     likes: number | null; // null = 'Hidden' (FR-20)
