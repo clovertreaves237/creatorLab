@@ -21,6 +21,26 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-29: UI redesign, Phase 0: design system (local branch `ui-redesign`, not pushed)
+**Brief:** modern, premium, unique redesign in phases (audit first, stop after each phase). Owner decisions
+2026-12-29: no dark mode (three bright themes stay); only shared video links open for signed-out visitors; header
+panels stay floating cards from the top, content sheets (comments, Why this worked, share) are bottom sheets on phones
+and side panels on desktop; a test account in `.env.local` for screenshots.
+- **Tokens**, per theme in `src/app/themes.css`: radii (`--r-control`, `--r-card`, `--r-media`; Clay rounder, Signal
+  sharper), two neutral shadows, motion (`--dur-1` 140 ms, `--dur-2` 220 ms, `--ease-out`), a `danger` colour.
+  Tailwind: type scale `text-caption` 12 to `text-display` 48, `rounded-control/card/media`, `shadow-e1/e2`,
+  `duration-1/2`, `ease-out`. `cn()` knows the new type names.
+- **Components** `src/components/ds`: Button / IconButton / buttonClass, Card, Badge, Avatar, Input / Textarea / Field,
+  Segmented, Chips, Modal, Sheet (bottom sheet with swipe-down on phones, side panel from 768px), Menu (overflow),
+  Toast (`useToast`, provider in the root layout), Skeleton, EmptyState. Windows and sheets close with X, tap outside,
+  Escape and Back, trap focus and return it. Reduced motion turns animation and transitions off site-wide.
+- **Gallery** `/design-system` (local and preview builds only; 404 on the live site): every component, demo text only.
+- **Rules:** `CLAUDE.md` rewritten for the refined system; new `docs/manuals/design-system.md`.
+- **Fix:** on phones under 420px the "TEST" badge ran into the settings icon; it is a small yellow dot there.
+- Nothing on existing pages changes look yet (they adopt the components in Phases 1-2).
+- `tests/design-system.test.mjs` (6). `npm test` 270 / 270; tsc and lint clean; build OK; gallery checked in all three
+  themes at 320, 344, 390, 880 and 1440 px (no sideways scroll; the sheet closes with Escape).
+
 ## 2026-12-29: comments and sharing on videos (owner: "sharing, commenting should be made easy", keep users on what helps them)
 **Owner choices:** comments on creator videos first; **tagged** comments; readable by everyone signed in, posting for
 people in the video's niche, reports + curator/admin moderation; share a video so it opens **inside CreatorLab**.

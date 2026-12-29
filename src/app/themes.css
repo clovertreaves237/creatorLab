@@ -26,12 +26,28 @@
   --c-accent: 37 99 235;
   --c-accent-hover: 29 78 216;
   --c-score: 21 128 61;
+  --c-danger: 185 28 28;
   --c-hl-yellow: 254 240 138;
   --c-hl-sky: 186 230 253;
   --c-hl-pink: 251 207 232;
   --c-hl-mint: 187 247 208;
   --c-hl-peach: 254 215 170;
   --c-hl-tape: 253 224 71;
+}
+
+/* -------------------------------------------------- DESIGN TOKENS (2026-12 redesign)
+   Shape, depth and motion for the new components (src/components/ds). Every theme may override them;
+   page structure never changes. Shadows are neutral ink only (no colour, no glow). */
+:root {
+  --r-control: 10px;   /* buttons, inputs, chips that are not pills */
+  --r-card: 16px;      /* cards, sheets, windows */
+  --r-media: 12px;     /* thumbnails and players */
+  --shadow-1: 0 1px 2px rgb(var(--c-ink) / 0.06), 0 1px 3px rgb(var(--c-ink) / 0.04);
+  --shadow-2: 0 12px 32px -12px rgb(var(--c-ink) / 0.28), 0 2px 6px rgb(var(--c-ink) / 0.06);
+  --dur-1: 140ms;      /* hover, press, small state changes */
+  --dur-2: 220ms;      /* sheets, windows, toasts */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
 }
 
 /* ------------------------------------------------------------------ 2. STUDIO CLAY */
@@ -47,6 +63,7 @@
   --c-accent: 194 65 12;
   --c-accent-hover: 154 52 18;
   --c-score: 63 125 88;
+  --c-danger: 168 40 28;
   --c-hl-yellow: 253 231 176;
   --c-hl-sky: 215 233 228;
   --c-hl-pink: 246 211 199;
@@ -54,6 +71,9 @@
   --c-hl-peach: 249 210 180;
   --c-hl-tape: 245 201 120;
   --grid-alpha: 0;
+  --r-control: 14px;
+  --r-card: 22px;
+  --r-media: 16px;
 }
 
 /* ------------------------------------------------------------------ 3. SIGNAL GRID */
@@ -69,6 +89,7 @@
   --c-accent: 4 120 87;
   --c-accent-hover: 6 95 70;
   --c-score: 21 128 61;
+  --c-danger: 190 18 50;
   --c-hl-yellow: 236 252 160;
   --c-hl-sky: 207 239 255;
   --c-hl-pink: 255 214 224;
@@ -77,6 +98,13 @@
   --c-hl-tape: 225 250 120;
   --grid-size: 24px;
   --grid-alpha: 0.055;
+  --r-control: 4px;
+  --r-card: 6px;
+  --r-media: 4px;
+  --shadow-1: 0 0 0 1px rgb(var(--c-line));
+  --shadow-2: 0 14px 30px -14px rgb(var(--c-ink) / 0.35);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
 }
 
 /* Cards and inputs use the theme's card colour */

@@ -15,13 +15,18 @@ export function PreviewBadge() {
   const preview = useIsPreview();
   if (!preview) return null;
   const build = process.env.NEXT_PUBLIC_BUILD_ID || "";
+  const title = build ? `Test version, code ${build}. Not the live site.` : "Test version. Not the live site.";
   return (
-    <span
-      className="ml-2 inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-2 border-ink bg-hl-yellow px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-ink"
-      title={build ? `Test version, code ${build}. Not the live site.` : "Test version. Not the live site."}
-    >
-      Test{build && <span className="hidden sm:inline">{` · ${build}`}</span>}
-    </span>
+    <>
+      {/* Phones under 420px: the header has no room for the word (it ran into the settings icon), so a yellow dot */}
+      <span role="img" aria-label={title} title={title} className="ml-1.5 inline-block h-3 w-3 shrink-0 rounded-full border-2 border-ink bg-hl-yellow max-[339px]:hidden min-[420px]:hidden" />
+      <span
+        className="ml-2 hidden shrink-0 items-center whitespace-nowrap rounded-full border-2 border-ink bg-hl-yellow px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-ink min-[420px]:inline-flex"
+        title={title}
+      >
+        Test{build && <span className="hidden sm:inline">{` · ${build}`}</span>}
+      </span>
+    </>
   );
 }
 

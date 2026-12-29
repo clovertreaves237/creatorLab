@@ -391,3 +391,13 @@ html {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Redesign motion (src/components/ds): short, subtle, off for reduced motion ---------- */
+@keyframes ds-rise { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ds-slide-left { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ds-rise { animation: ds-rise var(--dur-2) var(--ease-out) both; }
+.ds-slide-left { animation: ds-slide-left var(--dur-2) var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) {
+  .ds-rise, .ds-slide-left { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}

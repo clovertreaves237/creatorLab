@@ -12,6 +12,7 @@ import { Suspense } from "react";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme/themes";
 import { siteUrl } from "@/lib/site-url";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
+import { ToastProvider } from "@/components/ds/Toast";
 import { getLang } from "@/lib/i18n/server";
 
 const sans = Archivo({
@@ -70,6 +71,7 @@ export default async function RootLayout({
       </head>
       <body className="flex flex-col min-h-screen">
         <LanguageProvider initialLang={lang}>
+        <ToastProvider>
         <HandDrawnFilters />
         <Suspense fallback={null}>
           <ActivityTracker />
@@ -80,6 +82,7 @@ export default async function RootLayout({
         {/* Phase 5: feedback window and first-time tour, available on every page */}
         <FeedbackDialog />
         <FirstRunTour />
+        </ToastProvider>
         </LanguageProvider>
       </body>
     </html>
