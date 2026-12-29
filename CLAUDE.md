@@ -5,7 +5,7 @@ highlighter, one blue accent and bold confident outlines, but calmer, more spaci
 consistent radii and shadows. Three bright site themes, chosen in the navbar settings (`src/app/themes.css`,
 `src/lib/theme/themes.ts`): **Sketchbook** (default), **Studio Clay**, **Signal Grid**. No dark mode. Themes change
 colours, type, shape and motion only, never page structure. Check new pages in every theme
-(gallery: `/design-system`, local and preview builds only). Full guide: `docs/manuals/design-system.md`.
+(gallery: `/design-system`, localhost only). Full guide: `docs/manuals/design-system.md`.
 
 ## Build from these, don't invent new styles
 - **Components** (`src/components/ds`, import from `@/components/ds`) for all new and redesigned UI:

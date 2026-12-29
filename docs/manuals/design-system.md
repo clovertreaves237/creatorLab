@@ -1,7 +1,7 @@
 # CreatorLab design system
 
 The rules and building blocks for every screen. Started in the 2026-12 redesign (Phase 0). Short version: `CLAUDE.md`.
-Live gallery: `/design-system` on a local or preview build (hidden on the live site).
+Gallery: `/design-system`, a team reference sheet with demo text, opens only on localhost (404 everywhere else). It is not a user page.
 
 ## Identity
 

@@ -34,7 +34,7 @@ and side panels on desktop; a test account in `.env.local` for screenshots.
   Segmented, Chips, Modal, Sheet (bottom sheet with swipe-down on phones, side panel from 768px), Menu (overflow),
   Toast (`useToast`, provider in the root layout), Skeleton, EmptyState. Windows and sheets close with X, tap outside,
   Escape and Back, trap focus and return it. Reduced motion turns animation and transitions off site-wide.
-- **Gallery** `/design-system` (local and preview builds only; 404 on the live site): every component, demo text only.
+- **Gallery** `/design-system`: a team reference sheet (demo text), opens only on localhost; 404 on the live site, previews and test links.
 - **Rules:** `CLAUDE.md` rewritten for the refined system; new `docs/manuals/design-system.md`.
 - **Fix:** on phones under 420px the "TEST" badge ran into the settings icon; it is a small yellow dot there.
 - Nothing on existing pages changes look yet (they adopt the components in Phases 1-2).

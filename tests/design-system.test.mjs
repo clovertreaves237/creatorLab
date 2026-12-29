@@ -53,7 +53,10 @@ test("Design system (Phase 0)", async (t) => {
     assert.doesNotMatch(all, /\b(red|amber|green|blue|gray|slate|zinc)-\d{2,3}\b/, "no stock palette colours");
   });
 
-  await t.test("6. The gallery never ships to the live site", () => {
-    assert.match(read("src/app/design-system/page.tsx"), /if \(process\.env\.VERCEL_ENV === "production"\) notFound\(\);/);
+  await t.test("6. The gallery is a team reference: localhost only, 404 on the live site, previews and test links", () => {
+    const page = read("src/app/design-system/page.tsx");
+    assert.ok(page.includes('if (process.env.VERCEL_ENV === "production" || !isLocalHost(host)) notFound();'));
+    assert.ok(page.includes('h === "localhost" || h === "127.0.0.1"'));
+    assert.doesNotMatch(page, /trycloudflare/);
   });
 });
