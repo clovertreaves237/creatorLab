@@ -11,6 +11,7 @@ import { VideoAnalysisModal } from "@/components/creators/VideoAnalysisModal";
 import { MobiusLoader } from "@/components/ui/MobiusLoader";
 import { Play, PenLine, Trash2, Lock, Bookmark, Rows3 } from "lucide-react";
 import { MediaCard, MediaCardSkeleton } from "@/components/feed/MediaCard";
+import { NicheSwitcher } from "@/components/niches/NicheSwitcher";
 import { WatchMode, type WatchItem } from "@/components/feed/WatchMode";
 import { VideoComments } from "@/components/comments/VideoComments";
 import { TRACKS, TRACK_LABEL, trackProgress, upNextInTrack, type TrackId } from "@/lib/learning/tracks";
@@ -68,8 +69,10 @@ function NicheFeedContent({ nicheId, initialFeeds }: { nicheId: string; initialF
   // Platform selection: YouTube or TikTok (FR-13 two distinct groups)
   const [activePlatform, setActivePlatform] = useState<"youtube" | "tiktok">("youtube");
 
-  // FR-17: Tab filter: 'recent' ('Last 30 days' for YouTube, 'Last 14 days' for TikTok) vs 'best' ('Best performing')
-  const [durationTab, setDurationTab] = useState<"best" | "recent">("best");
+  // FR-17 (period tabs) is on hold: the owner removed the switch on 2026-12-29; a future model will handle periods.
+  // The best-performing / recent switch was removed (owner 2026-12-29; a future model will handle periods).
+  // The feed works as before with its default: each creator's best-performing videos.
+  const durationTab = "best" as "best" | "recent";
 
   // In-frame playing video ID (auto-fits directly inside the thumbnail frame)
   const [inlinePlayingId, setInlinePlayingId] = useState<string | null>(null);
@@ -547,18 +550,16 @@ function NicheFeedContent({ nicheId, initialFeeds }: { nicheId: string; initialF
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 text-left sm:pt-10 2xl:max-w-7xl">
-      {/* Niche title: on phones the header's niche switcher already names it (owner: no duplicate name) */}
+      {/* Top: the niche (title from tablet width up) and, at the far right, the one niche switcher (owner 2026-12-29) */}
       <h1 className="sr-only md:hidden">{tx(activeNiche.name)}</h1>
-      <div className="mb-6 hidden flex-wrap items-end justify-between gap-x-4 gap-y-2 md:flex">
-        <div className="min-w-0">
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <div className="hidden min-w-0 md:block">
           <h1 className="text-h1">{tx(activeNiche.name)}</h1>
           <p className="mt-1 text-small text-pencil">
             {t("Curated outlier videos from {niche} creators, with why each one worked.", { niche: tx(activeNiche.name) })}
           </p>
         </div>
-        <Link href="/niches?change=1" className="inline-flex min-h-[44px] items-center text-small font-bold text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
-          {t("Change niche")}
-        </Link>
+        <NicheSwitcher className="ml-auto" />
       </div>
       {/* FR-21 test anchor kept accessible without intrusive UI button */}
       <Link href={`/search?niche=${activeNiche.id}`} className="sr-only">
@@ -585,11 +586,8 @@ function NicheFeedContent({ nicheId, initialFeeds }: { nicheId: string; initialF
         </p>
       )}
 
-      {/* Desktop (1280px+): the feed and a side panel with the niche, Saved and track progress */}
-      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start xl:gap-8">
-      <div className="min-w-0">
-      {/* Sticky filters (FR-13: YouTube and TikTok are two distinct groups) + view controls */}
-      <div className="sticky z-30 -mx-4 mb-6 border-b border-line bg-paper px-4 py-3" style={{ top: stickyTop }}>
+      {/* Sticky filters (FR-13: YouTube and TikTok are two distinct groups) and, at the right, Feed / Watch */}
+      <div className="sticky z-30 -mx-4 mb-6 flex items-center gap-3 border-b border-line bg-paper px-4 py-3" style={{ top: stickyTop }}>
         <Chips
           label={t("Filter videos")}
           value={chipValue}
@@ -605,47 +603,25 @@ function NicheFeedContent({ nicheId, initialFeeds }: { nicheId: string; initialF
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           options={platformChips}
+          className="mx-0 min-w-0 flex-1 px-0"
         />
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 [&_[role=radiogroup]]:shrink-0">
-          {view === "platform" ? (
-            <Segmented
-              label={t("Which videos")}
-              value={durationTab}
-              onChange={(v) => setDurationTab(v)}
-              options={[
-                // Phones get the short words so both switches fit on one row
-                { value: "best", label: <><span className="sm:hidden">{t("Best")}</span><span className="hidden sm:inline">{t("Best Performing")}</span></> /* Best Performing (FR-17) */ },
-                {
-                  value: "recent",
-                  label: (
-                    <>
-                      <span className="sm:hidden">{activePlatform === "youtube" ? t("30 days") : t("14 days")}</span>
-                      <span className="hidden sm:inline">{activePlatform === "youtube" ? t("Last 30 Days") : t("Last 14 Days")}</span>
-                    </>
-                  ) /* Last 30 Days (FR-17) Last 14 Days (FR-17) */,
-                },
-              ]}
-            />
-          ) : (
-            <span />
-          )}
-          <Segmented
-            label={t("Viewing mode")}
-            value={mode}
-            onChange={(m) => changeMode(m)}
-            options={[
-              // Phones: icons only (the words stay for screen readers), so both switches fit on one row
-              { value: "feed", label: <span className="sr-only sm:not-sr-only">{t("Feed")}</span>, icon: <Rows3 className="h-4 w-4" aria-hidden /> },
-              { value: "watch", label: <span className="sr-only sm:not-sr-only">{t("Watch")}</span>, icon: <Play className="h-4 w-4" aria-hidden /> },
-            ]}
-          />
-        </div>
+        <Segmented
+          label={t("Viewing mode")}
+          value={mode}
+          onChange={(m) => changeMode(m)}
+          className="shrink-0"
+          options={[
+            // Phones: icons only (the words stay for screen readers)
+            { value: "feed", label: <span className="sr-only sm:not-sr-only">{t("Feed")}</span>, icon: <Rows3 className="h-4 w-4" aria-hidden /> },
+            { value: "watch", label: <span className="sr-only sm:not-sr-only">{t("Watch")}</span>, icon: <Play className="h-4 w-4" aria-hidden /> },
+          ]}
+        />
       </div>
 
       {/* ============================================================== */}
       {/* THE FEED                                                       */}
       {/* ============================================================== */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
         {view !== "platform" ? (
           flatView.length === 0 ? (
             <Card className="col-span-full">
@@ -682,10 +658,10 @@ function NicheFeedContent({ nicheId, initialFeeds }: { nicheId: string; initialF
             <EmptyState
               icon={<PenLine className="h-6 w-6" />}
               title={t("No Creators Found")}
-              body={t("No verified creators currently match the selected filter. Try selecting Best Performing or switching platforms.")}
+              body={t("No curated videos here yet. Try the other platform, or come back soon.")}
               action={
-                <Button variant="primary" onClick={() => setDurationTab("best")}>
-                  {t("View Best Performing")}
+                <Button variant="primary" onClick={() => setActivePlatform(activePlatform === "youtube" ? "tiktok" : "youtube")}>
+                  {activePlatform === "youtube" ? t("See TikTok videos") : t("See YouTube videos")}
                 </Button>
               }
             />
@@ -709,7 +685,7 @@ function NicheFeedContent({ nicheId, initialFeeds }: { nicheId: string; initialF
               );
             }
             const creator = card;
-            // FR-17: Best performing vs the last 30 (YouTube) / 14 (TikTok) days
+            // Each creator's best-performing videos first (the period switch is on hold, see durationTab)
             const displayedVideos =
               durationTab === "best" ? creator.videos.filter((v) => v.is_best_performing) : creator.videos.filter((v) => (activePlatform === "youtube" ? v.days_ago <= 30 : v.days_ago <= 14));
             const mainVideo = creator.videos.find((v) => v.id === pickedVideo[creator.id]) || displayedVideos[0] || creator.videos[0];
@@ -721,59 +697,6 @@ function NicheFeedContent({ nicheId, initialFeeds }: { nicheId: string; initialF
       </div>
       {/* Prefetch trigger: the next page loads ~1500px before the user gets here */}
       <div ref={sentinelRef} aria-hidden className="h-px w-full" />
-      </div>
-
-      {/* Side panel (desktop only): where you are, your saved videos, your progress per track */}
-      <aside aria-label={t("Your niche")} className="sticky hidden space-y-4 xl:block" style={{ top: stickyTop + 16 }}>
-        <Card className="p-5">
-          <p className="text-caption font-bold text-pencil">{t("Your niche")}</p>
-          <p className="mt-1 text-title text-ink">{tx(activeNiche.name)}</p>
-          <div className="mt-3 flex flex-col gap-1 text-small font-semibold">
-            <Link href="/niches?change=1" className="inline-flex min-h-[36px] items-center text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
-              {t("Change niche")}
-            </Link>
-            <Link href={`/search?niche=${activeNiche.id}`} className="inline-flex min-h-[36px] items-center text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
-              {t("This week's topics")}
-            </Link>
-            <Link href={`/script-generator?niche=${activeNiche.id}`} className="inline-flex min-h-[36px] items-center text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
-              {t("Open the Creator Engine")}
-            </Link>
-          </div>
-        </Card>
-        {canSave && (
-          <Card className="p-5">
-            <button type="button" onClick={() => setView("saved")} className="flex w-full items-center justify-between text-left">
-              <span className="text-title text-ink">{t("Saved")}</span>
-              <span className="text-title tabular-nums text-pencil">{flatAll.filter((i) => savedIds.has(i.video.id)).length}</span>
-            </button>
-            <p className="mt-1 text-small text-pencil">{t("Videos you saved in this niche.")}</p>
-          </Card>
-        )}
-        {tracksHere.length > 0 && (
-          <Card className="p-5">
-            <p className="text-title text-ink">{t("Learning tracks")}</p>
-            <ul className="mt-3 space-y-3">
-              {tracksHere.map((tr) => {
-                const pr = trackProgress(flatAll.map((i) => i.video), watchedIds, tr);
-                return (
-                  <li key={tr}>
-                    <button type="button" onClick={() => setView(tr)} className="w-full text-left">
-                      <span className="flex items-center justify-between text-small font-semibold text-ink">
-                        <span>{t(TRACK_LABEL[tr])}</span>
-                        <span className="tabular-nums text-pencil">{pr.watched}/{pr.total}</span>
-                      </span>
-                      <span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-paper-deep">
-                        <span className="block h-full rounded-full bg-ink" style={{ width: `${pr.total ? Math.round((pr.watched / pr.total) * 100) : 0}%` }} />
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </Card>
-        )}
-      </aside>
-      </div>
 
       {/* Watch mode: full screen, one video per screen */}
       {mode === "watch" && watchItems.length > 0 && (

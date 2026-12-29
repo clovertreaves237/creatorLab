@@ -13,6 +13,7 @@ import { THEME_BOOT_SCRIPT } from "@/lib/theme/themes";
 import { siteUrl } from "@/lib/site-url";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
 import { ToastProvider } from "@/components/ds/Toast";
+import { AppTabBar } from "@/components/layout/AppTabBar";
 import { getLang } from "@/lib/i18n/server";
 
 const sans = Archivo({
@@ -79,6 +80,7 @@ export default async function RootLayout({
         <Header />
         <main className="flex-1 flex flex-col min-h-[calc(100dvh-5rem)]">{children}</main>
         <Footer />
+        <AppTabBar />
         {/* Phase 5: feedback window and first-time tour, available on every page */}
         <FeedbackDialog />
         <FirstRunTour />

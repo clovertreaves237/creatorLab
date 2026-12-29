@@ -7,6 +7,7 @@ import { NicheFeed, type InitialFeeds } from "@/components/feed/NicheFeed";
 
 export const dynamic = "force-dynamic";
 const FIRST_PAGE = 12;
+const SERVER_WAIT_MS = 2500;
 
 export async function generateMetadata({ params }: { params: Promise<{ niche: string }> }): Promise<Metadata> {
   const { niche } = await params;
@@ -25,16 +26,18 @@ export default async function NicheFeedPage({ params }: { params: Promise<{ nich
   if (!getNicheById(niche)) notFound();
   if (!isLiveNiche(niche)) redirect("/niches?change=1");
 
-  let initialFeeds: InitialFeeds | null = null;
-  const account = await getCurrentAccount().catch(() => null);
-  if (account) {
+  // At most SERVER_WAIT_MS for the first cards: on a slow database the page is sent anyway and the browser loads
+  // the cards itself (as before), so a phone never stares at a blank screen.
+  const read = async (): Promise<InitialFeeds | null> => {
+    const account = await getCurrentAccount().catch(() => null);
+    if (!account) return null;
     const data = await loadNicheOutliers(account, niche).catch(() => null);
-    if (data) {
-      initialFeeds = {
-        youtube: pageOf(data.youtube, 0, FIRST_PAGE, data.plan, data.unlocked),
-        tiktok: pageOf(data.tiktok, 0, FIRST_PAGE, data.plan, data.unlocked),
-      };
-    }
-  }
+    if (!data) return null;
+    return {
+      youtube: pageOf(data.youtube, 0, FIRST_PAGE, data.plan, data.unlocked),
+      tiktok: pageOf(data.tiktok, 0, FIRST_PAGE, data.plan, data.unlocked),
+    };
+  };
+  const initialFeeds = await Promise.race([read(), new Promise<null>((resolve) => setTimeout(() => resolve(null), SERVER_WAIT_MS))]);
   return <NicheFeed nicheId={niche} initialFeeds={initialFeeds} />;
 }

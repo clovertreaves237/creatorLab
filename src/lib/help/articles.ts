@@ -71,7 +71,6 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary: "Curated creators per niche, ranked by how well their videos perform.",
     points: [
       "Choose YouTube or TikTok; more cards load as you scroll.",
-      "Best Performing shows each creator's strongest videos; the recent view shows the last 30 days (YouTube) or 14 days (TikTok).",
       "Tap a video to watch it on the page, with views, likes, comments and the date they were checked.",
       "To go back to the list, tap the X, tap outside the video, press Escape, or use your phone's Back button.",
       "A few creators only allow their video to play on YouTube itself. CreatorLab then says so and offers \"Open on YouTube (new tab)\"; CreatorLab stays open.",

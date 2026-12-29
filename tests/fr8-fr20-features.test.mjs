@@ -34,7 +34,9 @@ test("CreatorLab Functional Requirements: Niche Preferences (FR-8..12) & Creator
     assert.ok(switcher.includes("const mine = ALLOWED_NICHES.filter((n) => saved.includes(n.id));"), "Switcher is limited to the user's niches");
     assert.ok(switcher.includes("router.push(nicheFeedPath(id));"), "1-click navigation, no picker page in between");
     assert.ok(switcher.includes('toast(t("Now viewing {niche}"'), "confirmation toast");
-    assert.match(fs.readFileSync("src/components/layout/Header.tsx", "utf8"), /<NicheSwitcher/);
+    // Owner 2026-12-29: the one niche switcher sits at the far right of the feed, above Feed / Watch (not in the navbar)
+    assert.ok(fs.readFileSync("src/components/feed/NicheFeed.tsx", "utf8").includes('<NicheSwitcher className="ml-auto" />'));
+    assert.doesNotMatch(fs.readFileSync("src/components/layout/Header.tsx", "utf8"), /<NicheSwitcher/);
   });
 
   // Test 4: FR-13 - Two Groups with 9 Creators Each
@@ -73,9 +75,11 @@ test("CreatorLab Functional Requirements: Niche Preferences (FR-8..12) & Creator
   // Test 6: FR-17 - Duration Filter Tabs
   await t.test("6. FR-17: Duration Tabs ('Last 14 days' TikTok, 'Last 30 days' YouTube, 'Best performing' both)", () => {
     const creatorsPageSource = ["src/components/feed/NicheFeed.tsx", "src/components/feed/MediaCard.tsx", "src/components/feed/WatchMode.tsx", "src/components/creators/VideoModal.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
-    assert.match(creatorsPageSource, /Best Performing \(FR-17\)/, "Best performing tab must exist");
-    assert.match(creatorsPageSource, /Last 30 Days \(FR-17\)/, "YouTube Last 30 Days must exist");
-    assert.match(creatorsPageSource, /Last 14 Days \(FR-17\)/, "TikTok Last 14 Days must exist");
+    // ON HOLD (owner decision 2026-12-29): the period switch was removed from the interface; a future model will
+    // handle periods. The feed keeps its default (each creator's best-performing videos), and no page mentions the switch.
+    assert.ok(creatorsPageSource.includes('const durationTab = "best" as "best" | "recent";'), "default kept: best-performing videos");
+    assert.doesNotMatch(creatorsPageSource, /label=\{t\("Which videos"\)\}|setDurationTab/, "no period switch on screen");
+    assert.doesNotMatch(fs.readFileSync("src/lib/help/articles.ts", "utf8"), /Best Performing shows/, "help no longer describes it");
   });
 
   // Test 7: FR-18 & FR-19 - Video Cards, Stats Block, and Embedded Player

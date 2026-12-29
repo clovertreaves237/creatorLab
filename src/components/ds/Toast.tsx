@@ -28,7 +28,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] z-[70] flex justify-center px-4">
+      <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(80px+env(safe-area-inset-bottom))] z-[70] flex justify-center px-4 lg:bottom-[calc(16px+env(safe-area-inset-bottom))]">
         {toast && (
           <div key={toast.id} className="ds-rise pointer-events-auto flex max-w-[min(92vw,420px)] items-center gap-2.5 rounded-full bg-ink px-4 py-2.5 text-small font-semibold text-white shadow-e2">
             <Icon className={cn("h-4 w-4 shrink-0", toast.tone === "success" ? "text-hl-mint" : toast.tone === "error" ? "text-hl-peach" : "text-hl-sky")} strokeWidth={2.5} />

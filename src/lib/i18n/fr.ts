@@ -1296,4 +1296,8 @@ export const FR: Record<string, string> = {
   "This week's topics": "Sujets de la semaine",
   "Videos you saved in this niche.": "Les vidéos enregistrées dans cette niche.",
   "Data saver (settings icon at the top, or your phone's own data saver): lighter pictures, and videos only start when you tap them. Use it on slow or expensive mobile data.": "Économiseur de données (icône des réglages en haut, ou l'économiseur de votre téléphone) : images plus légères, et les vidéos ne démarrent que si vous les touchez. Utile avec une connexion lente ou chère.",
+  "Main": "Navigation principale",
+  "No curated videos here yet. Try the other platform, or come back soon.": "Pas encore de vidéos sélectionnées ici. Essayez l'autre plateforme, ou revenez bientôt.",
+  "See TikTok videos": "Voir les vidéos TikTok",
+  "See YouTube videos": "Voir les vidéos YouTube",
 };

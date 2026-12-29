@@ -13,7 +13,6 @@ import { createClient } from "@/lib/supabase/client";
 import { paymentsEnabled } from "@/lib/payments/flag";
 import { UserAvatar } from "@/components/engine/MessageAvatar";
 import { PreviewBadge } from "@/components/layout/PreviewBadge";
-import { NicheSwitcher } from "@/components/niches/NicheSwitcher";
 import { openFeedback } from "@/components/feedback/FeedbackDialog";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
@@ -165,8 +164,6 @@ export function Header() {
             <Logo size="sm" />
           </Link>
           <PreviewBadge />
-          {/* Niche switcher (redesign Phase 1): next to the logo from tablet width up */}
-          {user && <NicheSwitcher className="ml-4 hidden md:inline-flex" />}
         </span>
 
         <nav className="hidden md:flex items-center gap-6 lg:gap-10 text-[15px] font-medium text-ink">
@@ -392,12 +389,6 @@ export function Header() {
       </HeaderSheet>
 
       {/* Phones: the niche switcher gets its own slim row on feed pages (no room next to the logo) */}
-      {/* Reserved on feed pages from the first paint (not only once sign-in is known), so nothing jumps */}
-      {pathname.startsWith("/niches/") && !pathname.includes("/v/") && (
-        <div className="border-t border-line px-4 py-2 md:hidden">
-          <NicheSwitcher />
-        </div>
-      )}
     </header>
   );
 }
