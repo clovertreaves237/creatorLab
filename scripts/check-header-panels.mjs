@@ -178,7 +178,8 @@ async function run() {
     check(`${s.name}: bell badge shows the unread count`, badge === "2", badge || "none");
     await testPanel(page, s.name, "Notifications", "Close notifications", s.phone);
     await testPanel(page, s.name, "Settings: site theme", "Close colour palette", s.phone);
-    if (s.viewport.width < 768) await testPanel(page, s.name, "Toggle menu", "Close menu", s.phone);
+    // Phones and tablets use the compact app header with the menu button (full navigation from 1024px)
+    if (s.viewport.width < 1024) await testPanel(page, s.name, "Toggle menu", "Close menu", s.phone);
     else await testPanel(page, s.name, "Account menu", "Close account menu", s.phone);
 
     // 6. One at a time: open the bell, then the palette without closing the bell

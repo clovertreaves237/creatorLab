@@ -197,3 +197,10 @@ Before testing: apply `supabase/migrations/20261213000001_comment_replies_edits.
 - [ ] Tablet / unfolded Fold: 2 columns; laptop: side panel with niche, Saved and track progress
 - [ ] Settings -> Data saver on: thumbnails lighter, Watch mode and the video window wait for a tap
 - [ ] No jump of the footer or the niche row while a page loads
+
+## Owner review and Phase 5
+- [ ] Phones and tablets (below 1024px): compact header, bottom tab bar (Videos, Topics, Creator Engine, Profile); not on the landing page, sign-in, a public shared video or in the Creator Engine chat
+- [ ] Feed: no side panel, no period switch, one niche switcher at the far right above Feed / Watch
+- [ ] `npm run check:panels` (header panels) passes
+- [ ] Screenshots in `docs/screenshots/` show no real name or email
+- [ ] After release: publish the What's new draft (`docs/whats-new-redesign-draft.md`) from the admin portal

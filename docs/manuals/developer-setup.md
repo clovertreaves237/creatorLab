@@ -115,3 +115,9 @@ Both need `npm run build` and `npx next start -p 3100` running, and `TEST_USER_E
 - `npm run check:layout`: stress cards at 320, 344, 360, 390, 820, 880, 1440, 1920 and folding; exits 1 on sideways scroll.
 - `npm run check:speed`: mid-range phone on Fast 4G; LCP < 2.5 s, CLS < 0.1, tap < 200 ms; exits 1 when missed.
 Set `BASE_URL` to check another address.
+
+## Manual screenshots (redesign Phase 5)
+
+`npm run screenshots` retakes `docs/screenshots/` (9 screens x 5 device sizes) with the test account; the account's
+name and email are hidden on screen and a picture that still shows them is refused. `ONLY=phone-390,tablet-820` limits
+the sizes. See `docs/screenshots/README.md`.

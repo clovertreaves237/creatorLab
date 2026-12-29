@@ -166,7 +166,7 @@ export function Header() {
           <PreviewBadge />
         </span>
 
-        <nav className="hidden md:flex items-center gap-6 lg:gap-10 text-[15px] font-medium text-ink">
+        <nav className="hidden lg:flex items-center gap-8 xl:gap-10 text-[15px] font-medium text-ink">
           {navLinks.map((l) => (
             <Link key={l.href} href={l.href} className="hover:underline underline-offset-[6px] decoration-2">
               {l.label}
@@ -174,7 +174,7 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-5">
+        <div className="hidden lg:flex items-center gap-5">
           <button
             onClick={() => setLang(lang === "en" ? "fr" : "en")}
             className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-pencil hover:text-ink"
@@ -190,12 +190,12 @@ export function Header() {
           {user && <NotificationBell />}
 
           {user && showBilling && staff.plan === "free" && (
-            <Link href="/billing" className="hidden md:inline-flex min-h-[44px] items-center rounded-xl bg-ink px-5 text-sm font-extrabold text-white hover:bg-ink-soft">
+            <Link href="/billing" className="hidden lg:inline-flex min-h-[44px] items-center rounded-xl bg-ink px-5 text-sm font-extrabold text-white hover:bg-ink-soft">
               {t("Subscribe")}
             </Link>
           )}
           {user && planLabel && (
-            <Link href="/billing" className="hidden md:inline-flex items-center rounded-full border-2 border-ink px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink hover:bg-paper-deep" title={t("Your plan")}>
+            <Link href="/billing" className="hidden lg:inline-flex items-center rounded-full border-2 border-ink px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink hover:bg-paper-deep" title={t("Your plan")}>
               {planLabel}
             </Link>
           )}
@@ -282,7 +282,7 @@ export function Header() {
           )}
         </div>
 
-        <div className="md:hidden flex shrink-0 items-center">
+        <div className="lg:hidden flex shrink-0 items-center">
           <ThemeSettings signedIn={Boolean(user)} />
           {user && <NotificationBell />}
           {user && (

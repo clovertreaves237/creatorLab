@@ -21,6 +21,19 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-29: UI redesign, Phase 5: docs, screenshots, What's new draft (local branch `ui-redesign`, not pushed)
+- **Screenshots** `docs/screenshots/<size>/<screen>.jpg`: 9 screens (niche picker, feed, comments, video window, Watch
+  mode, Creator Engine, profile, Help, shared video signed out) at phone 390, Z Fold cover 344, Z Fold open 880, tablet
+  820 and desktop 1440, by `npm run screenshots` (`scripts/capture-screenshots.mjs`) with the test account. The
+  account's name, username and email are replaced by "Demo Creator" on screen; the script refuses to save a picture that
+  still shows them (a first run leaked the name because the account lookup failed on a slow connection: those pictures
+  were deleted before any commit and the check was added).
+- **Tablets get the app header:** below 1024px the header is compact (logo, settings, bell, avatar, menu) with the
+  bottom tab bar; the full navigation starts at 1024px (at 820 the links were cramped and the test badge overlapped).
+  `scripts/check-header-panels.mjs` updated: 203 / 203 checks pass.
+- **What's new draft** (English + French, not published): `docs/whats-new-redesign-draft.md`.
+- Docs: manuals index, project history, stakeholder summary, developer setup, release checklist, screenshots README.
+
 ## 2026-12-29: owner review of Phase 4: simpler feed, app-like on phones and tablets
 **Owner:** no side panel; one way to change niche; the niche dropdown at the far right above Feed / Watch (not in the
 navbar); remove the best-performing / last-30-days switch and every mention of it (a future model will handle periods;

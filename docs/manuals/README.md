@@ -1,14 +1,14 @@
 # CreatorLab documentation
 
 Start here. This page tells you **what to read for your role**, and gives the current state of the product at a glance.
-Last updated: 2026-12-05 (open-platform update released to the live site; video, analysis and search fixes).
+Last updated: 2026-12-29 (UI redesign, phases 0-5, on the local branch `ui-redesign`, not yet pushed).
 
 ## Current state at a glance
 
 | Area | State (2026-12-05) |
 |---|---|
 | Live site | https://creator-lab-beta.vercel.app, deployed from GitHub `main` (Vercel). **Runs the open-platform update** (released 2026-12-05): all six phases, language switch, managed FAQ, AI settings, header panel and video fixes. |
-| Work in progress | Small fixes go straight to `main` after the owner asks to push. Preview through a Cloudflare tunnel (see Developer setup). |
+| Work in progress | **UI redesign** on the local branch `ui-redesign` (design system, niche flow, feed and Watch mode, sharing and comments, devices and speed, screenshots). Not pushed: waits for the owner's approval. Screenshots of every screen at five device sizes: `docs/screenshots/`. Draft "What's new" entry: `docs/whats-new-redesign-draft.md`. Preview through a Cloudflare tunnel (see Developer setup). |
 | Database | One Supabase project (live). The update's migrations 10 to 15 are applied to it (additive, the live site keeps working); 16 (FAQ) applied 2026-12-03; 17 (AI settings) applied 2026-12-03. **18 (video comments, 2026-12-29) not yet applied**: until the owner pastes it, the video window says "Comments are being set up" and sharing works. |
 | Payments | Paused behind `PAYMENTS_ENABLED` (off). Code, tables and records kept. See `PAYMENTS_README.md`. |
 | Phases | 1 payments paused ✓ · 2 Creator Engine chat ✓ · 3 profile & personalization ✓ · 4 learning from usage ✓ · 5 Help Center & feedback ✓ · 6 update notifications + accent colours ✓ |
