@@ -70,8 +70,11 @@ Redesigned screens use `src/components/ds` only.
 |---|---|
 | 320-767px (phones, Z Fold cover 344) | 1 column; niche switcher in its own row under the header; filters stick under it |
 | 768-1279px (tablet 820, Z Fold open 880) | 2 columns |
-| 1280-1535px (laptop) | 2 columns + side panel (niche, Saved, track progress) |
-| 1536px+ (1920 desktop) | 3 columns + side panel, page up to 1280px |
+| 1280px+ (laptop, desktop) | 3 columns, page up to 1280px |
 
 Data Saver (settings switch or the phone's "save data"): lighter thumbnails, nothing plays by itself, less loading ahead.
 Checks: `npm run check:layout` and `npm run check:speed` (see Developer setup).
+
+## App feel on phones and tablets (owner 2026-12-29)
+Below 1024px the app pages have a bottom tab bar (Videos, Topics, Creator Engine, Profile), like a native app. The niche
+switcher is on the feed itself, at the far right above Feed / Watch. No side panels.

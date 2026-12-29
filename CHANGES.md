@@ -21,6 +21,22 @@ Newest entries at the top of each section.
 
 ---
 
+## 2026-12-29: owner review of Phase 4: simpler feed, app-like on phones and tablets
+**Owner:** no side panel; one way to change niche; the niche dropdown at the far right above Feed / Watch (not in the
+navbar); remove the best-performing / last-30-days switch and every mention of it (a future model will handle periods;
+how the feed works stays the same); it should look like an actual app on phones and tablets. Migrations 18, 19 and 20
+ran on live (all true).
+- Feed: side panel and the extra "Change niche" links removed; the niche switcher sits at the far right of the page,
+  directly above Feed / Watch (phones too); the navbar no longer has it. 3 columns from 1280px.
+- Period switch removed from the screen, the empty state and the Help Center. The feed keeps its default (each
+  creator's best-performing videos first); FR-17 is marked on hold in the tests.
+- **App tab bar** (`src/components/layout/AppTabBar.tsx`) below 1024px: Videos, Topics, Creator Engine, Profile, the current
+  one highlighted; on the app's pages only (not the landing page, sign-in, legal pages, a public shared video or inside
+  the Creator Engine chat). Toasts sit above it.
+- Feed page: the server waits at most 2.5 s for the first cards, then the browser loads them (a slow database no longer
+  means a blank page).
+- `npm test` 292 / 292; build OK; checked at 390, 820 and 1440 px.
+
 ## 2026-12-29: UI redesign, Phase 4: layout, speed, devices (local branch `ui-redesign`, not pushed)
 - **Wider screens:** 1 column on phones, 2 from 768px (tablet 820, unfolded Z Fold 880), 2 + a side panel from 1280px
   (your niche, Change niche, this week's topics, Creator Engine, Saved count, progress bar per learning track), 3
